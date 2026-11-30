@@ -1,4 +1,4 @@
-import type { MetricsDataPoint, MetricsResolution } from "@bat/shared";
+import type { MetricsDataPoint } from "@bat/shared";
 import { Globe } from "@nocoo/basalt/icons";
 import { useMemo } from "react";
 import { CartesianGrid, Line, LineChart, Tooltip, XAxis, YAxis } from "recharts";
@@ -15,14 +15,12 @@ const SERIES = [
 
 export function NetworkChart({
 	data,
-	resolution,
 	rangeSeconds = 3600,
 }: {
 	data: MetricsDataPoint[];
-	resolution: MetricsResolution;
 	rangeSeconds?: number;
 }) {
-	const chartData = useMemo(() => transformNetData(data, resolution), [data, resolution]);
+	const chartData = useMemo(() => transformNetData(data), [data]);
 	const tickFormatter = getTimeFormatter(rangeSeconds);
 
 	if (chartData.length === 0) {

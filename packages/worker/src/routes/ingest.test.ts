@@ -125,14 +125,16 @@ describe("POST /api/ingest", () => {
 		expect(metrics?.swap_used_pct).toBe(5.0);
 		expect(metrics?.uptime_seconds).toBe(86400);
 
-		// Verify disk/net are JSON strings
-		const diskJson = JSON.parse(metrics?.disk_json as string);
+		// Verify latest disk snapshot is mirrored on hosts and scalar net is stored on metrics_raw
+		const diskJson = JSON.parse(host?.latest_disk_json as string);
 		expect(diskJson).toBeInstanceOf(Array);
 		expect(diskJson[0].mount).toBe("/");
-
-		const netJson = JSON.parse(metrics?.net_json as string);
-		expect(netJson).toBeInstanceOf(Array);
-		expect(netJson[0].iface).toBe("eth0");
+		expect(metrics?.net_rx_bytes).toBe(1000);
+		expect(metrics?.net_tx_bytes).toBe(500);
+		expect(metrics?.net_rx_errors).toBe(0);
+		expect(metrics?.net_tx_errors).toBe(0);
+		expect(host?.latest_net_rx_bytes).toBe(1000);
+		expect(host?.latest_net_tx_bytes).toBe(500);
 	});
 
 	test("invalid payload → 400", async () => {
@@ -365,35 +367,20 @@ describe("POST /api/ingest", () => {
 			.bind("host-001")
 			.first<Record<string, unknown>>();
 
-		// PSI
-		expect(row?.psi_cpu_some_avg10).toBe(2.4);
+		// PSI (kept avg60 columns)
 		expect(row?.psi_cpu_some_avg60).toBe(2.13);
-		expect(row?.psi_io_some_avg10).toBe(0.5);
-		expect(row?.psi_io_full_avg10).toBe(0.3);
+		expect(row?.psi_mem_some_avg60).toBe(0);
+		expect(row?.psi_io_some_avg60).toBe(0.01);
 
-		// Disk I/O
-		const diskIo = JSON.parse(row?.disk_io_json as string);
-		expect(diskIo).toBeInstanceOf(Array);
-		expect(diskIo[0].device).toBe("sda");
-		expect(diskIo[0].io_util_pct).toBe(3.2);
+		// Disk I/O scalar summary
+		expect(row?.disk_read_iops).toBe(10);
+		expect(row?.disk_write_iops).toBe(20);
+		expect(row?.disk_io_util_pct).toBe(3.2);
 
 		// TCP
 		expect(row?.tcp_established).toBe(6);
 		expect(row?.tcp_time_wait).toBe(26);
 		expect(row?.tcp_orphan).toBe(0);
-		expect(row?.tcp_allocated).toBe(19);
-
-		// CPU extensions
-		expect(row?.context_switches_sec).toBe(889.9);
-		expect(row?.forks_sec).toBe(7.1);
-		expect(row?.procs_running).toBe(1);
-		expect(row?.procs_blocked).toBe(0);
-
-		// OOM kills
-		expect(row?.oom_kills).toBe(0);
-
-		// File descriptors
-		expect(row?.fd_allocated).toBe(1344);
 	});
 
 	describe("payload validation edge cases", () => {
@@ -565,12 +552,15 @@ describe("POST /api/ingest", () => {
 			.bind("host-001")
 			.first<Record<string, unknown>>();
 
-		expect(row?.psi_cpu_some_avg10).toBeNull();
-		expect(row?.disk_io_json).toBeNull();
+		expect(row?.psi_cpu_some_avg60).toBeNull();
+		expect(row?.psi_mem_some_avg60).toBeNull();
+		expect(row?.psi_io_some_avg60).toBeNull();
+		expect(row?.disk_read_iops).toBeNull();
+		expect(row?.disk_write_iops).toBeNull();
+		expect(row?.disk_io_util_pct).toBeNull();
 		expect(row?.tcp_established).toBeNull();
-		expect(row?.context_switches_sec).toBeNull();
-		expect(row?.oom_kills).toBeNull();
-		expect(row?.fd_allocated).toBeNull();
+		expect(row?.tcp_time_wait).toBeNull();
+		expect(row?.tcp_orphan).toBeNull();
 	});
 });
 

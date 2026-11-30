@@ -227,87 +227,49 @@ function aliasDiskPayload(disks, aliasIndex) {
 
 const RAW_SCALARS = `cpu_load1 cpu_load5 cpu_load15 cpu_usage_pct cpu_iowait cpu_steal cpu_count
 mem_total mem_available mem_used_pct swap_total swap_used swap_used_pct uptime_seconds
-psi_cpu_some_avg10 psi_cpu_some_avg60 psi_cpu_some_avg300
-psi_mem_some_avg10 psi_mem_some_avg60 psi_mem_some_avg300
-psi_mem_full_avg10 psi_mem_full_avg60 psi_mem_full_avg300
-psi_io_some_avg10 psi_io_some_avg60 psi_io_some_avg300
-psi_io_full_avg10 psi_io_full_avg60 psi_io_full_avg300
-tcp_established tcp_time_wait tcp_orphan tcp_allocated
-context_switches_sec forks_sec procs_running procs_blocked
-oom_kills fd_allocated fd_max
-interrupts_sec softirq_net_rx_sec softirq_block_sec tasks_running tasks_total
-mem_buffers mem_cached mem_dirty mem_writeback mem_shmem
-mem_slab_reclaimable mem_slab_unreclaim mem_committed_as mem_commit_limit mem_hw_corrupted
-swap_in_sec swap_out_sec pgmajfault_sec pgpgin_sec pgpgout_sec
-psi_cpu_some_total_delta psi_mem_some_total_delta psi_mem_full_total_delta
-psi_io_some_total_delta psi_io_full_total_delta
-tcp_mem_pages sockets_used udp_inuse udp_mem_pages
-snmp_retrans_segs_sec snmp_active_opens_sec snmp_passive_opens_sec
-snmp_attempt_fails_delta snmp_estab_resets_delta snmp_in_errs_delta snmp_out_rsts_delta
-snmp_udp_rcvbuf_errors_delta snmp_udp_sndbuf_errors_delta snmp_udp_in_errors_delta
-netstat_listen_overflows_delta netstat_listen_drops_delta netstat_tcp_timeouts_delta
-netstat_tcp_syn_retrans_delta netstat_tcp_fast_retrans_delta netstat_tcp_ofo_queue_delta
-netstat_tcp_abort_on_memory_delta netstat_syncookies_sent_delta
-softnet_processed_delta softnet_dropped_delta softnet_time_squeeze_delta
-conntrack_count conntrack_max`.split(/\s+/);
+psi_cpu_some_avg60 psi_mem_some_avg60 psi_io_some_avg60
+tcp_established tcp_time_wait tcp_orphan`.split(/\s+/);
 
-// Mirrors the worker's EXT_KEY_MAP: only signals the hourly API actually
-// returned are rebuilt into ext_json. Max variants that the API never exposed
-// stay absent/NULL.
-const HOURLY_EXT_FIELDS = [
-	["interrupts_sec_avg", "interrupts_sec"],
-	["softirq_net_rx_sec_avg", "softirq_net_rx_sec"],
-	["softirq_block_sec_avg", "softirq_block_sec"],
-	["tasks_running_avg", "tasks_running"],
-	["tasks_total_avg", "tasks_total"],
-	["mem_buffers_avg", "mem_buffers"],
-	["mem_cached_avg", "mem_cached"],
-	["mem_dirty_avg", "mem_dirty"],
-	["mem_writeback_avg", "mem_writeback"],
-	["mem_shmem_avg", "mem_shmem"],
-	["mem_slab_reclaimable_avg", "mem_slab_reclaimable"],
-	["mem_slab_unreclaim_avg", "mem_slab_unreclaim"],
-	["mem_committed_as_avg", "mem_committed_as"],
-	["mem_commit_limit", "mem_commit_limit"],
-	["mem_hw_corrupted_max", "mem_hw_corrupted"],
-	["swap_in_sec_avg", "swap_in_sec"],
-	["swap_out_sec_avg", "swap_out_sec"],
-	["pgmajfault_sec_avg", "pgmajfault_sec"],
-	["pgpgin_sec_avg", "pgpgin_sec"],
-	["pgpgout_sec_avg", "pgpgout_sec"],
-	["psi_cpu_some_total_delta_sum", "psi_cpu_some_total_delta"],
-	["psi_mem_some_total_delta_sum", "psi_mem_some_total_delta"],
-	["psi_mem_full_total_delta_sum", "psi_mem_full_total_delta"],
-	["psi_io_some_total_delta_sum", "psi_io_some_total_delta"],
-	["psi_io_full_total_delta_sum", "psi_io_full_total_delta"],
-	["tcp_mem_pages_avg", "tcp_mem_pages"],
-	["sockets_used_avg", "sockets_used"],
-	["udp_inuse_avg", "udp_inuse"],
-	["udp_mem_pages_avg", "udp_mem_pages"],
-	["snmp_retrans_segs_sec_avg", "snmp_retrans_segs_sec"],
-	["snmp_active_opens_sec_avg", "snmp_active_opens_sec"],
-	["snmp_passive_opens_sec_avg", "snmp_passive_opens_sec"],
-	["snmp_attempt_fails_delta_sum", "snmp_attempt_fails_delta"],
-	["snmp_estab_resets_delta_sum", "snmp_estab_resets_delta"],
-	["snmp_in_errs_delta_sum", "snmp_in_errs_delta"],
-	["snmp_out_rsts_delta_sum", "snmp_out_rsts_delta"],
-	["snmp_udp_rcvbuf_errors_delta_sum", "snmp_udp_rcvbuf_errors_delta"],
-	["snmp_udp_sndbuf_errors_delta_sum", "snmp_udp_sndbuf_errors_delta"],
-	["snmp_udp_in_errors_delta_sum", "snmp_udp_in_errors_delta"],
-	["netstat_listen_overflows_delta_sum", "netstat_listen_overflows_delta"],
-	["netstat_listen_drops_delta_sum", "netstat_listen_drops_delta"],
-	["netstat_tcp_timeouts_delta_sum", "netstat_tcp_timeouts_delta"],
-	["netstat_tcp_syn_retrans_delta_sum", "netstat_tcp_syn_retrans_delta"],
-	["netstat_tcp_fast_retrans_delta_sum", "netstat_tcp_fast_retrans_delta"],
-	["netstat_tcp_ofo_queue_delta_sum", "netstat_tcp_ofo_queue_delta"],
-	["netstat_tcp_abort_on_memory_delta_sum", "netstat_tcp_abort_on_memory_delta"],
-	["netstat_syncookies_sent_delta_sum", "netstat_syncookies_sent_delta"],
-	["softnet_processed_delta_sum", "softnet_processed_delta"],
-	["softnet_dropped_delta_sum", "softnet_dropped_delta"],
-	["softnet_time_squeeze_delta_sum", "softnet_time_squeeze_delta"],
-	["conntrack_count_avg", "conntrack_count"],
-	["conntrack_max", "conntrack_max"],
-];
+function isVirtualNetInterface(iface) {
+	return (
+		iface === "lo" || iface === "docker0" || iface.startsWith("br-") || iface.startsWith("veth")
+	);
+}
+
+function summarizeRecordedNet(net) {
+	if (!Array.isArray(net)) {
+		return { rxBytes: null, txBytes: null, rxErrors: null, txErrors: null };
+	}
+	let rxBytes = 0;
+	let txBytes = 0;
+	let rxErrors = 0;
+	let txErrors = 0;
+	for (const entry of net) {
+		const name = entry?.iface ?? entry?.interface ?? "";
+		if (isVirtualNetInterface(name)) continue;
+		rxBytes += entry?.rx_bytes_rate ?? entry?.rx_bytes ?? 0;
+		txBytes += entry?.tx_bytes_rate ?? entry?.tx_bytes ?? 0;
+		rxErrors += entry?.rx_errors ?? 0;
+		txErrors += entry?.tx_errors ?? 0;
+	}
+	return { rxBytes, txBytes, rxErrors, txErrors };
+}
+
+function summarizeRecordedDiskIo(diskIo) {
+	if (!Array.isArray(diskIo) || diskIo.length === 0) {
+		return { readIops: null, writeIops: null, ioUtilPct: null };
+	}
+	let readIops = 0;
+	let writeIops = 0;
+	let ioUtilPct = 0;
+	for (const entry of diskIo) {
+		readIops += entry?.read_iops ?? 0;
+		writeIops += entry?.write_iops ?? 0;
+		const util = entry?.io_util_pct ?? 0;
+		if (util > ioUtilPct) ioUtilPct = util;
+	}
+	return { readIops, writeIops, ioUtilPct };
+}
 
 const isRecord = (value) => typeof value === "object" && value !== null && !Array.isArray(value);
 const ageToEpoch = (anchor, value) => (Number.isInteger(value) ? anchor - value : null);
@@ -472,6 +434,10 @@ function hostInsert(recording, alias, aliasIndex, target, anchor) {
 	const lastSeen = ageToEpoch(anchor, aliasScenario(alias.host_id).lastSeenAgeSeconds);
 	const billing = aliasBilling(alias, anchor);
 	const contract = aliasContract(alias);
+	const latestRaw = recording.server.raw.data.reduce((best, point) =>
+		point.age_seconds < best.age_seconds ? point : best,
+	);
+	const latestNet = summarizeRecordedNet(latestRaw.net);
 	return insert(
 		"hosts",
 		[
@@ -510,6 +476,14 @@ function hostInsert(recording, alias, aliasIndex, target, anchor) {
 			"bandwidth_mbps",
 			"traffic_quota_gb",
 			"traffic_reset_day",
+			"latest_disk_json",
+			"latest_uptime_seconds",
+			"latest_cpu_usage_pct",
+			"latest_mem_used_pct",
+			"latest_cpu_load1",
+			"latest_swap_used_pct",
+			"latest_net_rx_bytes",
+			"latest_net_tx_bytes",
 		],
 		[
 			alias.host_id,
@@ -547,30 +521,48 @@ function hostInsert(recording, alias, aliasIndex, target, anchor) {
 			contract.bandwidth_mbps,
 			contract.traffic_quota_gb,
 			contract.traffic_reset_day,
+			jsonValue(aliasDiskPayload(latestRaw.disk, aliasIndex)),
+			latestRaw.uptime_seconds ?? null,
+			latestRaw.cpu_usage_pct ?? null,
+			latestRaw.mem_used_pct ?? null,
+			latestRaw.cpu_load1 ?? null,
+			latestRaw.swap_used_pct ?? null,
+			latestNet.rxBytes,
+			latestNet.txBytes,
 		],
 	);
 }
 
-function rawInsert(alias, point, anchor, aliasIndex) {
-	const columns = ["host_id", "ts", ...RAW_SCALARS, "disk_json", "net_json", "disk_io_json"];
+function rawInsert(alias, point, anchor) {
+	const net = summarizeRecordedNet(point.net);
+	const diskIo = summarizeRecordedDiskIo(point.disk_io);
+	const columns = [
+		"host_id",
+		"ts",
+		...RAW_SCALARS,
+		"net_rx_bytes",
+		"net_tx_bytes",
+		"net_rx_errors",
+		"net_tx_errors",
+		"disk_read_iops",
+		"disk_write_iops",
+		"disk_io_util_pct",
+	];
 	return insert("metrics_raw", columns, [
 		alias.host_id,
 		ageToEpoch(anchor, point.age_seconds),
 		...RAW_SCALARS.map((column) => point[column] ?? null),
-		jsonValue(aliasDiskPayload(point.disk, aliasIndex)),
-		jsonValue(point.net ?? []),
-		jsonValue(point.disk_io ?? []),
+		net.rxBytes,
+		net.txBytes,
+		net.rxErrors,
+		net.txErrors,
+		diskIo.readIops,
+		diskIo.writeIops,
+		diskIo.ioUtilPct,
 	]);
 }
 
-function hourlyExtJson(point) {
-	const ext = Object.fromEntries(
-		HOURLY_EXT_FIELDS.map(([extKey, field]) => [extKey, point[field] ?? null]),
-	);
-	return Object.values(ext).every((value) => value === null) ? null : jsonValue(ext);
-}
-
-function hourlyInsert(alias, point, anchor, aliasIndex) {
+function hourlyInsert(alias, point, anchor) {
 	const fields = [
 		["host_id", alias.host_id],
 		["hour_ts", ageToEpoch(anchor, point.age_seconds)],
@@ -591,49 +583,22 @@ function hourlyInsert(alias, point, anchor, aliasIndex) {
 		["swap_used_pct_avg", point.swap_used_pct ?? null],
 		["swap_used_pct_max", null],
 		["uptime_min", point.uptime_seconds ?? null],
-		["disk_json", jsonValue(aliasDiskPayload(point.disk, aliasIndex))],
 		["net_rx_bytes_avg", point.net_rx_bytes_avg ?? null],
 		["net_rx_bytes_max", point.net_rx_bytes_max ?? null],
 		["net_tx_bytes_avg", point.net_tx_bytes_avg ?? null],
 		["net_tx_bytes_max", point.net_tx_bytes_max ?? null],
 		["net_rx_errors", point.net_rx_errors ?? null],
 		["net_tx_errors", point.net_tx_errors ?? null],
-		["psi_cpu_some_avg10_avg", point.psi_cpu_some_avg10 ?? null],
-		["psi_cpu_some_avg10_max", null],
 		["psi_cpu_some_avg60_avg", point.psi_cpu_some_avg60 ?? null],
-		["psi_cpu_some_avg60_max", null],
 		["psi_mem_some_avg60_avg", point.psi_mem_some_avg60 ?? null],
-		["psi_mem_some_avg60_max", null],
-		["psi_mem_full_avg60_avg", point.psi_mem_full_avg60 ?? null],
-		["psi_mem_full_avg60_max", null],
 		["psi_io_some_avg60_avg", point.psi_io_some_avg60 ?? null],
-		["psi_io_some_avg60_max", null],
-		["psi_io_full_avg60_avg", point.psi_io_full_avg60 ?? null],
-		["psi_io_full_avg60_max", null],
-		// The sanitized hourly disk_io shape only retains empty device rows;
-		// the aggregate values are not recoverable, so leave the column NULL.
-		["disk_io_json", null],
+		["disk_read_iops_avg", point.disk_read_iops ?? null],
+		["disk_write_iops_avg", point.disk_write_iops ?? null],
+		["disk_io_util_pct_avg", point.disk_io_util_pct ?? null],
+		["disk_io_util_pct_max", null],
 		["tcp_established_avg", point.tcp_established ?? null],
-		["tcp_established_max", null],
 		["tcp_time_wait_avg", point.tcp_time_wait ?? null],
-		["tcp_time_wait_max", null],
 		["tcp_orphan_avg", point.tcp_orphan ?? null],
-		["tcp_orphan_max", null],
-		["tcp_allocated_avg", point.tcp_allocated ?? null],
-		["tcp_allocated_max", null],
-		["context_switches_sec_avg", point.context_switches_sec ?? null],
-		["context_switches_sec_max", null],
-		["forks_sec_avg", point.forks_sec ?? null],
-		["forks_sec_max", null],
-		["procs_running_avg", point.procs_running ?? null],
-		["procs_running_max", null],
-		["procs_blocked_avg", point.procs_blocked ?? null],
-		["procs_blocked_max", null],
-		["oom_kills_sum", point.oom_kills ?? null],
-		["fd_allocated_avg", point.fd_allocated ?? null],
-		["fd_allocated_max", null],
-		["fd_max", point.fd_max ?? null],
-		["ext_json", hourlyExtJson(point)],
 	];
 	return insert(
 		"metrics_hourly",
@@ -904,43 +869,11 @@ function workstationStatementsForAlias(recording, anchor, wsAlias, aliasIndex) {
 		: wsAlias.lastSeenAgeSeconds;
 	const wsInstallationId = wsAlias.canonical ? WORKSTATION_INSTALLATION_ID : wsAlias.installationId;
 
-	const statements = [];
-	const hash = createHash("sha256")
-		.update(`${WORKSTATION_TOKEN_PREFIX}:${workstationId}`)
-		.digest("hex");
-	statements.push(
-		insert(
-			"workstations",
-			[
-				"id",
-				"owner",
-				"installation_id",
-				"name",
-				"created_at",
-				"last_seen_at",
-				"public_ip",
-				"disabled",
-				"token_hash",
-				"token_prefix",
-				"version",
-				"rotated_at",
-			],
-			[
-				workstationId,
-				workstation.owner,
-				wsInstallationId,
-				wsName,
-				ageToEpoch(anchor, workstation.created_at_age_seconds),
-				ageToEpoch(anchor, wsLastSeenAge),
-				wsPublicIp,
-				wsDisabled,
-				hash,
-				WORKSTATION_TOKEN_PREFIX,
-				1,
-				null,
-			],
-		),
-	);
+	const reportStatements = [];
+	let latestPayload = null;
+	let latestReceivedAt = null;
+	let latestFinishedAt = null;
+	let latestReportId = null;
 
 	const points = [...recording.workstation.metrics.data].sort(
 		(a, b) => b.received_at_age_seconds - a.received_at_age_seconds,
@@ -955,6 +888,7 @@ function workstationStatementsForAlias(recording, anchor, wsAlias, aliasIndex) {
 			? 0
 			: Math.max(0, wsLastSeenAge - latest.received_at_age_seconds);
 		const receivedAt = ageToEpoch(anchor, point.received_at_age_seconds + ageShift);
+		const finishedAt = ageToEpoch(anchor, point.finished_at_age_seconds + ageShift);
 		const connectivity = [];
 		const connectivityStatements = [];
 		for (const alias of SERVER_ALIASES) {
@@ -1016,17 +950,20 @@ function workstationStatementsForAlias(recording, anchor, wsAlias, aliasIndex) {
 				? point.cpu_usage_pct
 				: clampPct(point.cpu_usage_pct * wsAlias.cpuScale);
 		const memPct = wsAlias.canonical ? point.mem_used_pct : wsAlias.memPct;
-		const diskList = wsAlias.canonical
-			? latest.disk
-			: latest.disk.map((d, idx) => (idx === 0 ? { ...d, used_pct: wsAlias.diskPct } : d));
-		const reportSource = wsAlias.canonical
-			? isLatest
+		if (isLatest) {
+			const diskList = wsAlias.canonical
+				? latest.disk
+				: latest.disk.map((d, idx) => (idx === 0 ? { ...d, used_pct: wsAlias.diskPct } : d));
+			const reportSource = wsAlias.canonical
 				? latest
 				: {
 						...latest,
 						report_id: reportId,
-						started_at_age_seconds: point.started_at_age_seconds,
-						finished_at_age_seconds: point.finished_at_age_seconds,
+						hostname: wsAlias.hostname,
+						os: wsAlias.os,
+						arch: wsAlias.arch,
+						started_at_age_seconds: point.started_at_age_seconds + ageShift,
+						finished_at_age_seconds: point.finished_at_age_seconds + ageShift,
 						cpu: { ...latest.cpu, usage_pct: cpuPct },
 						mem: {
 							...latest.mem,
@@ -1034,35 +971,18 @@ function workstationStatementsForAlias(recording, anchor, wsAlias, aliasIndex) {
 							total_bytes: point.mem_total_bytes,
 							available_bytes: point.mem_available_bytes,
 						},
-						uptime_seconds: point.uptime_seconds,
-						disk: [],
-						network: { interfaces: [] },
+						uptime_seconds: point.uptime_seconds + aliasIndex * 86400,
+						disk: diskList,
+						network: latest.network,
 						collection_errors: [],
 						targets_error: null,
-					}
-			: {
-					...latest,
-					report_id: reportId,
-					hostname: wsAlias.hostname,
-					os: wsAlias.os,
-					arch: wsAlias.arch,
-					started_at_age_seconds: point.started_at_age_seconds + ageShift,
-					finished_at_age_seconds: point.finished_at_age_seconds + ageShift,
-					cpu: { ...latest.cpu, usage_pct: cpuPct },
-					mem: {
-						...latest.mem,
-						used_pct: memPct,
-						total_bytes: point.mem_total_bytes,
-						available_bytes: point.mem_available_bytes,
-					},
-					uptime_seconds: point.uptime_seconds + aliasIndex * 86400,
-					disk: isLatest ? diskList : [],
-					network: isLatest ? latest.network : { interfaces: [] },
-					collection_errors: [],
-					targets_error: null,
-				};
-		const payload = reportPayload(reportSource, connectivity, anchor);
-		statements.push(
+					};
+			latestPayload = reportPayload(reportSource, connectivity, anchor);
+			latestReceivedAt = receivedAt;
+			latestFinishedAt = finishedAt;
+			latestReportId = reportId;
+		}
+		reportStatements.push(
 			insert(
 				"workstation_reports",
 				[
@@ -1077,7 +997,6 @@ function workstationStatementsForAlias(recording, anchor, wsAlias, aliasIndex) {
 					"mem_total_bytes",
 					"mem_available_bytes",
 					"uptime_seconds",
-					"payload",
 					"insert_nonce",
 				],
 				[
@@ -1086,20 +1005,64 @@ function workstationStatementsForAlias(recording, anchor, wsAlias, aliasIndex) {
 					createHash("sha256").update(`${workstationId}:${reportId}`).digest("hex"),
 					receivedAt,
 					ageToEpoch(anchor, point.started_at_age_seconds + ageShift),
-					ageToEpoch(anchor, point.finished_at_age_seconds + ageShift),
+					finishedAt,
 					cpuPct,
 					memPct,
 					point.mem_total_bytes,
 					point.mem_available_bytes,
 					wsAlias.canonical ? point.uptime_seconds : point.uptime_seconds + aliasIndex * 86400,
-					jsonValue(payload),
 					null,
 				],
 			),
 		);
-		statements.push(...connectivityStatements);
+		reportStatements.push(...connectivityStatements);
 	}
-	return statements;
+
+	const hash = createHash("sha256")
+		.update(`${WORKSTATION_TOKEN_PREFIX}:${workstationId}`)
+		.digest("hex");
+	return [
+		insert(
+			"workstations",
+			[
+				"id",
+				"owner",
+				"installation_id",
+				"name",
+				"created_at",
+				"last_seen_at",
+				"public_ip",
+				"disabled",
+				"token_hash",
+				"token_prefix",
+				"version",
+				"rotated_at",
+				"latest_payload",
+				"latest_report_received_at",
+				"latest_report_finished_at",
+				"latest_report_id",
+			],
+			[
+				workstationId,
+				workstation.owner,
+				wsInstallationId,
+				wsName,
+				ageToEpoch(anchor, workstation.created_at_age_seconds),
+				ageToEpoch(anchor, wsLastSeenAge),
+				wsPublicIp,
+				wsDisabled,
+				hash,
+				WORKSTATION_TOKEN_PREFIX,
+				1,
+				null,
+				latestPayload === null ? null : jsonValue(latestPayload),
+				latestReceivedAt,
+				latestFinishedAt,
+				latestReportId,
+			],
+		),
+		...reportStatements,
+	];
 }
 
 function workstationStatements(recording, anchor) {
@@ -1116,10 +1079,9 @@ export function recordedDemoSql(recording, anchor) {
 	for (const [index, alias] of SERVER_ALIASES.entries()) {
 		const target = targets.get(alias.server_id);
 		statements.push(hostInsert(recording, alias, index, target, anchor));
-		for (const point of recording.server.raw.data)
-			statements.push(rawInsert(alias, point, anchor, index));
+		for (const point of recording.server.raw.data) statements.push(rawInsert(alias, point, anchor));
 		for (const point of recording.server.hourly.data)
-			statements.push(hourlyInsert(alias, point, anchor, index));
+			statements.push(hourlyInsert(alias, point, anchor));
 		statements.push(tier2Insert(alias, recording, anchor));
 		statements.push(...alertInserts(alias, anchor));
 	}

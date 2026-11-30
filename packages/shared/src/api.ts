@@ -136,6 +136,8 @@ export interface HostDetailItem extends HostOverviewItem {
 	top_processes_json: string | null;
 	/** Probe timestamp (unix seconds) when the snapshot was taken. */
 	top_processes_ts: number | null;
+	/** Latest sanitized disk mounts snapshot mirrored onto hosts. */
+	latest_disk_json: string | null;
 }
 
 export type MetricsResolution = "raw" | "hourly";
@@ -164,9 +166,6 @@ export interface MetricsDataPoint {
 	swap_total: number | null;
 	swap_used: number | null;
 	swap_used_pct: number | null;
-	disk_json: string | null;
-	// Network: raw uses net_json, hourly uses scalar fields
-	net_json: string | null;
 	net_rx_bytes_avg: number | null;
 	net_rx_bytes_max: number | null;
 	net_tx_bytes_avg: number | null;
@@ -175,87 +174,15 @@ export interface MetricsDataPoint {
 	net_tx_errors: number | null;
 	uptime_seconds: number | null;
 	sample_count?: number; // hourly only
-	// Tier 3 fields (nullable — absent from pre-T3 probes)
-	psi_cpu_some_avg10: number | null;
 	psi_cpu_some_avg60: number | null;
-	psi_cpu_some_avg300: number | null;
-	psi_mem_some_avg10: number | null;
 	psi_mem_some_avg60: number | null;
-	psi_mem_some_avg300: number | null;
-	psi_mem_full_avg10: number | null;
-	psi_mem_full_avg60: number | null;
-	psi_mem_full_avg300: number | null;
-	psi_io_some_avg10: number | null;
 	psi_io_some_avg60: number | null;
-	psi_io_some_avg300: number | null;
-	psi_io_full_avg10: number | null;
-	psi_io_full_avg60: number | null;
-	psi_io_full_avg300: number | null;
-	disk_io_json: string | null;
+	disk_read_iops: number | null;
+	disk_write_iops: number | null;
+	disk_io_util_pct: number | null;
 	tcp_established: number | null;
 	tcp_time_wait: number | null;
 	tcp_orphan: number | null;
-	tcp_allocated: number | null;
-	context_switches_sec: number | null;
-	forks_sec: number | null;
-	procs_running: number | null;
-	procs_blocked: number | null;
-	oom_kills: number | null;
-	fd_allocated: number | null;
-	fd_max: number | null;
-	// Signal expansion fields (nullable — absent from pre-v0.6.0 probes)
-	interrupts_sec: number | null;
-	softirq_net_rx_sec: number | null;
-	softirq_block_sec: number | null;
-	tasks_running: number | null;
-	tasks_total: number | null;
-	mem_buffers: number | null;
-	mem_cached: number | null;
-	mem_dirty: number | null;
-	mem_writeback: number | null;
-	mem_shmem: number | null;
-	mem_slab_reclaimable: number | null;
-	mem_slab_unreclaim: number | null;
-	mem_committed_as: number | null;
-	mem_commit_limit: number | null;
-	mem_hw_corrupted: number | null;
-	swap_in_sec: number | null;
-	swap_out_sec: number | null;
-	pgmajfault_sec: number | null;
-	pgpgin_sec: number | null;
-	pgpgout_sec: number | null;
-	psi_cpu_some_total_delta: number | null;
-	psi_mem_some_total_delta: number | null;
-	psi_mem_full_total_delta: number | null;
-	psi_io_some_total_delta: number | null;
-	psi_io_full_total_delta: number | null;
-	tcp_mem_pages: number | null;
-	sockets_used: number | null;
-	udp_inuse: number | null;
-	udp_mem_pages: number | null;
-	snmp_retrans_segs_sec: number | null;
-	snmp_active_opens_sec: number | null;
-	snmp_passive_opens_sec: number | null;
-	snmp_attempt_fails_delta: number | null;
-	snmp_estab_resets_delta: number | null;
-	snmp_in_errs_delta: number | null;
-	snmp_out_rsts_delta: number | null;
-	snmp_udp_rcvbuf_errors_delta: number | null;
-	snmp_udp_sndbuf_errors_delta: number | null;
-	snmp_udp_in_errors_delta: number | null;
-	netstat_listen_overflows_delta: number | null;
-	netstat_listen_drops_delta: number | null;
-	netstat_tcp_timeouts_delta: number | null;
-	netstat_tcp_syn_retrans_delta: number | null;
-	netstat_tcp_fast_retrans_delta: number | null;
-	netstat_tcp_ofo_queue_delta: number | null;
-	netstat_tcp_abort_on_memory_delta: number | null;
-	netstat_syncookies_sent_delta: number | null;
-	softnet_processed_delta: number | null;
-	softnet_dropped_delta: number | null;
-	softnet_time_squeeze_delta: number | null;
-	conntrack_count: number | null;
-	conntrack_max: number | null;
 }
 
 /** GET /api/alerts → AlertItem[] */

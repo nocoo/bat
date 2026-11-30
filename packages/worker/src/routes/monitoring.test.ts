@@ -81,6 +81,10 @@ async function insertMetrics(db: D1Database, hostId: string, ts: number, uptimeS
 		)
 		.bind(hostId, ts, uptimeSeconds)
 		.run();
+	await db
+		.prepare("UPDATE hosts SET latest_uptime_seconds = ? WHERE host_id = ?")
+		.bind(uptimeSeconds, hostId)
+		.run();
 }
 
 // --- Tests ---

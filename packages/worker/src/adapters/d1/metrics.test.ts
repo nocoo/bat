@@ -132,7 +132,7 @@ describe("D1MetricsRepository", () => {
 	});
 
 	describe("queryRaw", () => {
-		test("returns rows in `ts ASC` order with ext_json packed via json_object", async () => {
+		test("returns rows in `ts ASC` order with scalar net and disk_io columns", async () => {
 			await repo.insertRawWithHostUpsert(
 				"host-a",
 				"host-a",
@@ -149,8 +149,8 @@ describe("D1MetricsRepository", () => {
 			);
 			const rows = await repo.queryRaw("host-a", NOW, NOW + 100);
 			expect(rows.map((r) => r.ts)).toEqual([NOW + 5, NOW + 10]);
-			expect(typeof rows[0]?.ext_json).toBe("string");
-			expect(rows[0]?.ext_json).toContain("interrupts_sec");
+			expect(rows[0]?.net_rx_bytes_avg).toBe(0);
+			expect(rows[0]?.disk_read_iops).toBeNull();
 		});
 
 		test("filters by from/to inclusive bounds", async () => {

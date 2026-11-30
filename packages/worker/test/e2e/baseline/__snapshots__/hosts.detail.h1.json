@@ -28,6 +28,7 @@
   "hostname": "h1.bl.example.com",
   "kernel": "6.8.0-bl",
   "last_seen": "<TS>",
+  "latest_disk_json": "[{\"mount\":\"/\",\"fs_type\":\"ext4\",\"total_bytes\":100000000000,\"available_bytes\":60000000000,\"used_pct\":90}]",
   "load_sparkline": null,
   "mem_sparkline": null,
   "mem_total_bytes": 16000000000,

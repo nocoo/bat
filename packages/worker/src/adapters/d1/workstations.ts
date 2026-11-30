@@ -56,13 +56,8 @@ function toRecord(row: WorkstationListRow): WorkstationRecord {
 	};
 }
 
-const LIST_SQL = `SELECT w.*, r.payload AS payload, r.received_at AS report_received_at
-FROM workstations w
-LEFT JOIN workstation_reports r ON (r.workstation_id, r.report_id) = (
-  SELECT workstation_id, report_id FROM workstation_reports
-  WHERE workstation_id = w.id
-  ORDER BY finished_at DESC, received_at DESC, report_id DESC LIMIT 1
-)`;
+const LIST_SQL = `SELECT w.*, w.latest_payload AS payload, w.latest_report_received_at AS report_received_at
+FROM workstations w`;
 
 export class D1WorkstationsRepository implements WorkstationsRepository {
 	constructor(private readonly db: D1Database) {}
@@ -226,8 +221,8 @@ WHERE workstations.disabled = 0 AND workstations.owner = excluded.owner`,
 		const results = await this.db.batch([
 			this.db
 				.prepare(
-					`INSERT INTO workstation_reports(workstation_id, report_id, body_hash, received_at, started_at, finished_at, cpu_usage_pct, mem_used_pct, mem_total_bytes, mem_available_bytes, uptime_seconds, payload, insert_nonce)
-SELECT w.id, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ? FROM workstations w
+					`INSERT INTO workstation_reports(workstation_id, report_id, body_hash, received_at, started_at, finished_at, cpu_usage_pct, mem_used_pct, mem_total_bytes, mem_available_bytes, uptime_seconds, insert_nonce)
+SELECT w.id, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ? FROM workstations w
 WHERE w.id = ? AND w.disabled = 0 AND w.revoked_at IS NULL
 ON CONFLICT(workstation_id, report_id) DO NOTHING`,
 				)
@@ -242,7 +237,6 @@ ON CONFLICT(workstation_id, report_id) DO NOTHING`,
 					report.mem.total_bytes,
 					report.mem.available_bytes,
 					report.uptime_seconds,
-					payload,
 					nonce,
 					input.workstationId,
 				),
@@ -265,7 +259,27 @@ WHERE r.workstation_id = ? AND r.report_id = ? AND r.body_hash = ? AND r.insert_
 					`UPDATE workstations SET
   last_seen_at = MAX(COALESCE(last_seen_at, -1), ?),
   public_ip = CASE WHEN ? = (SELECT MAX(finished_at) FROM workstation_reports WHERE workstation_id = ?)
-    THEN COALESCE(?, public_ip) ELSE public_ip END
+    THEN COALESCE(?, public_ip) ELSE public_ip END,
+  latest_payload = CASE WHEN latest_report_finished_at IS NULL
+    OR ? > latest_report_finished_at
+    OR (? = latest_report_finished_at AND ? > COALESCE(latest_report_received_at, -1))
+    OR (? = latest_report_finished_at AND ? = COALESCE(latest_report_received_at, -1) AND ? >= COALESCE(latest_report_id, ''))
+    THEN ? ELSE latest_payload END,
+  latest_report_received_at = CASE WHEN latest_report_finished_at IS NULL
+    OR ? > latest_report_finished_at
+    OR (? = latest_report_finished_at AND ? > COALESCE(latest_report_received_at, -1))
+    OR (? = latest_report_finished_at AND ? = COALESCE(latest_report_received_at, -1) AND ? >= COALESCE(latest_report_id, ''))
+    THEN ? ELSE latest_report_received_at END,
+  latest_report_finished_at = CASE WHEN latest_report_finished_at IS NULL
+    OR ? > latest_report_finished_at
+    OR (? = latest_report_finished_at AND ? > COALESCE(latest_report_received_at, -1))
+    OR (? = latest_report_finished_at AND ? = COALESCE(latest_report_received_at, -1) AND ? >= COALESCE(latest_report_id, ''))
+    THEN ? ELSE latest_report_finished_at END,
+  latest_report_id = CASE WHEN latest_report_finished_at IS NULL
+    OR ? > latest_report_finished_at
+    OR (? = latest_report_finished_at AND ? > COALESCE(latest_report_received_at, -1))
+    OR (? = latest_report_finished_at AND ? = COALESCE(latest_report_received_at, -1) AND ? >= COALESCE(latest_report_id, ''))
+    THEN ? ELSE latest_report_id END
 WHERE id = ? AND disabled = 0 AND revoked_at IS NULL
   AND EXISTS (SELECT 1 FROM workstation_reports WHERE workstation_id = ? AND report_id = ? AND body_hash = ? AND insert_nonce = ?)`,
 				)
@@ -274,6 +288,34 @@ WHERE id = ? AND disabled = 0 AND revoked_at IS NULL
 					report.finished_at,
 					input.workstationId,
 					input.publicIp,
+					report.finished_at,
+					report.finished_at,
+					receivedAt,
+					report.finished_at,
+					receivedAt,
+					report.report_id,
+					payload,
+					report.finished_at,
+					report.finished_at,
+					receivedAt,
+					report.finished_at,
+					receivedAt,
+					report.report_id,
+					receivedAt,
+					report.finished_at,
+					report.finished_at,
+					receivedAt,
+					report.finished_at,
+					receivedAt,
+					report.report_id,
+					report.finished_at,
+					report.finished_at,
+					report.finished_at,
+					receivedAt,
+					report.finished_at,
+					receivedAt,
+					report.report_id,
+					report.report_id,
 					input.workstationId,
 					input.workstationId,
 					report.report_id,
@@ -546,6 +588,16 @@ ORDER BY h.host_id ASC`,
 	async purgeOlderThan(cutoff: number, now: number): Promise<void> {
 		await this.db.batch([
 			this.db.prepare("DELETE FROM workstation_reports WHERE received_at < ?").bind(cutoff),
+			this.db
+				.prepare(
+					`UPDATE workstations
+SET latest_payload = NULL,
+    latest_report_received_at = NULL,
+    latest_report_finished_at = NULL,
+    latest_report_id = NULL
+WHERE latest_report_received_at IS NOT NULL AND latest_report_received_at < ?`,
+				)
+				.bind(cutoff),
 			this.db.prepare("DELETE FROM workstation_codes WHERE expires_at < ?").bind(now),
 			this.db
 				.prepare("DELETE FROM workstation_rate_windows WHERE window < ?")

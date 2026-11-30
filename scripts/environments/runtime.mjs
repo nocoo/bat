@@ -270,7 +270,7 @@ async function stopWorker(child) {
  * the captured relative ages, the seeded freshness scenarios and the chart
  * windows exactly as reviewed.
  */
-export const DEMO_FIXTURE_VERSION = 4;
+export const DEMO_FIXTURE_VERSION = 5;
 
 export const DEMO_TIME_COLUMNS = [
 	["hosts", ["boot_time", "last_seen", "identity_updated_at", "created_at", "top_processes_ts"]],
@@ -280,7 +280,10 @@ export const DEMO_TIME_COLUMNS = [
 	["alert_states", ["triggered_at"]],
 	["alert_pending", ["first_seen"]],
 	["port_allowlist", ["created_at"]],
-	["workstations", ["created_at", "last_seen_at"]],
+	[
+		"workstations",
+		["created_at", "last_seen_at", "latest_report_received_at", "latest_report_finished_at"],
+	],
 	["workstation_reports", ["received_at", "started_at", "finished_at"]],
 	["workstation_connectivity", ["received_at"]],
 	["agents", ["created_at", "last_seen_at"]],

@@ -204,9 +204,9 @@ async function verifyDemoCatalogAndLock() {
 			}
 			assert.deepEqual(entry.data, primaryHourly.data);
 		}
-		for (const entry of rawHistory) {
-			const devices = new Set(JSON.parse(entry.data.at(-1).disk_json).map((disk) => disk.device));
-			assert.equal(devices.size, entry.host_id === secondFilesystemHostId ? 2 : 1);
+		for (const detail of details) {
+			const devices = new Set(JSON.parse(detail.latest_disk_json).map((disk) => disk.device));
+			assert.equal(devices.size, detail.host_id === secondFilesystemHostId ? 2 : 1);
 		}
 		const capturedTier2 = recording.server.tier2;
 		for (const tier2 of tier2History) {

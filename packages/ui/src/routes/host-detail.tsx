@@ -265,17 +265,9 @@ export function HostDetailPage() {
 					<div className="min-w-0 space-y-4">
 						<CpuChart data={metricsResponse.data} rangeSeconds={rangeSeconds} />
 						<MemoryChart data={metricsResponse.data} rangeSeconds={rangeSeconds} />
-						<NetworkChart
-							data={metricsResponse.data}
-							rangeSeconds={rangeSeconds}
-							resolution={metricsResponse.resolution}
-						/>
+						<NetworkChart data={metricsResponse.data} rangeSeconds={rangeSeconds} />
 						<PsiChart data={metricsResponse.data} rangeSeconds={rangeSeconds} />
-						<DiskIoChart
-							data={metricsResponse.data}
-							rangeSeconds={rangeSeconds}
-							resolution={metricsResponse.resolution}
-						/>
+						<DiskIoChart data={metricsResponse.data} rangeSeconds={rangeSeconds} />
 						<TcpChart data={metricsResponse.data} rangeSeconds={rangeSeconds} />
 						<TopProcessesTable topProcessesJson={detail?.top_processes_json ?? null} />
 					</div>
@@ -285,7 +277,7 @@ export function HostDetailPage() {
 						{host && (
 							<HostAlertsCard alerts={alerts?.filter((a) => a.host_id === host.host_id) ?? []} />
 						)}
-						<DiskBars data={metricsResponse.data} />
+						<DiskBars diskJson={detail?.latest_disk_json ?? null} />
 						{host && (
 							<LayerCard>
 								<LayerCard.Header>

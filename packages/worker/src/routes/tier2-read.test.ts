@@ -48,7 +48,7 @@ async function seedTier2(
 ): Promise<void> {
 	await db
 		.prepare(
-			`INSERT INTO tier2_snapshots
+			`INSERT OR REPLACE INTO tier2_snapshots
   (host_id, ts, ports_json, systemd_json, security_json, docker_json, disk_deep_json, software_json, websites_json)
 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
 		)

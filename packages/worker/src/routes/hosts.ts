@@ -3,11 +3,7 @@ import type { HostOverviewItem, SparklinePoint } from "@bat/shared";
 import { hashHostId } from "@bat/shared";
 import type { Context } from "hono";
 import { tryReadCache, writeCache } from "../lib/dashboard-cache.js";
-import {
-	extractNetRates,
-	extractRootDiskPct,
-	extractRootDiskTotalBytes,
-} from "../lib/json-helpers.js";
+import { extractRootDiskPct, extractRootDiskTotalBytes } from "../lib/json-helpers.js";
 import { deriveHostStatus } from "../services/status.js";
 import type { AppEnv } from "../types.js";
 import { buildAlertsByHost } from "./monitoring.js";
@@ -119,28 +115,24 @@ export async function hostsListRoute(c: Context<AppEnv>) {
 
 	const hostIds = hosts.map((h) => h.host_id);
 
-	const [metricsRows, alertCountMap, alertRows, allowedByHost, sparklineRows] = await Promise.all([
-		repos.hosts.getLatestMetricsBatch(hostIds),
+	const [alertCountMap, alertRows, allowedByHost, sparklineRows] = await Promise.all([
 		repos.alerts.countByHost(hostIds),
 		repos.alerts.listForHosts(hostIds),
 		repos.ports.listForHosts(hostIds),
 		repos.hosts.listSparklineRowsSince(hostIds, now - 86400),
 	]);
 
-	const metricsMap = new Map(metricsRows.map((row) => [row.host_id, row]));
 	const alertsByHost = buildAlertsByHost(alertRows);
 	const sparklinesByHost = buildSparklinesByHost(sparklineRows);
 
-	// 6. Build response
+	// Build response
 	const items: HostOverviewItem[] = hosts.map((host) => {
-		const metrics = metricsMap.get(host.host_id);
 		const alerts = alertsByHost.get(host.host_id) ?? [];
 		const allowedPorts = allowedByHost.get(host.host_id);
 		const lastSeen = host.last_seen;
 		const status = deriveHostStatus(lastSeen, now, alerts, allowedPorts);
-		const diskRootPct = extractRootDiskPct(metrics?.disk_json ?? null);
-		const diskRootTotalBytes = extractRootDiskTotalBytes(metrics?.disk_json ?? null);
-		const netRates = extractNetRates(metrics?.net_json ?? null);
+		const diskRootPct = extractRootDiskPct(host.latest_disk_json);
+		const diskRootTotalBytes = extractRootDiskTotalBytes(host.latest_disk_json);
 		const sparklines = sparklinesByHost.get(host.host_id);
 
 		// Normalize net sparkline (bytes/sec) to 0–100 using max-normalization
@@ -156,9 +148,9 @@ export async function hostsListRoute(c: Context<AppEnv>) {
 			cpu_model: host.cpu_model,
 			boot_time: host.boot_time,
 			status,
-			cpu_usage_pct: metrics?.cpu_usage_pct ?? null,
-			mem_used_pct: metrics?.mem_used_pct ?? null,
-			uptime_seconds: metrics?.uptime_seconds ?? null,
+			cpu_usage_pct: host.latest_cpu_usage_pct ?? null,
+			mem_used_pct: host.latest_mem_used_pct ?? null,
+			uptime_seconds: host.latest_uptime_seconds ?? null,
 			last_seen: lastSeen,
 			alert_count: alertCountMap.get(host.host_id) ?? 0,
 			cpu_logical: host.cpu_logical,
@@ -167,13 +159,13 @@ export async function hostsListRoute(c: Context<AppEnv>) {
 			virtualization: host.virtualization,
 			public_ip: host.public_ip,
 			probe_version: host.probe_version,
-			cpu_load1: metrics?.cpu_load1 ?? null,
-			swap_used_pct: metrics?.swap_used_pct ?? null,
+			cpu_load1: host.latest_cpu_load1 ?? null,
+			swap_used_pct: host.latest_swap_used_pct ?? null,
 			disk_root_used_pct: diskRootPct,
 			disk_root_total_bytes: diskRootTotalBytes,
 			description: host.description,
-			net_rx_rate: netRates.rx,
-			net_tx_rate: netRates.tx,
+			net_rx_rate: host.latest_net_rx_bytes ?? null,
+			net_tx_rate: host.latest_net_tx_bytes ?? null,
 			cpu_sparkline: sparklines && sparklines.cpu.length > 0 ? sparklines.cpu : null,
 			mem_sparkline: sparklines && sparklines.mem.length > 0 ? sparklines.mem : null,
 			net_sparkline: netSparkline,

@@ -1,8 +1,5 @@
-// D1-backed Tier2Repository. SQL lifted verbatim from
-// `services/tier2-metrics.ts` (insertTier2Snapshot + getLatestTier2Snapshot
-// + rowToTier2Snapshot pure shaper). C8 may further consolidate these,
-// but for C4 we move the DB-touching SQL behind the repo while keeping
-// the pure shaper available to existing tests via a re-export.
+// D1-backed Tier2Repository. Stores a single latest snapshot row per host,
+// preserving the 6h `disk_deep_json` scan across lighter 30m refreshes via COALESCE.
 
 import type { Tier2Payload, Tier2Snapshot } from "@bat/shared";
 import { safeParse } from "../../lib/json-helpers.js";
@@ -23,12 +20,6 @@ export interface Tier2Row {
 	dns_search_json: string | null;
 }
 
-/**
- * Pure shaper: parse the JSON columns of a `tier2_snapshots` row (joined
- * with hosts) into a `Tier2Snapshot`. Exported so the existing
- * `services/tier2-metrics.test.ts` keeps testing the shape without
- * touching the DB layer.
- */
 export function rowToTier2Snapshot(row: Tier2Row): Tier2Snapshot {
 	return {
 		host_id: row.host_id,
@@ -56,9 +47,19 @@ export class D1Tier2Repository implements Tier2Repository {
 	async insertSnapshot(hostId: string, payload: Tier2Payload): Promise<boolean> {
 		const result = await this.db
 			.prepare(
-				`INSERT OR IGNORE INTO tier2_snapshots
+				`INSERT INTO tier2_snapshots
   (host_id, ts, ports_json, systemd_json, security_json, docker_json, disk_deep_json, software_json, websites_json)
-VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+ON CONFLICT(host_id) DO UPDATE SET
+  ts = excluded.ts,
+  ports_json = excluded.ports_json,
+  systemd_json = excluded.systemd_json,
+  security_json = excluded.security_json,
+  docker_json = excluded.docker_json,
+  disk_deep_json = COALESCE(excluded.disk_deep_json, tier2_snapshots.disk_deep_json),
+  software_json = excluded.software_json,
+  websites_json = excluded.websites_json
+WHERE excluded.ts > tier2_snapshots.ts`,
 			)
 			.bind(
 				hostId,
@@ -76,26 +77,15 @@ VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
 	}
 
 	async getLatestForHost(hostId: string): Promise<Tier2Snapshot | null> {
-		// disk_deep_json uses latest-non-null semantics: the probe only sends
-		// disk_deep every 6h, but light collections run every 30min with
-		// disk_deep=null. Without COALESCE, the latest row's null would hide
-		// the 6h-old scan result.
 		const row = await this.db
 			.prepare(
 				`SELECT t.host_id, t.ts, t.ports_json, t.systemd_json,
-       t.security_json, t.docker_json,
-       COALESCE(t.disk_deep_json, (
-         SELECT t2.disk_deep_json FROM tier2_snapshots t2
-         WHERE t2.host_id = t.host_id AND t2.disk_deep_json IS NOT NULL
-         ORDER BY t2.ts DESC LIMIT 1
-       )) AS disk_deep_json,
+       t.security_json, t.docker_json, t.disk_deep_json,
        t.software_json, t.websites_json,
        h.timezone, h.dns_resolvers AS dns_resolvers_json, h.dns_search AS dns_search_json
 FROM tier2_snapshots t
 JOIN hosts h ON h.host_id = t.host_id
-WHERE t.host_id = ?
-ORDER BY t.ts DESC
-LIMIT 1`,
+WHERE t.host_id = ?`,
 			)
 			.bind(hostId)
 			.first<Tier2Row>();

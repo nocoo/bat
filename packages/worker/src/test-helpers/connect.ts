@@ -150,9 +150,10 @@ export async function connectFixture() {
 	]);
 	const fixtureReportId = "33333333-3333-4333-8333-333333333333";
 	const fixtureNow = Math.floor(Date.now() / 1000);
+	const fixturePayload = JSON.stringify(workstationPayload(fixtureReportId));
 	await db
 		.prepare(
-			"INSERT INTO workstation_reports(report_id, workstation_id, body_hash, received_at, started_at, finished_at, cpu_usage_pct, mem_used_pct, mem_total_bytes, mem_available_bytes, uptime_seconds, payload) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)",
+			"INSERT INTO workstation_reports(report_id, workstation_id, body_hash, received_at, started_at, finished_at, cpu_usage_pct, mem_used_pct, mem_total_bytes, mem_available_bytes, uptime_seconds) VALUES (?,?,?,?,?,?,?,?,?,?,?)",
 		)
 		.bind(
 			fixtureReportId,
@@ -166,8 +167,13 @@ export async function connectFixture() {
 			36_000_000_000,
 			12_000_000_000,
 			86_400,
-			JSON.stringify(workstationPayload(fixtureReportId)),
 		)
+		.run();
+	await db
+		.prepare(
+			"UPDATE workstations SET latest_payload = ?, latest_report_received_at = ?, latest_report_finished_at = ?, latest_report_id = ? WHERE id = ?",
+		)
+		.bind(fixturePayload, fixtureNow, fixtureNow, fixtureReportId, WORKSTATION_A)
 		.run();
 	await db
 		.prepare(

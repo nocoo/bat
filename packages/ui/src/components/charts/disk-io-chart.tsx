@@ -16,14 +16,12 @@ const SERIES = [
 
 export function DiskIoChart({
 	data,
-	resolution = "raw",
 	rangeSeconds = 3600,
 }: {
 	data: MetricsDataPoint[];
-	resolution?: "raw" | "hourly";
 	rangeSeconds?: number;
 }) {
-	const chartData = useMemo(() => transformDiskIoData(data, resolution), [data, resolution]);
+	const chartData = useMemo(() => transformDiskIoData(data), [data]);
 	const tickFormatter = getTimeFormatter(rangeSeconds);
 
 	if (chartData.length === 0) {

@@ -39,46 +39,12 @@ export interface NetChartPoint {
 	tx_rate: number;
 }
 
-interface NetJsonEntry {
-	iface: string;
-	rx_bytes_rate: number;
-	tx_bytes_rate: number;
-}
-
-/**
- * Resolution-aware network data transform.
- * - Raw (≤ 24h): Parses net_json, aggregates across interfaces.
- * - Hourly (> 24h): Uses scalar fields net_rx_bytes_avg, net_tx_bytes_avg.
- */
-export function transformNetData(
-	data: MetricsDataPoint[],
-	resolution: "raw" | "hourly",
-): NetChartPoint[] {
-	if (resolution === "hourly") {
-		return data.map((d) => ({
-			ts: d.ts,
-			rx_rate: d.net_rx_bytes_avg ?? 0,
-			tx_rate: d.net_tx_bytes_avg ?? 0,
-		}));
-	}
-
-	// Raw: parse net_json
-	return data.map((d) => {
-		let rx = 0;
-		let tx = 0;
-		if (d.net_json) {
-			try {
-				const entries = JSON.parse(d.net_json) as NetJsonEntry[];
-				for (const e of entries) {
-					rx += e.rx_bytes_rate ?? 0;
-					tx += e.tx_bytes_rate ?? 0;
-				}
-			} catch {
-				// invalid JSON — return zeros
-			}
-		}
-		return { ts: d.ts, rx_rate: rx, tx_rate: tx };
-	});
+export function transformNetData(data: MetricsDataPoint[]): NetChartPoint[] {
+	return data.map((d) => ({
+		ts: d.ts,
+		rx_rate: d.net_rx_bytes_avg ?? 0,
+		tx_rate: d.net_tx_bytes_avg ?? 0,
+	}));
 }
 
 // --- Disk Usage ---
@@ -103,23 +69,16 @@ interface DiskJsonEntry {
 }
 
 /**
- * Parse disk_json from the latest data point and group mounts that identify
- * the same filesystem. Mounts are grouped by device when the probe reported
- * one; legacy entries without a device fall back to the size pair, because
- * the same filesystem mounted twice reports identical totals.
+ * Parse a serialized latest-disk snapshot (`hosts.latest_disk_json`) and group
+ * mounts that identify the same filesystem.
  */
-export function transformDiskData(data: MetricsDataPoint[]): DiskBarEntry[] {
-	if (data.length === 0) {
-		return [];
-	}
-
-	const latest = data[data.length - 1];
-	if (!latest?.disk_json) {
+export function transformDiskData(diskJson: string | null | undefined): DiskBarEntry[] {
+	if (!diskJson) {
 		return [];
 	}
 
 	try {
-		const entries = JSON.parse(latest.disk_json) as DiskJsonEntry[];
+		const entries = JSON.parse(diskJson) as DiskJsonEntry[];
 		const normalized = entries
 			.map((entry) => ({
 				mount: entry.mount,
@@ -255,69 +214,20 @@ export interface DiskIoChartPoint {
 	io_util_pct: number;
 }
 
-/** Raw disk_io_json entry (from probe, ≤24h) */
-interface DiskIoRawEntry {
-	device: string;
-	read_iops: number;
-	write_iops: number;
-	read_bytes_sec: number;
-	write_bytes_sec: number;
-	io_util_pct: number;
-}
-
-/** Hourly aggregated disk_io_json entry (>24h) */
-interface DiskIoHourlyEntry {
-	device: string;
-	read_iops_avg: number;
-	write_iops_avg: number;
-	read_bytes_sec_avg: number;
-	write_bytes_sec_avg: number;
-	io_util_pct_avg: number;
-	io_util_pct_max: number;
-}
-
-/**
- * Resolution-aware disk I/O data transform.
- * - Raw (≤ 24h): Uses raw field names (read_iops, write_iops, io_util_pct).
- * - Hourly (> 24h): Uses aggregated field names (read_iops_avg, write_iops_avg, io_util_pct_avg).
- * Aggregates across all devices (max io_util, sum IOPS).
- */
-export function transformDiskIoData(
-	data: MetricsDataPoint[],
-	resolution: "raw" | "hourly" = "raw",
-): DiskIoChartPoint[] {
-	const hasAny = data.some((d) => d.disk_io_json != null);
+export function transformDiskIoData(data: MetricsDataPoint[]): DiskIoChartPoint[] {
+	const hasAny = data.some(
+		(d) => d.disk_read_iops != null || d.disk_write_iops != null || d.disk_io_util_pct != null,
+	);
 	if (!hasAny) {
 		return [];
 	}
 
-	return data.map((d) => {
-		let readIops = 0;
-		let writeIops = 0;
-		let ioUtil = 0;
-		if (d.disk_io_json) {
-			try {
-				if (resolution === "hourly") {
-					const entries = JSON.parse(d.disk_io_json) as DiskIoHourlyEntry[];
-					for (const e of entries) {
-						readIops += e.read_iops_avg ?? 0;
-						writeIops += e.write_iops_avg ?? 0;
-						ioUtil = Math.max(ioUtil, e.io_util_pct_avg ?? 0);
-					}
-				} else {
-					const entries = JSON.parse(d.disk_io_json) as DiskIoRawEntry[];
-					for (const e of entries) {
-						readIops += e.read_iops ?? 0;
-						writeIops += e.write_iops ?? 0;
-						ioUtil = Math.max(ioUtil, e.io_util_pct ?? 0);
-					}
-				}
-			} catch {
-				// invalid JSON — return zeros
-			}
-		}
-		return { ts: d.ts, read_iops: readIops, write_iops: writeIops, io_util_pct: ioUtil };
-	});
+	return data.map((d) => ({
+		ts: d.ts,
+		read_iops: d.disk_read_iops ?? 0,
+		write_iops: d.disk_write_iops ?? 0,
+		io_util_pct: d.disk_io_util_pct ?? 0,
+	}));
 }
 
 // --- TCP Chart ---

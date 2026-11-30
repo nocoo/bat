@@ -27,6 +27,7 @@ import type {
 	ContractFields,
 	EventRow,
 	HostTag,
+	MetricsDataPoint,
 	MetricsPayload,
 	RetentionDays,
 	Tier2Payload,
@@ -84,12 +85,6 @@ export interface HostsRepository {
 	/** Single active host with just the columns the monitoring host-detail
 	 *  route needs. Returns null when missing or retired. */
 	getStatusRow(hostId: string): Promise<HostStatusRow | null>;
-
-	/** Latest metrics_raw row for the hosts list / host-detail page. */
-	getLatestMetricsBatch(hostIds: string[]): Promise<HostLatestMetricsRow[]>;
-
-	/** Latest uptime_seconds for the monitoring host-detail route. */
-	getLatestUptime(hostId: string): Promise<number | null>;
 
 	/** 24h hourly sparkline rows for the hosts list. */
 	listSparklineRowsSince(hostIds: string[], sinceSeconds: number): Promise<HostSparklineRow[]>;
@@ -185,6 +180,14 @@ export interface HostOverviewRow {
 	/** Calendar day of month the traffic counter resets (1-31). Null when
 	 *  unset. */
 	traffic_reset_day: number | null;
+	latest_disk_json: string | null;
+	latest_uptime_seconds: number | null;
+	latest_cpu_usage_pct: number | null;
+	latest_mem_used_pct: number | null;
+	latest_cpu_load1: number | null;
+	latest_swap_used_pct: number | null;
+	latest_net_rx_bytes: number | null;
+	latest_net_tx_bytes: number | null;
 }
 
 /** Subset used for status derivation (fleet + monitoring). */
@@ -192,6 +195,7 @@ export interface HostStatusRow {
 	host_id: string;
 	hostname: string;
 	last_seen: number;
+	latest_uptime_seconds: number | null;
 }
 
 /** Full row required by `/api/hosts/:id` detail. */
@@ -235,17 +239,14 @@ export interface HostDetailRow {
 	traffic_reset_day: number | null;
 	top_processes_json: string | null;
 	top_processes_ts: number | null;
-}
-
-export interface HostLatestMetricsRow {
-	host_id: string;
-	cpu_usage_pct: number | null;
-	mem_used_pct: number | null;
-	uptime_seconds: number | null;
-	cpu_load1: number | null;
-	swap_used_pct: number | null;
-	disk_json: string | null;
-	net_json: string | null;
+	latest_disk_json: string | null;
+	latest_uptime_seconds: number | null;
+	latest_cpu_usage_pct: number | null;
+	latest_mem_used_pct: number | null;
+	latest_cpu_load1: number | null;
+	latest_swap_used_pct: number | null;
+	latest_net_rx_bytes: number | null;
+	latest_net_tx_bytes: number | null;
 }
 
 export interface HostSparklineRow {
@@ -260,19 +261,11 @@ export interface HostSparklineRow {
 /**
  * Metrics raw + hourly read/write. Powers `/api/hosts/:id/metrics` reads
  * (raw vs hourly auto-resolution) and `/api/ingest` writes (raw insert
- * batched with host upsert). Hourly aggregation writes belong to the
- * cron path and stay with C11.
+ * batched with host upsert).
  */
 export interface MetricsRepository {
-	/** Read raw metrics rows (full column projection) for the metrics query
-	 *  route. Caller still owns ext_json unpacking and DTO shaping. */
 	queryRaw(hostId: string, from: number, to: number): Promise<MetricsRawRow[]>;
-	/** Read hourly aggregate rows for the metrics query route. */
 	queryHourly(hostId: string, from: number, to: number): Promise<MetricsHourlyRow[]>;
-	/** Atomic batch: host upsert + metrics_raw INSERT OR IGNORE.
-	 *  Returns whether the metrics row was newly inserted (false on duplicate).
-	 *  `mode = "first-seen"` issues an INSERT … ON CONFLICT … last_seen update
-	 *  for the host; `mode = "existing"` issues a plain UPDATE. */
 	insertRawWithHostUpsert(
 		hostId: string,
 		hostname: string,
@@ -282,18 +275,8 @@ export interface MetricsRepository {
 	): Promise<{ inserted: boolean }>;
 }
 
-/** Raw metrics row as projected by the /api/hosts/:id/metrics raw query.
- *  ext_json is built server-side from the underlying scalar columns and
- *  unpacked by the route. */
-export interface MetricsRawRow extends Record<string, unknown> {
-	ext_json: string | null;
-}
-
-/** Hourly metrics row as projected by the same query when range > the
- *  AUTO_RESOLUTION threshold. */
-export interface MetricsHourlyRow extends Record<string, unknown> {
-	ext_json: string | null;
-}
+export type MetricsRawRow = MetricsDataPoint;
+export type MetricsHourlyRow = MetricsDataPoint;
 /**
  * Alert state read + reconciliation. Pure rule evaluators live in
  * `domain/alerts/{evaluate,tier2}.ts`; this repo only owns the D1 persistence

@@ -301,15 +301,14 @@ describe("GET /api/hosts/:id", () => {
 		const now = Math.floor(Date.now() / 1000);
 		await insertHost(db, "host-met", { lastSeen: now });
 
-		// Insert metrics
 		await db
 			.prepare(
-				`INSERT INTO metrics_raw (host_id, ts, cpu_usage_pct, mem_used_pct, uptime_seconds,
-         cpu_load1, cpu_load5, cpu_load15, cpu_iowait, cpu_steal, cpu_count,
-         mem_total, mem_available, swap_total, swap_used, swap_used_pct, disk_json, net_json)
-       VALUES (?, ?, 45.5, 72.0, 86400, 0, 0, 0, 0, 0, 4, 8e9, 4e9, 2e9, 0, 0, '[]', '[]')`,
+				`UPDATE hosts SET latest_cpu_usage_pct = 45.5, latest_mem_used_pct = 72.0,
+         latest_uptime_seconds = 86400, latest_cpu_load1 = 0, latest_swap_used_pct = 0,
+         latest_disk_json = '[]', latest_net_rx_bytes = 0, latest_net_tx_bytes = 0
+       WHERE host_id = ?`,
 			)
-			.bind("host-met", now)
+			.bind("host-met")
 			.run();
 
 		const res = await get(app, "host-met");

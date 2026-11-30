@@ -9,7 +9,6 @@ import { publicAddressLiteral, resolvePublicAddresses } from "../../lib/public-a
 import type {
 	HostDetailRow,
 	HostInventoryUpdate,
-	HostLatestMetricsRow,
 	HostOverviewRow,
 	HostSparklineRow,
 	HostStatusRow,
@@ -18,15 +17,12 @@ import type {
 } from "../../repos/types.js";
 
 const HOST_OVERVIEW_COLUMNS =
-	"host_id, hostname, os, kernel, arch, cpu_model, boot_time, last_seen, cpu_logical, cpu_physical, mem_total_bytes, virtualization, public_ip, public_ip_v4, public_ip_v6, probe_version, description, renews_at, cost_amount_cny, paid_at, bandwidth_mbps, traffic_quota_gb, traffic_reset_day";
+	"host_id, hostname, os, kernel, arch, cpu_model, boot_time, last_seen, cpu_logical, cpu_physical, mem_total_bytes, virtualization, public_ip, public_ip_v4, public_ip_v6, probe_version, description, renews_at, cost_amount_cny, paid_at, bandwidth_mbps, traffic_quota_gb, traffic_reset_day, latest_disk_json, latest_uptime_seconds, latest_cpu_usage_pct, latest_mem_used_pct, latest_cpu_load1, latest_swap_used_pct, latest_net_rx_bytes, latest_net_tx_bytes";
 
-const HOST_STATUS_COLUMNS = "host_id, hostname, last_seen";
+const HOST_STATUS_COLUMNS = "host_id, hostname, last_seen, latest_uptime_seconds";
 
 const HOST_DETAIL_COLUMNS =
-	"host_id, hostname, os, kernel, arch, cpu_model, boot_time, last_seen, probe_version, cpu_logical, cpu_physical, mem_total_bytes, swap_total_bytes, virtualization, net_interfaces, disks, boot_mode, timezone, dns_resolvers, dns_search, public_ip, public_ip_v4, public_ip_v6, description, top_processes_json, top_processes_ts, cost_amount_cny, paid_at, renews_at, bandwidth_mbps, traffic_quota_gb, traffic_reset_day";
-
-const LATEST_METRICS_COLUMNS =
-	"cpu_usage_pct, mem_used_pct, uptime_seconds, cpu_load1, swap_used_pct, disk_json, net_json";
+	"host_id, hostname, os, kernel, arch, cpu_model, boot_time, last_seen, probe_version, cpu_logical, cpu_physical, mem_total_bytes, swap_total_bytes, virtualization, net_interfaces, disks, boot_mode, timezone, dns_resolvers, dns_search, public_ip, public_ip_v4, public_ip_v6, description, top_processes_json, top_processes_ts, latest_disk_json, latest_uptime_seconds, latest_cpu_usage_pct, latest_mem_used_pct, latest_cpu_load1, latest_swap_used_pct, latest_net_rx_bytes, latest_net_tx_bytes, cost_amount_cny, paid_at, renews_at, bandwidth_mbps, traffic_quota_gb, traffic_reset_day";
 
 export class D1HostsRepository implements HostsRepository {
 	private readonly db: D1Database;
@@ -147,38 +143,6 @@ export class D1HostsRepository implements HostsRepository {
 			.prepare(`SELECT ${HOST_STATUS_COLUMNS} FROM hosts WHERE host_id = ? AND is_active = 1`)
 			.bind(hostId)
 			.first<HostStatusRow>();
-	}
-
-	async getLatestMetricsBatch(hostIds: string[]): Promise<HostLatestMetricsRow[]> {
-		if (hostIds.length === 0) {
-			return [];
-		}
-		// Per-host LIMIT 1 queries to leverage (host_id, ts) index — avoids
-		// a full table scan that an `IN (...)` over metrics_raw would trigger.
-		const queries = hostIds.map((hostId) =>
-			this.db
-				.prepare(
-					`SELECT host_id, ${LATEST_METRICS_COLUMNS} FROM metrics_raw WHERE host_id = ? ORDER BY ts DESC LIMIT 1`,
-				)
-				.bind(hostId),
-		);
-		const results = await this.db.batch(queries);
-		const rows: HostLatestMetricsRow[] = [];
-		for (const result of results) {
-			const row = result.results?.[0] as HostLatestMetricsRow | undefined;
-			if (row) {
-				rows.push(row);
-			}
-		}
-		return rows;
-	}
-
-	async getLatestUptime(hostId: string): Promise<number | null> {
-		const row = await this.db
-			.prepare("SELECT uptime_seconds FROM metrics_raw WHERE host_id = ? ORDER BY ts DESC LIMIT 1")
-			.bind(hostId)
-			.first<{ uptime_seconds: number | null }>();
-		return row?.uptime_seconds ?? null;
 	}
 
 	async listSparklineRowsSince(

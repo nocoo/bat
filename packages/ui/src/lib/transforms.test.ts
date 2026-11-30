@@ -43,37 +43,20 @@ describe("transformMemData", () => {
 });
 
 describe("transformNetData", () => {
-	test("hourly mode uses scalar averages", () => {
-		const out = transformNetData(
-			[dp({ ts: 1, net_rx_bytes_avg: 100, net_tx_bytes_avg: 50 }), dp({ ts: 2 })],
-			"hourly",
-		);
+	test("maps scalar averages and defaults nullish to 0", () => {
+		const out = transformNetData([
+			dp({ ts: 1, net_rx_bytes_avg: 100, net_tx_bytes_avg: 50 }),
+			dp({ ts: 2 }),
+		]);
 		expect(out).toEqual([
 			{ ts: 1, rx_rate: 100, tx_rate: 50 },
-			{ ts: 2, rx_rate: 0, tx_rate: 0 },
-		]);
-	});
-
-	test("raw mode aggregates JSON entries across interfaces", () => {
-		const json = JSON.stringify([
-			{ iface: "eth0", rx_bytes_rate: 100, tx_bytes_rate: 50 },
-			{ iface: "eth1", rx_bytes_rate: 25, tx_bytes_rate: 5 },
-		]);
-		expect(transformNetData([dp({ ts: 1, net_json: json })], "raw")).toEqual([
-			{ ts: 1, rx_rate: 125, tx_rate: 55 },
-		]);
-	});
-
-	test("raw mode returns zeros on invalid JSON or missing field", () => {
-		expect(transformNetData([dp({ ts: 1, net_json: "garbage" }), dp({ ts: 2 })], "raw")).toEqual([
-			{ ts: 1, rx_rate: 0, tx_rate: 0 },
 			{ ts: 2, rx_rate: 0, tx_rate: 0 },
 		]);
 	});
 });
 
 describe("transformDiskData", () => {
-	test("uses the latest disk_json and groups same-device mounts", () => {
+	test("parses latest_disk_json and groups same-device mounts", () => {
 		const json = JSON.stringify([
 			{
 				mount: "/mnt/data-01",
@@ -100,7 +83,7 @@ describe("transformDiskData", () => {
 				avail_bytes: 200,
 			},
 		]);
-		expect(transformDiskData([dp({ ts: 1 }), dp({ ts: 2, disk_json: json })])).toEqual([
+		expect(transformDiskData(json)).toEqual([
 			{
 				key: "device:/dev/vda1",
 				mounts: ["/", "/home", "/mnt/data-01"],
@@ -118,10 +101,7 @@ describe("transformDiskData", () => {
 			{ mount: "/data", device: "/dev/vdb1", used_pct: 60, total_bytes: 1000, avail_bytes: 400 },
 			{ mount: "/", device: "/dev/vda1", used_pct: 40, total_bytes: 1000, avail_bytes: 600 },
 		]);
-		expect(transformDiskData([dp({ disk_json: json })]).map((disk) => disk.mounts)).toEqual([
-			["/"],
-			["/data"],
-		]);
+		expect(transformDiskData(json).map((disk) => disk.mounts)).toEqual([["/"], ["/data"]]);
 	});
 
 	test("falls back to unambiguous size pairs for legacy data", () => {
@@ -129,10 +109,7 @@ describe("transformDiskData", () => {
 			{ mount: "/", used_pct: 40, total_bytes: 1000, avail_bytes: 600 },
 			{ mount: "/data", used_pct: 60, total_bytes: 2000, avail_bytes: 800 },
 		]);
-		expect(transformDiskData([dp({ disk_json: json })]).map((disk) => disk.mounts)).toEqual([
-			["/"],
-			["/data"],
-		]);
+		expect(transformDiskData(json).map((disk) => disk.mounts)).toEqual([["/"], ["/data"]]);
 	});
 
 	test("merges legacy mounts that share the same size pair", () => {
@@ -141,15 +118,16 @@ describe("transformDiskData", () => {
 			{ mount: "/", used_pct: 50, total_bytes: 1000, avail_bytes: 500 },
 			{ mount: "/home", used_pct: 50, total_bytes: 1000, avail_bytes: 500 },
 		]);
-		expect(transformDiskData([dp({ disk_json: json })]).map((disk) => disk.mounts)).toEqual([
+		expect(transformDiskData(json).map((disk) => disk.mounts)).toEqual([
 			["/", "/home", "/mnt/data-01"],
 		]);
 	});
 
-	test("returns [] on empty input or missing/invalid disk_json", () => {
-		expect(transformDiskData([])).toEqual([]);
-		expect(transformDiskData([dp({ ts: 1 })])).toEqual([]);
-		expect(transformDiskData([dp({ ts: 1, disk_json: "{" })])).toEqual([]);
+	test("returns [] on null, empty, or invalid disk JSON", () => {
+		expect(transformDiskData(null)).toEqual([]);
+		expect(transformDiskData(undefined)).toEqual([]);
+		expect(transformDiskData("")).toEqual([]);
+		expect(transformDiskData("{")).toEqual([]);
 	});
 });
 
@@ -208,32 +186,19 @@ describe("transformPsiData", () => {
 });
 
 describe("transformDiskIoData", () => {
-	test("returns [] when no disk_io_json present", () => {
-		expect(transformDiskIoData([dp({ ts: 1 })], "raw")).toEqual([]);
+	test("returns [] when no scalar disk I/O fields are present", () => {
+		expect(transformDiskIoData([dp({ ts: 1 })])).toEqual([]);
 	});
 
-	test("raw mode sums IOPS and takes max io_util", () => {
-		const json = JSON.stringify([
-			{ device: "sda", read_iops: 10, write_iops: 5, io_util_pct: 60 },
-			{ device: "sdb", read_iops: 1, write_iops: 2, io_util_pct: 30 },
-		]);
-		expect(transformDiskIoData([dp({ ts: 1, disk_io_json: json })], "raw")).toEqual([
+	test("maps scalar read/write IOPS and io_util_pct", () => {
+		expect(
+			transformDiskIoData([
+				dp({ ts: 1, disk_read_iops: 11, disk_write_iops: 7, disk_io_util_pct: 60 }),
+				dp({ ts: 2 }),
+			]),
+		).toEqual([
 			{ ts: 1, read_iops: 11, write_iops: 7, io_util_pct: 60 },
-		]);
-	});
-
-	test("hourly mode uses *_avg fields", () => {
-		const json = JSON.stringify([
-			{ device: "sda", read_iops_avg: 4, write_iops_avg: 6, io_util_pct_avg: 20 },
-		]);
-		expect(transformDiskIoData([dp({ ts: 1, disk_io_json: json })], "hourly")).toEqual([
-			{ ts: 1, read_iops: 4, write_iops: 6, io_util_pct: 20 },
-		]);
-	});
-
-	test("invalid JSON yields zeroed point", () => {
-		expect(transformDiskIoData([dp({ ts: 1, disk_io_json: "x" })], "raw")).toEqual([
-			{ ts: 1, read_iops: 0, write_iops: 0, io_util_pct: 0 },
+			{ ts: 2, read_iops: 0, write_iops: 0, io_util_pct: 0 },
 		]);
 	});
 });

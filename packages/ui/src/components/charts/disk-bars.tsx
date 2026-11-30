@@ -1,4 +1,3 @@
-import type { MetricsDataPoint } from "@bat/shared";
 import { LayerCard } from "@nocoo/basalt";
 import { HardDrive } from "@nocoo/basalt/icons";
 import { useMemo } from "react";
@@ -6,8 +5,8 @@ import { chart, chartMuted } from "../../lib/palette";
 import { formatBytes, transformDiskData } from "../../lib/transforms";
 import { DonutChart } from "./donut-chart";
 
-export function DiskBars({ data }: { data: MetricsDataPoint[] }) {
-	const disks = useMemo(() => transformDiskData(data), [data]);
+export function DiskBars({ diskJson }: { diskJson: string | null | undefined }) {
+	const disks = useMemo(() => transformDiskData(diskJson), [diskJson]);
 
 	if (disks.length === 0) {
 		return (

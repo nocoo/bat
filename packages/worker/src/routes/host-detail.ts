@@ -2,12 +2,7 @@
 import type { HostDetailItem } from "@bat/shared";
 import { hashHostId } from "@bat/shared";
 import type { Context } from "hono";
-import {
-	extractNetRates,
-	extractRootDiskPct,
-	extractRootDiskTotalBytes,
-	safeParse,
-} from "../lib/json-helpers.js";
+import { extractRootDiskPct, extractRootDiskTotalBytes, safeParse } from "../lib/json-helpers.js";
 import { resolveHostIdByHash } from "../lib/resolve-host.js";
 import { deriveHostStatus } from "../services/status.js";
 import type { AppEnv } from "../types.js";
@@ -28,19 +23,16 @@ export async function hostDetailRoute(c: Context<AppEnv, "/api/hosts/:id">) {
 
 	const now = Math.floor(Date.now() / 1000);
 
-	const [latestRows, alerts, allowedByHost] = await Promise.all([
-		repos.hosts.getLatestMetricsBatch([hostId]),
+	const [alerts, allowedByHost] = await Promise.all([
 		repos.alerts.listForHosts([hostId]),
 		repos.ports.listForHosts([hostId]),
 	]);
-	const metrics = latestRows[0] ?? null;
 	const allowedPorts = allowedByHost.get(hostId);
 
 	const lastSeen = host.last_seen;
 	const status = deriveHostStatus(lastSeen, now, alerts, allowedPorts);
-	const diskRootPct = extractRootDiskPct(metrics?.disk_json ?? null);
-	const diskRootTotalBytes = extractRootDiskTotalBytes(metrics?.disk_json ?? null);
-	const netRates = extractNetRates(metrics?.net_json ?? null);
+	const diskRootPct = extractRootDiskPct(host.latest_disk_json);
+	const diskRootTotalBytes = extractRootDiskTotalBytes(host.latest_disk_json);
 
 	const item: HostDetailItem = {
 		hid: hashHostId(host.host_id),
@@ -52,9 +44,9 @@ export async function hostDetailRoute(c: Context<AppEnv, "/api/hosts/:id">) {
 		cpu_model: host.cpu_model,
 		boot_time: host.boot_time,
 		status,
-		cpu_usage_pct: metrics?.cpu_usage_pct ?? null,
-		mem_used_pct: metrics?.mem_used_pct ?? null,
-		uptime_seconds: metrics?.uptime_seconds ?? null,
+		cpu_usage_pct: host.latest_cpu_usage_pct ?? null,
+		mem_used_pct: host.latest_mem_used_pct ?? null,
+		uptime_seconds: host.latest_uptime_seconds ?? null,
 		last_seen: lastSeen,
 		alert_count: alerts.length,
 		cpu_logical: host.cpu_logical,
@@ -65,13 +57,13 @@ export async function hostDetailRoute(c: Context<AppEnv, "/api/hosts/:id">) {
 		public_ip_v4: host.public_ip_v4,
 		public_ip_v6: host.public_ip_v6,
 		probe_version: host.probe_version,
-		cpu_load1: metrics?.cpu_load1 ?? null,
-		swap_used_pct: metrics?.swap_used_pct ?? null,
+		cpu_load1: host.latest_cpu_load1 ?? null,
+		swap_used_pct: host.latest_swap_used_pct ?? null,
 		disk_root_used_pct: diskRootPct,
 		disk_root_total_bytes: diskRootTotalBytes,
-		net_rx_rate: netRates.rx,
-		net_tx_rate: netRates.tx,
-		cpu_sparkline: null, // detail page uses its own metrics endpoint
+		net_rx_rate: host.latest_net_rx_bytes ?? null,
+		net_tx_rate: host.latest_net_tx_bytes ?? null,
+		cpu_sparkline: null,
 		mem_sparkline: null,
 		net_sparkline: null,
 		load_sparkline: null,
@@ -91,6 +83,7 @@ export async function hostDetailRoute(c: Context<AppEnv, "/api/hosts/:id">) {
 		disks: safeParse(host.disks),
 		top_processes_json: host.top_processes_json,
 		top_processes_ts: host.top_processes_ts,
+		latest_disk_json: host.latest_disk_json,
 	};
 
 	return c.json(item);

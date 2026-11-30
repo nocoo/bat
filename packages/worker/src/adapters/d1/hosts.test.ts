@@ -82,23 +82,6 @@ probe_version, description
 		.run();
 }
 
-async function seedMetric(
-	db: D1Database,
-	hostId: string,
-	ts: number,
-	cpu_usage_pct: number,
-	mem_used_pct: number,
-	uptime_seconds: number,
-) {
-	await db
-		.prepare(
-			`INSERT INTO metrics_raw (host_id, ts, cpu_usage_pct, mem_used_pct, uptime_seconds, cpu_load1, swap_used_pct, disk_json, net_json)
-VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-		)
-		.bind(hostId, ts, cpu_usage_pct, mem_used_pct, uptime_seconds, 0.5, 0, "[]", "[]")
-		.run();
-}
-
 async function seedHourly(
 	db: D1Database,
 	hostId: string,
@@ -234,42 +217,6 @@ describe("D1HostsRepository", () => {
 			await seedHost(db, "h1", "h1.example.com", { isActive: 0 });
 			expect(await repo.getStatusRow("h1")).toBeNull();
 			expect(await repo.getStatusRow("missing")).toBeNull();
-		});
-	});
-
-	describe("getLatestMetricsBatch", () => {
-		test("returns the newest row per host", async () => {
-			await seedHost(db, "h1", "h1.example.com");
-			await seedHost(db, "h2", "h2.example.com");
-			await seedMetric(db, "h1", NOW - 60, 10, 50, 100);
-			await seedMetric(db, "h1", NOW, 30, 60, 200);
-			await seedMetric(db, "h2", NOW - 5, 5, 20, 999);
-			const rows = await repo.getLatestMetricsBatch(["h1", "h2"]);
-			const byHost = new Map(rows.map((r) => [r.host_id, r]));
-			expect(byHost.get("h1")?.cpu_usage_pct).toBe(30);
-			expect(byHost.get("h1")?.uptime_seconds).toBe(200);
-			expect(byHost.get("h2")?.uptime_seconds).toBe(999);
-		});
-		test("hosts with no metrics are absent from result", async () => {
-			await seedHost(db, "h1", "h1.example.com");
-			await seedMetric(db, "h1", NOW, 1, 2, 3);
-			const rows = await repo.getLatestMetricsBatch(["h1", "h-no-metrics"]);
-			expect(rows.map((r) => r.host_id)).toEqual(["h1"]);
-		});
-		test("empty hostIds returns empty without DB call", async () => {
-			expect(await repo.getLatestMetricsBatch([])).toEqual([]);
-		});
-	});
-
-	describe("getLatestUptime", () => {
-		test("returns the newest uptime", async () => {
-			await seedHost(db, "h1", "h1.example.com");
-			await seedMetric(db, "h1", NOW - 100, 10, 20, 1234);
-			await seedMetric(db, "h1", NOW, 11, 21, 5678);
-			expect(await repo.getLatestUptime("h1")).toBe(5678);
-		});
-		test("null when no metrics", async () => {
-			expect(await repo.getLatestUptime("missing")).toBeNull();
 		});
 	});
 

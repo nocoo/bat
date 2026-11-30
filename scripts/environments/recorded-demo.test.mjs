@@ -225,20 +225,17 @@ describe("recorded Demo SQL catalog", () => {
 		);
 
 		const rawColumns =
-			"ts,cpu_usage_pct,cpu_iowait,mem_total,mem_available,swap_used,disk_json,net_json,disk_io_json,oom_kills";
+			"ts,cpu_usage_pct,cpu_iowait,mem_total,mem_available,swap_used,net_rx_bytes,net_tx_bytes,disk_read_iops,disk_write_iops,disk_io_util_pct";
 		const raw = (hostId) =>
 			db.query(`SELECT ${rawColumns} FROM metrics_raw WHERE host_id=? ORDER BY ts`).all(hostId);
 		const alphaRaw = raw("pw-host-alpha");
 		expect(alphaRaw.length).toBe(rawCount);
 		for (const alias of SERVER_ALIASES.slice(1)) {
-			if (alias.host_id === SECOND_FILESYSTEM_HOST_ID) {
-				continue;
-			}
 			expect(raw(alias.host_id)).toEqual(alphaRaw);
 		}
 
 		const hourlyColumns =
-			"hour_ts,sample_count,cpu_usage_avg,cpu_usage_max,mem_available_min,mem_used_pct_max,net_rx_bytes_max,ext_json";
+			"hour_ts,sample_count,cpu_usage_avg,cpu_usage_max,mem_available_min,mem_used_pct_max,net_rx_bytes_max,disk_read_iops_avg";
 		const hourly = (hostId) =>
 			db
 				.query(`SELECT ${hourlyColumns} FROM metrics_hourly WHERE host_id=? ORDER BY hour_ts`)
@@ -246,9 +243,6 @@ describe("recorded Demo SQL catalog", () => {
 		const alphaHourly = hourly("pw-host-alpha");
 		expect(alphaHourly.length).toBe(hourlyCount);
 		for (const alias of SERVER_ALIASES.slice(1)) {
-			if (alias.host_id === SECOND_FILESYSTEM_HOST_ID) {
-				continue;
-			}
 			expect(hourly(alias.host_id)).toEqual(alphaHourly);
 		}
 
@@ -284,21 +278,9 @@ describe("recorded Demo SQL catalog", () => {
 	});
 
 	test("gives one host two filesystems while the others keep the merged one", () => {
-		const devicesOf = (hostId) =>
-			new Set(
-				db
-					.query("SELECT disk_json FROM metrics_raw WHERE host_id=? ORDER BY ts")
-					.all(hostId)
-					.map((row) =>
-						JSON.parse(row.disk_json)
-							.map((disk) => disk.device)
-							.join(","),
-					),
-			);
 		const devices = (hostId) => {
-			const shapes = devicesOf(hostId);
-			expect(shapes.size).toBe(1);
-			return [...new Set([...shapes][0].split(","))];
+			const row = db.query("SELECT latest_disk_json FROM hosts WHERE host_id=?").get(hostId);
+			return [...new Set(JSON.parse(row.latest_disk_json).map((disk) => disk.device))];
 		};
 
 		const second = devices(SECOND_FILESYSTEM_HOST_ID);
@@ -311,17 +293,15 @@ describe("recorded Demo SQL catalog", () => {
 		}
 
 		const mergedMounts = JSON.parse(
-			db
-				.query("SELECT disk_json FROM metrics_raw WHERE host_id='pw-host-alpha' ORDER BY ts")
-				.all("pw-host-alpha")[0].disk_json,
+			db.query("SELECT latest_disk_json FROM hosts WHERE host_id='pw-host-alpha'").get()
+				.latest_disk_json,
 		);
 		expect(mergedMounts.length).toBeGreaterThan(1);
 		expect(new Set(mergedMounts.map((disk) => disk.device)).size).toBe(1);
 
 		const twoFilesystemMounts = JSON.parse(
-			db
-				.query("SELECT disk_json FROM metrics_raw WHERE host_id=? ORDER BY ts")
-				.all(SECOND_FILESYSTEM_HOST_ID)[0].disk_json,
+			db.query("SELECT latest_disk_json FROM hosts WHERE host_id=?").get(SECOND_FILESYSTEM_HOST_ID)
+				.latest_disk_json,
 		);
 		expect(new Set(twoFilesystemMounts.map((disk) => disk.device)).size).toBe(2);
 	});
@@ -331,7 +311,7 @@ describe("recorded Demo SQL catalog", () => {
 		const point = recording.server.hourly.data[0];
 		const row = db
 			.query(
-				"SELECT hour_ts,sample_count,cpu_usage_avg,cpu_usage_max,mem_available_min,mem_used_pct_max,swap_used_max,swap_used_pct_max,uptime_min,net_rx_bytes_avg,net_rx_bytes_max,psi_cpu_some_avg10_avg,psi_cpu_some_avg10_max,tcp_established_avg,tcp_established_max,oom_kills_sum,fd_max,disk_io_json,ext_json FROM metrics_hourly WHERE host_id='pw-host-alpha' AND hour_ts=?",
+				"SELECT hour_ts,sample_count,cpu_usage_avg,cpu_usage_max,mem_available_min,mem_used_pct_max,swap_used_max,swap_used_pct_max,uptime_min,net_rx_bytes_avg,net_rx_bytes_max,psi_cpu_some_avg60_avg,tcp_established_avg,disk_read_iops_avg,disk_io_util_pct_max FROM metrics_hourly WHERE host_id='pw-host-alpha' AND hour_ts=?",
 			)
 			.get(ANCHOR - point.age_seconds);
 		expect(row.sample_count).toBe(point.sample_count);
@@ -344,32 +324,27 @@ describe("recorded Demo SQL catalog", () => {
 		expect(row.uptime_min).toBe(point.uptime_seconds);
 		expect(row.net_rx_bytes_avg).toBe(point.net_rx_bytes_avg);
 		expect(row.net_rx_bytes_max).toBe(point.net_rx_bytes_max);
-		expect(row.psi_cpu_some_avg10_avg).toBe(point.psi_cpu_some_avg10);
-		expect(row.psi_cpu_some_avg10_max).toBeNull();
+		expect(row.psi_cpu_some_avg60_avg).toBe(point.psi_cpu_some_avg60);
 		expect(row.tcp_established_avg).toBe(point.tcp_established);
-		expect(row.tcp_established_max).toBeNull();
-		expect(row.oom_kills_sum).toBe(point.oom_kills);
-		expect(row.fd_max).toBe(point.fd_max);
-		expect(row.disk_io_json).toBeNull();
-		const ext = JSON.parse(row.ext_json);
-		expect(ext.mem_committed_as_avg).toBe(point.mem_committed_as);
-		expect(ext.conntrack_max).toBe(point.conntrack_max);
-		expect(ext.mem_committed_as_max).toBeUndefined();
+		expect(row.disk_read_iops_avg).toBeNull();
+		expect(row.disk_io_util_pct_max).toBeNull();
 	});
 
 	test("preserves source zeros and never turns them into NULL", () => {
 		const point = readRecordedRecording().server.raw.data.at(-1);
 		const row = db
 			.query(
-				"SELECT cpu_steal,tcp_orphan,oom_kills,mem_hw_corrupted,netstat_tcp_timeouts_delta,disk_io_json FROM metrics_raw WHERE host_id='pw-host-alpha' AND ts=?",
+				"SELECT cpu_steal,tcp_orphan,net_rx_errors,net_tx_errors,disk_read_iops,disk_write_iops FROM metrics_raw WHERE host_id='pw-host-alpha' AND ts=?",
 			)
 			.get(ANCHOR - point.age_seconds);
 		expect(row.cpu_steal).toBe(0);
 		expect(row.tcp_orphan).toBe(0);
-		expect(row.oom_kills).toBe(0);
-		expect(row.mem_hw_corrupted).toBe(0);
-		expect(row.netstat_tcp_timeouts_delta).toBe(0);
-		expect(JSON.parse(row.disk_io_json)).toEqual(point.disk_io);
+		expect(row.net_rx_errors).toBe(0);
+		expect(row.net_tx_errors).toBe(0);
+		const expectedRead = (point.disk_io ?? []).reduce((s, d) => s + (d.read_iops ?? 0), 0);
+		const expectedWrite = (point.disk_io ?? []).reduce((s, d) => s + (d.write_iops ?? 0), 0);
+		expect(row.disk_read_iops).toBe(point.disk_io?.length ? expectedRead : null);
+		expect(row.disk_write_iops).toBe(point.disk_io?.length ? expectedWrite : null);
 	});
 
 	test("seeds six workstations with non-usable credentials and captured payloads", () => {
@@ -397,7 +372,9 @@ describe("recorded Demo SQL catalog", () => {
 		expect(report.report_id).toBe(latest.report_id);
 		expect(report.received_at).toBe(ANCHOR - latest.received_at_age_seconds);
 		expect(report.cpu_usage_pct).toBe(latest.cpu.usage_pct);
-		const payload = JSON.parse(report.payload);
+		expect(workstation.latest_report_id).toBe(latest.report_id);
+		expect(workstation.latest_report_received_at).toBe(ANCHOR - latest.received_at_age_seconds);
+		const payload = JSON.parse(workstation.latest_payload);
 		expect(payload.started_at).toBe(ANCHOR - latest.started_at_age_seconds);
 		expect(payload.finished_at).toBe(ANCHOR - latest.finished_at_age_seconds);
 		expect(JSON.stringify(payload).includes("_age_seconds")).toBe(false);
@@ -422,15 +399,17 @@ describe("recorded Demo SQL catalog", () => {
 
 	test("keeps report payload and connectivity rows consistent for loss display", () => {
 		const latest = readRecordedRecording().workstation.detail.latest_report;
-		const report = db
-			.query("SELECT report_id,payload FROM workstation_reports ORDER BY received_at DESC LIMIT 1")
+		const workstation = db
+			.query(
+				"SELECT latest_report_id,latest_payload FROM workstations WHERE id = '00000000-0000-4000-8000-000000000001'",
+			)
 			.get();
-		const payload = JSON.parse(report.payload);
+		const payload = JSON.parse(workstation.latest_payload);
 		const rows = db
 			.query(
 				"SELECT server_id,sent,received,rtts,status FROM workstation_connectivity WHERE report_id=? ORDER BY server_id",
 			)
-			.all(report.report_id);
+			.all(workstation.latest_report_id);
 		expect(rows.length).toBe(8);
 		for (const entry of payload.connectivity) {
 			const row = rows.find((candidate) => candidate.server_id === entry.server_id);
@@ -460,20 +439,19 @@ describe("recorded Demo SQL catalog", () => {
 		expect(loss({ status: "partial", sent: 3, received: 1 })).toBe("66.7");
 
 		const older = db
-			.query("SELECT report_id,payload FROM workstation_reports ORDER BY received_at ASC LIMIT 1")
+			.query(
+				"SELECT report_id FROM workstation_reports WHERE workstation_id = '00000000-0000-4000-8000-000000000001' ORDER BY received_at ASC LIMIT 1",
+			)
 			.get();
 		const olderRows = db
 			.query(
 				"SELECT server_id,sent,received,rtts,status FROM workstation_connectivity WHERE report_id=?",
 			)
 			.all(older.report_id);
-		for (const entry of JSON.parse(older.payload).connectivity) {
-			const row = olderRows.find((candidate) => candidate.server_id === entry.server_id);
-			expect(entry.sent).toBe(3);
-			expect(entry.sent).toBe(row.sent);
-			expect(entry.received).toBe(row.received);
-			expect(entry.status).toBe(row.status);
-			expect(entry.rtts_ms).toEqual(JSON.parse(row.rtts));
+		expect(olderRows.length).toBe(8);
+		for (const row of olderRows) {
+			expect(row.sent).toBe(3);
+			expect(JSON.parse(row.rtts)).toHaveLength(3);
 		}
 	});
 

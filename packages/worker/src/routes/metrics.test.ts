@@ -50,32 +50,25 @@ async function insertRawMetrics(
 		.prepare(
 			`INSERT INTO metrics_raw (host_id, ts, cpu_usage_pct, mem_used_pct, uptime_seconds,
        cpu_load1, cpu_load5, cpu_load15, cpu_iowait, cpu_steal, cpu_count,
-       mem_total, mem_available, swap_total, swap_used, swap_used_pct, disk_json, net_json)
-     VALUES (?, ?, ?, ?, 86400, 0.5, 0.3, 0.2, 1.0, 0.0, 4, 8000000000, 4000000000, 2000000000, 0, 0, '[]', '[]')`,
+       mem_total, mem_available, swap_total, swap_used, swap_used_pct,
+       net_rx_bytes, net_tx_bytes, net_rx_errors, net_tx_errors)
+     VALUES (?, ?, ?, ?, 86400, 0.5, 0.3, 0.2, 1.0, 0.0, 4, 8000000000, 4000000000, 2000000000, 0, 0, 0, 0, 0, 0)`,
 		)
 		.bind(hostId, ts, cpuPct, memPct)
 		.run();
 }
 
 interface HourlyT3Options {
-	psi_cpu_some_avg10_avg?: number | null;
 	psi_cpu_some_avg60_avg?: number | null;
 	psi_mem_some_avg60_avg?: number | null;
-	psi_mem_full_avg60_avg?: number | null;
 	psi_io_some_avg60_avg?: number | null;
-	psi_io_full_avg60_avg?: number | null;
-	disk_io_json?: string | null;
+	disk_read_iops_avg?: number | null;
+	disk_write_iops_avg?: number | null;
+	disk_io_util_pct_avg?: number | null;
+	disk_io_util_pct_max?: number | null;
 	tcp_established_avg?: number | null;
 	tcp_time_wait_avg?: number | null;
 	tcp_orphan_avg?: number | null;
-	tcp_allocated_avg?: number | null;
-	context_switches_sec_avg?: number | null;
-	forks_sec_avg?: number | null;
-	procs_running_avg?: number | null;
-	procs_blocked_avg?: number | null;
-	oom_kills_sum?: number | null;
-	fd_allocated_avg?: number | null;
-	fd_max?: number | null;
 }
 
 async function insertHourlyMetrics(
@@ -92,20 +85,16 @@ async function insertHourlyMetrics(
        cpu_iowait_avg, cpu_steal_avg, cpu_load1_avg, cpu_load5_avg, cpu_load15_avg,
        mem_total, mem_available_min, mem_used_pct_avg, mem_used_pct_max,
        swap_total, swap_used_max, swap_used_pct_avg, swap_used_pct_max,
-       uptime_min, disk_json, net_rx_bytes_avg, net_rx_bytes_max, net_tx_bytes_avg, net_tx_bytes_max,
+       uptime_min, net_rx_bytes_avg, net_rx_bytes_max, net_tx_bytes_avg, net_tx_bytes_max,
        net_rx_errors, net_tx_errors,
-       psi_cpu_some_avg10_avg, psi_cpu_some_avg60_avg,
-       psi_mem_some_avg60_avg, psi_mem_full_avg60_avg,
-       psi_io_some_avg60_avg, psi_io_full_avg60_avg,
-       disk_io_json,
-       tcp_established_avg, tcp_time_wait_avg, tcp_orphan_avg, tcp_allocated_avg,
-       context_switches_sec_avg, forks_sec_avg, procs_running_avg, procs_blocked_avg,
-       oom_kills_sum, fd_allocated_avg, fd_max)
+       psi_cpu_some_avg60_avg, psi_mem_some_avg60_avg, psi_io_some_avg60_avg,
+       disk_read_iops_avg, disk_write_iops_avg, disk_io_util_pct_avg, disk_io_util_pct_max,
+       tcp_established_avg, tcp_time_wait_avg, tcp_orphan_avg)
      VALUES (?, ?, 120, ?, ?, 1.0, 0.0, 0.5, 0.3, 0.2,
        8000000000, 3500000000, ?, ?,
        2000000000, 100000000, 5.0, 8.0,
-       86000, '[]', 1000, 5000, 500, 2000, 0, 0,
-       ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+       86000, 1000, 5000, 500, 2000, 0, 0,
+       ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
 		)
 		.bind(
 			hostId,
@@ -114,24 +103,16 @@ async function insertHourlyMetrics(
 			cpuAvg + 10,
 			memAvg,
 			memAvg + 5,
-			t3?.psi_cpu_some_avg10_avg ?? null,
 			t3?.psi_cpu_some_avg60_avg ?? null,
 			t3?.psi_mem_some_avg60_avg ?? null,
-			t3?.psi_mem_full_avg60_avg ?? null,
 			t3?.psi_io_some_avg60_avg ?? null,
-			t3?.psi_io_full_avg60_avg ?? null,
-			t3?.disk_io_json ?? null,
+			t3?.disk_read_iops_avg ?? null,
+			t3?.disk_write_iops_avg ?? null,
+			t3?.disk_io_util_pct_avg ?? null,
+			t3?.disk_io_util_pct_max ?? null,
 			t3?.tcp_established_avg ?? null,
 			t3?.tcp_time_wait_avg ?? null,
 			t3?.tcp_orphan_avg ?? null,
-			t3?.tcp_allocated_avg ?? null,
-			t3?.context_switches_sec_avg ?? null,
-			t3?.forks_sec_avg ?? null,
-			t3?.procs_running_avg ?? null,
-			t3?.procs_blocked_avg ?? null,
-			t3?.oom_kills_sum ?? null,
-			t3?.fd_allocated_avg ?? null,
-			t3?.fd_max ?? null,
 		)
 		.run();
 }
@@ -187,25 +168,16 @@ describe("GET /api/hosts/:id/metrics", () => {
 		const hourTs = now - 3600;
 		await insertHost(db, "host-001", now);
 		await insertHourlyMetrics(db, "host-001", hourTs, 20.0, 45.0, {
-			psi_cpu_some_avg10_avg: 5.5,
 			psi_cpu_some_avg60_avg: 8.2,
 			psi_mem_some_avg60_avg: 12.0,
-			psi_mem_full_avg60_avg: 3.1,
 			psi_io_some_avg60_avg: 7.7,
-			psi_io_full_avg60_avg: 2.5,
-			disk_io_json:
-				'[{"device":"sda","read_iops_avg":100,"write_iops_avg":200,"read_bytes_sec_avg":1000,"write_bytes_sec_avg":2000,"io_util_pct_avg":15.0,"io_util_pct_max":22.0}]',
+			disk_read_iops_avg: 100,
+			disk_write_iops_avg: 200,
+			disk_io_util_pct_avg: 15.0,
+			disk_io_util_pct_max: 22.0,
 			tcp_established_avg: 150,
 			tcp_time_wait_avg: 25,
 			tcp_orphan_avg: 2,
-			tcp_allocated_avg: 200,
-			context_switches_sec_avg: 5000,
-			forks_sec_avg: 120,
-			procs_running_avg: 3,
-			procs_blocked_avg: 1,
-			oom_kills_sum: 2,
-			fd_allocated_avg: 8000,
-			fd_max: 65535,
 		});
 
 		const res = await get(app, "host-001", from, now);
@@ -215,36 +187,17 @@ describe("GET /api/hosts/:id/metrics", () => {
 		expect(body.data).toHaveLength(1);
 		const d = body.data[0];
 
-		// PSI fields
-		expect(d.psi_cpu_some_avg10).toBe(5.5);
 		expect(d.psi_cpu_some_avg60).toBe(8.2);
-		expect(d.psi_cpu_some_avg300).toBeNull(); // not stored in hourly
 		expect(d.psi_mem_some_avg60).toBe(12.0);
-		expect(d.psi_mem_full_avg60).toBe(3.1);
 		expect(d.psi_io_some_avg60).toBe(7.7);
-		expect(d.psi_io_full_avg60).toBe(2.5);
 
-		// Disk I/O (hourly uses aggregated field names)
-		expect(d.disk_io_json).toBe(
-			'[{"device":"sda","read_iops_avg":100,"write_iops_avg":200,"read_bytes_sec_avg":1000,"write_bytes_sec_avg":2000,"io_util_pct_avg":15.0,"io_util_pct_max":22.0}]',
-		);
+		expect(d.disk_read_iops).toBe(100);
+		expect(d.disk_write_iops).toBe(200);
+		expect(d.disk_io_util_pct).toBe(15.0);
 
-		// TCP
 		expect(d.tcp_established).toBe(150);
 		expect(d.tcp_time_wait).toBe(25);
 		expect(d.tcp_orphan).toBe(2);
-		expect(d.tcp_allocated).toBe(200);
-
-		// CPU extensions
-		expect(d.context_switches_sec).toBe(5000);
-		expect(d.forks_sec).toBe(120);
-		expect(d.procs_running).toBe(3);
-		expect(d.procs_blocked).toBe(1);
-
-		// OOM + FD
-		expect(d.oom_kills).toBe(2);
-		expect(d.fd_allocated).toBe(8000);
-		expect(d.fd_max).toBe(65535);
 	});
 
 	test("hourly query returns null T3 fields when not populated", async () => {
@@ -259,14 +212,15 @@ describe("GET /api/hosts/:id/metrics", () => {
 		const body = (await res.json()) as MetricsQueryResponse;
 		const d = body.data[0];
 
-		expect(d.psi_cpu_some_avg10).toBeNull();
 		expect(d.psi_cpu_some_avg60).toBeNull();
+		expect(d.psi_mem_some_avg60).toBeNull();
+		expect(d.psi_io_some_avg60).toBeNull();
+		expect(d.disk_read_iops).toBeNull();
+		expect(d.disk_write_iops).toBeNull();
+		expect(d.disk_io_util_pct).toBeNull();
 		expect(d.tcp_established).toBeNull();
-		expect(d.context_switches_sec).toBeNull();
-		expect(d.oom_kills).toBeNull();
-		expect(d.fd_allocated).toBeNull();
-		expect(d.fd_max).toBeNull();
-		expect(d.disk_io_json).toBeNull();
+		expect(d.tcp_time_wait).toBeNull();
+		expect(d.tcp_orphan).toBeNull();
 	});
 
 	test("returns correct resolution field", async () => {
@@ -348,74 +302,5 @@ describe("GET /api/hosts/:id/metrics", () => {
 		const body = (await res.json()) as MetricsQueryResponse;
 		expect(body.host_id).toBe("my-host.example.com");
 		expect(body.data.length).toBeGreaterThan(0);
-	});
-
-	test("hourly ext_json unpacks into flat fields", async () => {
-		const now = Math.floor(Date.now() / 1000);
-		await insertHost(db, "host-ext", now);
-		const hourTs = now - 7200;
-		// Range > AUTO_RESOLUTION_THRESHOLD_SECONDS (7 days) → hourly resolution
-		const from = now - 14 * 86400;
-
-		const ext = JSON.stringify({
-			interrupts_sec_avg: 150.5,
-			softirq_net_rx_sec_avg: 25.1,
-			tasks_running_avg: 3,
-			mem_buffers_avg: 1024,
-			conntrack_count_avg: 200,
-			conntrack_max: 65536,
-			snmp_in_errs_delta_sum: 7,
-		});
-		await db
-			.prepare(
-				`INSERT INTO metrics_hourly (host_id, hour_ts, sample_count, cpu_usage_avg, cpu_usage_max,
-       cpu_iowait_avg, cpu_steal_avg, cpu_load1_avg, cpu_load5_avg, cpu_load15_avg,
-       mem_total, mem_available_min, mem_used_pct_avg, mem_used_pct_max,
-       swap_total, swap_used_max, swap_used_pct_avg, swap_used_pct_max,
-       uptime_min, disk_json, ext_json)
-     VALUES (?, ?, 120, 10, 15, 1, 0, 0.5, 0.3, 0.2, 8000000000, 3500000000, 20, 25, 2000000000, 100000000, 5, 8, 86000, '[]', ?)`,
-			)
-			.bind("host-ext", hourTs, ext)
-			.run();
-
-		const res = await get(app, "host-ext", from, now);
-		expect(res.status).toBe(200);
-		const body = (await res.json()) as MetricsQueryResponse;
-		expect(body.resolution).toBe("hourly");
-		expect(body.data.length).toBe(1);
-		const dp = body.data[0] as unknown as Record<string, unknown>;
-		expect(dp.interrupts_sec).toBe(150.5);
-		expect(dp.softirq_net_rx_sec).toBe(25.1);
-		expect(dp.tasks_running).toBe(3);
-		expect(dp.mem_buffers).toBe(1024);
-		expect(dp.conntrack_count).toBe(200);
-		expect(dp.conntrack_max).toBe(65536);
-		expect(dp.snmp_in_errs_delta).toBe(7);
-	});
-
-	test("hourly malformed ext_json → ext fields null", async () => {
-		const now = Math.floor(Date.now() / 1000);
-		await insertHost(db, "host-badext", now);
-		const hourTs = now - 7200;
-		const from = now - 14 * 86400;
-
-		await db
-			.prepare(
-				`INSERT INTO metrics_hourly (host_id, hour_ts, sample_count, cpu_usage_avg, cpu_usage_max,
-       cpu_iowait_avg, cpu_steal_avg, cpu_load1_avg, cpu_load5_avg, cpu_load15_avg,
-       mem_total, mem_available_min, mem_used_pct_avg, mem_used_pct_max,
-       swap_total, swap_used_max, swap_used_pct_avg, swap_used_pct_max,
-       uptime_min, disk_json, ext_json)
-     VALUES (?, ?, 120, 10, 15, 1, 0, 0.5, 0.3, 0.2, 8000000000, 3500000000, 20, 25, 2000000000, 100000000, 5, 8, 86000, '[]', ?)`,
-			)
-			.bind("host-badext", hourTs, "{not valid json")
-			.run();
-
-		const res = await get(app, "host-badext", from, now);
-		expect(res.status).toBe(200);
-		const body = (await res.json()) as MetricsQueryResponse;
-		const dp = body.data[0] as unknown as Record<string, unknown>;
-		expect(dp.interrupts_sec).toBeNull();
-		expect(dp.conntrack_count).toBeNull();
 	});
 });

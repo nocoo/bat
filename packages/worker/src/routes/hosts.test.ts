@@ -50,10 +50,19 @@ async function insertMetrics(
 		.prepare(
 			`INSERT INTO metrics_raw (host_id, ts, cpu_usage_pct, mem_used_pct, uptime_seconds,
        cpu_load1, cpu_load5, cpu_load15, cpu_iowait, cpu_steal, cpu_count,
-       mem_total, mem_available, swap_total, swap_used, swap_used_pct, disk_json, net_json)
-     VALUES (?, ?, ?, ?, ?, 0, 0, 0, 0, 0, 4, 8000000000, 4000000000, 2000000000, 0, 0, '[]', '[]')`,
+       mem_total, mem_available, swap_total, swap_used, swap_used_pct, net_rx_bytes, net_tx_bytes)
+     VALUES (?, ?, ?, ?, ?, 0, 0, 0, 0, 0, 4, 8000000000, 4000000000, 2000000000, 0, 0, 0, 0)`,
 		)
 		.bind(hostId, ts, cpuPct, memPct, uptime)
+		.run();
+	await db
+		.prepare(
+			`UPDATE hosts SET latest_cpu_usage_pct = ?, latest_mem_used_pct = ?, latest_uptime_seconds = ?,
+       latest_cpu_load1 = 0, latest_swap_used_pct = 0, latest_disk_json = '[]',
+       latest_net_rx_bytes = 0, latest_net_tx_bytes = 0
+     WHERE host_id = ?`,
+		)
+		.bind(cpuPct, memPct, uptime, hostId)
 		.run();
 }
 
@@ -239,17 +248,12 @@ describe("GET /api/hosts", () => {
 		expect(body[0].boot_time).toBeNull();
 	});
 
-	test("malformed disk_json → disk_root_used_pct null (catch branch)", async () => {
+	test("malformed latest_disk_json → disk_root_used_pct null (catch branch)", async () => {
 		const now = Math.floor(Date.now() / 1000);
 		await insertHost(db, "host-bad-disk", "bad-disk", now);
 		await db
-			.prepare(
-				`INSERT INTO metrics_raw (host_id, ts, cpu_usage_pct, mem_used_pct, uptime_seconds,
-       cpu_load1, cpu_load5, cpu_load15, cpu_iowait, cpu_steal, cpu_count,
-       mem_total, mem_available, swap_total, swap_used, swap_used_pct, disk_json, net_json)
-     VALUES (?, ?, 10, 20, 100, 0, 0, 0, 0, 0, 4, 1, 1, 1, 0, 0, '{not json', NULL)`,
-			)
-			.bind("host-bad-disk", now)
+			.prepare("UPDATE hosts SET latest_disk_json = '{not json' WHERE host_id = ?")
+			.bind("host-bad-disk")
 			.run();
 
 		const res = await get(app);
@@ -258,18 +262,9 @@ describe("GET /api/hosts", () => {
 		expect(host?.disk_root_used_pct).toBeNull();
 	});
 
-	test("malformed net_json → net rates null (catch branch)", async () => {
+	test("null latest_net_* → net rates null", async () => {
 		const now = Math.floor(Date.now() / 1000);
 		await insertHost(db, "host-bad-net", "bad-net", now);
-		await db
-			.prepare(
-				`INSERT INTO metrics_raw (host_id, ts, cpu_usage_pct, mem_used_pct, uptime_seconds,
-       cpu_load1, cpu_load5, cpu_load15, cpu_iowait, cpu_steal, cpu_count,
-       mem_total, mem_available, swap_total, swap_used, swap_used_pct, disk_json, net_json)
-     VALUES (?, ?, 10, 20, 100, 0, 0, 0, 0, 0, 4, 1, 1, 1, 0, 0, '[]', '{not json')`,
-			)
-			.bind("host-bad-net", now)
-			.run();
 
 		const res = await get(app);
 		const body = (await res.json()) as HostOverviewItem[];
@@ -278,27 +273,20 @@ describe("GET /api/hosts", () => {
 		expect(host?.net_tx_rate).toBeNull();
 	});
 
-	test("disk_root_used_pct extracted from root mount", async () => {
+	test("disk_root_used_pct and scalar net rates read from host latest columns", async () => {
 		const now = Math.floor(Date.now() / 1000);
 		await insertHost(db, "host-disk", "disk-host", now);
 		await db
 			.prepare(
-				`INSERT INTO metrics_raw (host_id, ts, cpu_usage_pct, mem_used_pct, uptime_seconds,
-       cpu_load1, cpu_load5, cpu_load15, cpu_iowait, cpu_steal, cpu_count,
-       mem_total, mem_available, swap_total, swap_used, swap_used_pct, disk_json, net_json)
-     VALUES (?, ?, 10, 20, 100, 0, 0, 0, 0, 0, 4, 1, 1, 1, 0, 0, ?, ?)`,
+				`UPDATE hosts SET latest_disk_json = ?, latest_net_rx_bytes = 1200, latest_net_tx_bytes = 600
+     WHERE host_id = ?`,
 			)
 			.bind(
-				"host-disk",
-				now,
 				JSON.stringify([
 					{ mount: "/data", used_pct: 10 },
 					{ mount: "/", used_pct: 77.5, total_bytes: 53687091200 },
 				]),
-				JSON.stringify([
-					{ rx_bytes: 1000, tx_bytes: 500 },
-					{ rx_bytes: 200, tx_bytes: 100 },
-				]),
+				"host-disk",
 			)
 			.run();
 
@@ -315,13 +303,8 @@ describe("GET /api/hosts", () => {
 		const now = Math.floor(Date.now() / 1000);
 		await insertHost(db, "host-disk-nosize", "disk-host-nosize", now);
 		await db
-			.prepare(
-				`INSERT INTO metrics_raw (host_id, ts, cpu_usage_pct, mem_used_pct, uptime_seconds,
-       cpu_load1, cpu_load5, cpu_load15, cpu_iowait, cpu_steal, cpu_count,
-       mem_total, mem_available, swap_total, swap_used, swap_used_pct, disk_json, net_json)
-     VALUES (?, ?, 10, 20, 100, 0, 0, 0, 0, 0, 4, 1, 1, 1, 0, 0, ?, '[]')`,
-			)
-			.bind("host-disk-nosize", now, JSON.stringify([{ mount: "/", used_pct: 40 }]))
+			.prepare("UPDATE hosts SET latest_disk_json = ? WHERE host_id = ?")
+			.bind(JSON.stringify([{ mount: "/", used_pct: 40 }]), "host-disk-nosize")
 			.run();
 
 		const res = await get(app);

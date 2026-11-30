@@ -181,11 +181,10 @@ export async function monitoringHostDetailRoute(c: Context<AppEnv, "/api/monitor
 		return c.json({ error: "Host not found" }, 404);
 	}
 
-	const [hostAlerts, allowedByHost, tagsByHost, uptime] = await Promise.all([
+	const [hostAlerts, allowedByHost, tagsByHost] = await Promise.all([
 		repos.alerts.listForHosts([hostId]),
 		repos.ports.listForHosts([hostId]),
 		repos.tags.listNamesForHosts([hostId]),
-		repos.hosts.getLatestUptime(hostId),
 	]);
 
 	const allowedPorts = allowedByHost.get(hostId);
@@ -200,7 +199,7 @@ export async function monitoringHostDetailRoute(c: Context<AppEnv, "/api/monitor
 			hostname: host.hostname,
 			tier,
 			last_seen: lastSeen,
-			uptime_seconds: uptime,
+			uptime_seconds: host.latest_uptime_seconds ?? null,
 			alert_count: hostAlerts.length,
 			alerts: formatAlerts(hostAlerts),
 			tags,
