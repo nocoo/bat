@@ -1,5 +1,65 @@
 # Changelog
 
+## v4.2.0
+
+### Changed
+
+- Slim D1 metrics, tier2, and workstation storage
+- Add retention indexes, cap raw retention at 26h, and expand KV caching
+- Upgrade @nocoo/basalt to 3.6.3
+- Bump vite 8.3.8 → 8.4.0 (#715)
+- Bump vitest 5.1.1 → 5.1.2 (#713)
+- Bump @vitest/coverage-v8 5.1.1 → 5.1.2 (#712)
+- Bump react-router 8.5.2 → 8.5.3 (#709)
+- Bump hono 4.13.19 → 4.13.23 (#707)
+- Bump @types/react 19.3.0 → 19.3.3 (#706)
+- Bump @types/node 26.6.6 → 26.6.11 (#705)
+- Bump @biomejs/biome 2.6.8 → 2.6.9 (#704)
+- Bump tailwind-merge 3.7.0 → 3.7.1 (#701)
+- Prune React component render tests and raise vitest thresholds to 90/85
+- Enable PR concurrency cancellation and upgrade base-ci to v2026.25
+- Migrate to unified pipeline.yml (base-ci v2026.24)
+- Initialize _test_marker in sqlite after local D1 migrations
+- Use opt-level=0 in B1 probe build for faster incremental link
+- Cache B1 non-LTO build and parallelize L4 browser tasks
+- Parallelize L3 integration and trim B1 release LTO
+- Parallelize TS package coverage checks
+- Split L1 unit tests into TS and Rust jobs
+- Upgrade base-ci to v2026.20
+- Migrate release workflow to base-ci v2026.19 and production env (#714)
+- Pin base-ci v2026.18, reuse B1 artifacts, and trim L4 to core smoke
+- Upload B1 static and shared artifacts separately for L2 runtime
+- Reuse B1 assets in L2 runtime and set 80% L1 coverage floor
+- Align quality-slots and release to base-ci v2026.17
+- Enforce allowOnly and passWithNoTests false in TS L1 vitest configs
+- Cache Rust and Playwright assets and consolidate redundant E2E specs
+- Bump base-ci to v2026.16
+- Upgrade @nocoo/basalt to 3.6.0
+- Bump jose 6.2.17 → 6.2.18 (#700)
+- Bump vitest 5.1.0 → 5.1.1 (#698)
+- Bump turbo 2.11.11 → 2.11.13 (#697)
+- Bump react-router 8.5.1 → 8.5.2 (#696)
+- Bump @vitest/coverage-v8 5.1.0 → 5.1.1 (#695)
+- Bump recharts 3.10.1 → 3.11.0 (#694)
+- Bump hono 4.13.18 → 4.13.19 (#691)
+- Bump lint-staged 17.6.0 → 17.6.1 (#689)
+- Bump @biomejs/biome 2.6.7 → 2.6.8 (#688)
+- Bump better-sqlite3 13.1.1 → 13.2.0 (#685)
+- Bump @playwright/test 1.65.0 → 1.65.1 (#680)
+- Bump wrangler 4.156.2 → 4.165.0 (#657)
+- Normalize AGENTS.md to system1 v2 standard
+
+### Fixed
+
+- Set SQLite busy_timeout in verifyOwnership during wrangler teardown
+- Enforce zero warnings in ui package lint
+- Migrate basalt-destructive tokens and E2E assertions to danger tokens for basalt 3.6.0
+- Update rust url crate for RUSTSEC-2026-0592
+
+### Removed
+
+- Filter virtual interfaces/overlays and drop unused payload fields
+
 ## v4.1.10
 
 ### Changed
