@@ -1,5 +1,9 @@
 /// Allowed real filesystem types for disk monitoring.
-const REAL_FS_TYPES: &[&str] = &["ext4", "xfs", "btrfs", "overlay", "zfs", "f2fs"];
+const REAL_FS_TYPES: &[&str] = &["ext4", "xfs", "btrfs", "zfs", "f2fs"];
+
+fn is_docker_overlay_path(mount_point: &str) -> bool {
+    mount_point.contains("/docker/rootfs/overlayfs/") || mount_point.contains("/docker/overlay2/")
+}
 
 /// A parsed mount entry from `/proc/mounts`.
 #[derive(Debug, Clone)]
@@ -10,46 +14,56 @@ pub struct MountEntry {
 }
 
 /// Parse `/proc/mounts` and filter to real filesystems,
-/// excluding configured mount points and filesystem types.
+/// excluding Docker overlays, duplicate bind mounts per device,
+/// and configured mount points / filesystem types.
 pub fn parse_mounts(
     content: &str,
     exclude_mounts: &[String],
     exclude_fs_types: &[String],
 ) -> Vec<MountEntry> {
-    content
-        .lines()
-        .filter_map(|line| {
-            let fields: Vec<&str> = line.split_whitespace().collect();
-            if fields.len() < 3 {
-                return None;
+    let mut results: Vec<MountEntry> = Vec::new();
+    let mut by_device: std::collections::HashMap<String, usize> = std::collections::HashMap::new();
+
+    for line in content.lines() {
+        let fields: Vec<&str> = line.split_whitespace().collect();
+        if fields.len() < 3 {
+            continue;
+        }
+
+        let device = fields[0];
+        let mount_point = fields[1];
+        let fs_type = fields[2];
+
+        if !REAL_FS_TYPES.contains(&fs_type) {
+            continue;
+        }
+        if is_docker_overlay_path(mount_point) {
+            continue;
+        }
+        if exclude_fs_types.iter().any(|e| e == fs_type) {
+            continue;
+        }
+        if exclude_mounts.iter().any(|e| e == mount_point) {
+            continue;
+        }
+
+        let entry = MountEntry {
+            device: device.to_string(),
+            mount_point: mount_point.to_string(),
+            fs_type: fs_type.to_string(),
+        };
+
+        if let Some(&idx) = by_device.get(device) {
+            if entry.mount_point.len() < results[idx].mount_point.len() {
+                results[idx] = entry;
             }
+        } else {
+            by_device.insert(device.to_string(), results.len());
+            results.push(entry);
+        }
+    }
 
-            let device = fields[0];
-            let mount_point = fields[1];
-            let fs_type = fields[2];
-
-            // Keep only real filesystem types
-            if !REAL_FS_TYPES.contains(&fs_type) {
-                return None;
-            }
-
-            // Exclude configured fs types
-            if exclude_fs_types.iter().any(|e| e == fs_type) {
-                return None;
-            }
-
-            // Exclude configured mount points
-            if exclude_mounts.iter().any(|e| e == mount_point) {
-                return None;
-            }
-
-            Some(MountEntry {
-                device: device.to_string(),
-                mount_point: mount_point.to_string(),
-                fs_type: fs_type.to_string(),
-            })
-        })
-        .collect()
+    results
 }
 
 /// Compute used bytes and usage percentage from total and available bytes.
@@ -90,16 +104,15 @@ pub fn collect_disk(mounts: &[MountEntry]) -> Vec<DiskInfo> {
             let avail = avail * block_size;
             let (_used, used_pct) = compute_disk_usage(total, avail);
 
-            // Inode stats from same statvfs call
             #[allow(clippy::useless_conversion)]
             let inodes_total_val: u64 = stat.files().into();
             #[allow(clippy::useless_conversion)]
             let inodes_avail_val: u64 = stat.files_available().into();
-            let (inodes_total, inodes_avail, inodes_used_pct) = if inodes_total_val > 0 {
+            let inodes_used_pct = if inodes_total_val > 0 {
                 let (_used, pct) = compute_inode_usage(inodes_total_val, inodes_avail_val);
-                (Some(inodes_total_val), Some(inodes_avail_val), Some(pct))
+                Some(pct)
             } else {
-                (None, None, None)
+                None
             };
 
             results.push(DiskInfo {
@@ -109,8 +122,6 @@ pub fn collect_disk(mounts: &[MountEntry]) -> Vec<DiskInfo> {
                 total_bytes: total,
                 avail_bytes: avail,
                 used_pct,
-                inodes_total,
-                inodes_avail,
                 inodes_used_pct,
             });
         }
@@ -128,9 +139,6 @@ pub struct DiskInfo {
     pub total_bytes: u64,
     pub avail_bytes: u64,
     pub used_pct: f64,
-    // Signal expansion: inode usage
-    pub inodes_total: Option<u64>,
-    pub inodes_avail: Option<u64>,
     pub inodes_used_pct: Option<f64>,
 }
 
@@ -195,8 +203,8 @@ btrfs-pool /mnt/storage btrfs rw,relatime 0 0
 
         assert!(fs_types.contains(&"ext4"));
         assert!(fs_types.contains(&"xfs"));
-        assert!(fs_types.contains(&"overlay"));
         assert!(fs_types.contains(&"btrfs"));
+        assert!(!fs_types.contains(&"overlay"));
         assert!(!fs_types.contains(&"tmpfs"));
         assert!(!fs_types.contains(&"sysfs"));
         assert!(!fs_types.contains(&"proc"));
@@ -217,26 +225,25 @@ btrfs-pool /mnt/storage btrfs rw,relatime 0 0
 
     #[test]
     fn parse_mounts_excludes_configured_fs_types() {
-        let exclude_fs = vec!["overlay".to_string()];
+        let exclude_fs = vec!["btrfs".to_string()];
         let mounts = parse_mounts(PROC_MOUNTS, &[], &exclude_fs);
         let fs_types: Vec<&str> = mounts.iter().map(|m| m.fs_type.as_str()).collect();
 
-        assert!(!fs_types.contains(&"overlay"));
+        assert!(!fs_types.contains(&"btrfs"));
         assert!(fs_types.contains(&"ext4"));
     }
 
     #[test]
     fn parse_mounts_combined_excludes() {
         let exclude_mounts = vec!["/boot/efi".to_string(), "/snap/core20/123".to_string()];
-        let exclude_fs = vec!["overlay".to_string()];
+        let exclude_fs = vec!["btrfs".to_string()];
         let mounts = parse_mounts(PROC_MOUNTS, &exclude_mounts, &exclude_fs);
         let mount_points: Vec<&str> = mounts.iter().map(|m| m.mount_point.as_str()).collect();
 
         assert!(mount_points.contains(&"/"));
         assert!(mount_points.contains(&"/data"));
-        assert!(mount_points.contains(&"/mnt/storage"));
+        assert!(!mount_points.contains(&"/mnt/storage"));
         assert!(!mount_points.contains(&"/boot/efi"));
-        // overlay is excluded by fs type
         assert!(!mounts.iter().any(|m| m.fs_type == "overlay"));
     }
 
@@ -247,13 +254,17 @@ btrfs-pool /mnt/storage btrfs rw,relatime 0 0
     }
 
     #[test]
-    fn parse_mounts_overlay_kept_by_default() {
-        // Per docs: overlay is NOT excluded — Docker hosts need it visible.
-        let mounts = parse_mounts(PROC_MOUNTS, &[], &[]);
-        assert!(
-            mounts.iter().any(|m| m.fs_type == "overlay"
-                && m.mount_point == "/var/lib/docker/overlay2/abc/merged")
-        );
+    fn parse_mounts_excludes_docker_overlay_and_deduplicates_bind_mounts() {
+        let input = "\
+/dev/vda1 /var/lib/docker/volumes/data ext4 rw 0 0
+/dev/vda1 / ext4 rw 0 0
+/dev/vda1 /data/docker/rootfs/overlayfs/abc ext4 rw 0 0
+overlay /var/lib/docker/overlay2/abc/merged overlay rw 0 0
+";
+        let mounts = parse_mounts(input, &[], &[]);
+        assert_eq!(mounts.len(), 1);
+        assert_eq!(mounts[0].device, "/dev/vda1");
+        assert_eq!(mounts[0].mount_point, "/");
     }
 
     #[test]

@@ -5,19 +5,10 @@
 /// Parsed counters from the `TcpExt:` section of `/proc/net/netstat`.
 #[derive(Debug, Clone, Default)]
 pub struct NetstatCounters {
-    pub listen_overflows: u64,
     pub listen_drops: u64,
-    pub tcp_timeouts: u64,
-    pub tcp_syn_retrans: u64,
-    pub tcp_fast_retrans: u64,
-    pub tcp_ofo_queue: u64,
-    pub tcp_abort_on_memory: u64,
-    pub syncookies_sent: u64,
 }
 
 /// Parse `/proc/net/netstat` content.
-///
-/// Extracts `TcpExt:` section fields.
 pub fn parse_netstat(content: &str) -> Option<NetstatCounters> {
     let lines: Vec<&str> = content.lines().collect();
     let mut counters = NetstatCounters::default();
@@ -37,18 +28,10 @@ pub fn parse_netstat(content: &str) -> Option<NetstatCounters> {
                 .skip(1)
                 .zip(value_fields.iter().skip(1))
             {
-                if let Ok(val) = val_str.parse::<u64>() {
-                    match *name {
-                        "ListenOverflows" => counters.listen_overflows = val,
-                        "ListenDrops" => counters.listen_drops = val,
-                        "TCPTimeouts" => counters.tcp_timeouts = val,
-                        "TCPSynRetrans" => counters.tcp_syn_retrans = val,
-                        "TCPFastRetrans" => counters.tcp_fast_retrans = val,
-                        "TCPOFOQueue" => counters.tcp_ofo_queue = val,
-                        "TCPAbortOnMemory" => counters.tcp_abort_on_memory = val,
-                        "SyncookiesSent" => counters.syncookies_sent = val,
-                        _ => {}
-                    }
+                if *name == "ListenDrops"
+                    && let Ok(val) = val_str.parse::<u64>()
+                {
+                    counters.listen_drops = val;
                 }
             }
             found = true;
@@ -87,14 +70,7 @@ IpExt: 0 0 100 200 300 0 99999999 88888888 1000 2000 3000 0 0 123456 0 0 0 0
     #[test]
     fn parse_netstat_full() {
         let counters = parse_netstat(PROC_NET_NETSTAT).unwrap();
-        assert_eq!(counters.listen_overflows, 42);
         assert_eq!(counters.listen_drops, 38);
-        assert_eq!(counters.tcp_timeouts, 200);
-        assert_eq!(counters.tcp_syn_retrans, 50000);
-        assert_eq!(counters.tcp_fast_retrans, 15);
-        assert_eq!(counters.tcp_ofo_queue, 99);
-        assert_eq!(counters.tcp_abort_on_memory, 3);
-        assert_eq!(counters.syncookies_sent, 5);
     }
 
     #[test]
@@ -108,15 +84,12 @@ IpExt: 0 0
 
     #[test]
     fn parse_netstat_partial_fields() {
-        // TcpExt with only a few fields
         let content = "\
 TcpExt: ListenDrops TCPTimeouts
 TcpExt: 10 20
 ";
         let counters = parse_netstat(content).unwrap();
         assert_eq!(counters.listen_drops, 10);
-        assert_eq!(counters.tcp_timeouts, 20);
-        assert_eq!(counters.listen_overflows, 0); // missing → default 0
     }
 
     #[test]
@@ -130,7 +103,7 @@ TcpExt: 10 20
         let path = dir.path().join("netstat");
         std::fs::write(&path, PROC_NET_NETSTAT).unwrap();
         let counters = read_netstat_from(path.to_str().unwrap()).unwrap();
-        assert_eq!(counters.listen_overflows, 42);
+        assert_eq!(counters.listen_drops, 38);
     }
 
     #[test]

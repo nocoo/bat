@@ -6,21 +6,16 @@
 //! Each file contains `some` and `full` lines with avg10/avg60/avg300 values.
 //! CPU pressure only has `some` (no `full` line on most kernels).
 
-/// Parsed averages from a single PSI line (some or full).
+/// Parsed `some avg60` from a single PSI line.
 #[derive(Debug, Default)]
 pub struct PsiLine {
-    pub avg10: f64,
     pub avg60: f64,
-    pub avg300: f64,
-    /// Cumulative total microseconds of pressure (for delta computation)
-    pub total: u64,
 }
 
 /// Parsed PSI data from one resource file (cpu, memory, or io).
 #[derive(Debug, Default)]
 pub struct PsiResource {
     pub some: PsiLine,
-    pub full: PsiLine,
 }
 
 /// All PSI data combined from cpu, memory, and io.
@@ -31,55 +26,31 @@ pub struct PsiData {
     pub io: PsiResource,
 }
 
-/// Parse a single PSI line like:
+/// Parse a `some` PSI line like:
 /// `some avg10=2.40 avg60=2.13 avg300=1.40 total=1627410488`
-///
-/// Returns `(kind, PsiLine)` where kind is "some" or "full".
 pub fn parse_psi_line(line: &str) -> Option<(&str, PsiLine)> {
     let mut parts = line.split_whitespace();
     let kind = parts.next()?;
-    if kind != "some" && kind != "full" {
+    if kind != "some" {
         return None;
     }
 
-    let mut avg10 = 0.0;
     let mut avg60 = 0.0;
-    let mut avg300 = 0.0;
-    let mut total = 0;
-
     for part in parts {
-        if let Some(val) = part.strip_prefix("avg10=") {
-            avg10 = val.parse().ok()?;
-        } else if let Some(val) = part.strip_prefix("avg60=") {
+        if let Some(val) = part.strip_prefix("avg60=") {
             avg60 = val.parse().ok()?;
-        } else if let Some(val) = part.strip_prefix("avg300=") {
-            avg300 = val.parse().ok()?;
-        } else if let Some(val) = part.strip_prefix("total=") {
-            total = val.parse().unwrap_or(0);
         }
     }
 
-    Some((
-        kind,
-        PsiLine {
-            avg10,
-            avg60,
-            avg300,
-            total,
-        },
-    ))
+    Some((kind, PsiLine { avg60 }))
 }
 
 /// Parse a PSI resource file content (e.g. `/proc/pressure/cpu`).
 pub fn parse_psi_file(content: &str) -> PsiResource {
     let mut resource = PsiResource::default();
     for line in content.lines() {
-        if let Some((kind, psi_line)) = parse_psi_line(line) {
-            match kind {
-                "some" => resource.some = psi_line,
-                "full" => resource.full = psi_line,
-                _ => {}
-            }
+        if let Some(("some", psi_line)) = parse_psi_line(line) {
+            resource.some = psi_line;
         }
     }
     resource
@@ -135,20 +106,12 @@ some avg10=5.00 avg60=3.00 avg300=1.00 total=999999
         let (kind, line) =
             parse_psi_line("some avg10=2.40 avg60=2.13 avg300=1.40 total=1627410488").unwrap();
         assert_eq!(kind, "some");
-        assert!((line.avg10 - 2.40).abs() < f64::EPSILON);
         assert!((line.avg60 - 2.13).abs() < f64::EPSILON);
-        assert!((line.avg300 - 1.40).abs() < f64::EPSILON);
-        assert_eq!(line.total, 1_627_410_488);
     }
 
     #[test]
-    fn parse_psi_line_full() {
-        let (kind, line) =
-            parse_psi_line("full avg10=0.30 avg60=0.00 avg300=0.00 total=21296068").unwrap();
-        assert_eq!(kind, "full");
-        assert!((line.avg10 - 0.30).abs() < f64::EPSILON);
-        assert_eq!(line.avg60, 0.0);
-        assert_eq!(line.avg300, 0.0);
+    fn parse_psi_line_full_ignored() {
+        assert!(parse_psi_line("full avg10=0.30 avg60=0.00 avg300=0.00 total=21296068").is_none());
     }
 
     #[test]
@@ -164,37 +127,25 @@ some avg10=5.00 avg60=3.00 avg300=1.00 total=999999
     #[test]
     fn parse_psi_file_cpu() {
         let resource = parse_psi_file(PSI_CPU);
-        assert!((resource.some.avg10 - 2.40).abs() < f64::EPSILON);
         assert!((resource.some.avg60 - 2.13).abs() < f64::EPSILON);
-        assert!((resource.some.avg300 - 1.40).abs() < f64::EPSILON);
-        assert_eq!(resource.full.avg10, 0.0);
-        assert_eq!(resource.full.avg60, 0.0);
-        assert_eq!(resource.full.avg300, 0.0);
     }
 
     #[test]
     fn parse_psi_file_io() {
         let resource = parse_psi_file(PSI_IO);
-        assert!((resource.some.avg10 - 0.50).abs() < f64::EPSILON);
         assert!((resource.some.avg60 - 0.01).abs() < f64::EPSILON);
-        assert!((resource.full.avg10 - 0.30).abs() < f64::EPSILON);
     }
 
     #[test]
     fn parse_psi_file_no_full_line() {
         let resource = parse_psi_file(PSI_CPU_NO_FULL);
-        assert!((resource.some.avg10 - 5.0).abs() < f64::EPSILON);
-        // full stays default (0.0)
-        assert_eq!(resource.full.avg10, 0.0);
-        assert_eq!(resource.full.avg60, 0.0);
-        assert_eq!(resource.full.avg300, 0.0);
+        assert!((resource.some.avg60 - 3.00).abs() < f64::EPSILON);
     }
 
     #[test]
     fn parse_psi_file_empty() {
         let resource = parse_psi_file("");
-        assert_eq!(resource.some.avg10, 0.0);
-        assert_eq!(resource.full.avg10, 0.0);
+        assert_eq!(resource.some.avg60, 0.0);
     }
 
     #[test]
@@ -206,10 +157,9 @@ some avg10=5.00 avg60=3.00 avg300=1.00 total=999999
         std::fs::write(dir_path.join("io"), PSI_IO).unwrap();
 
         let data = read_psi_from(dir_path.to_str().unwrap()).unwrap();
-        assert!((data.cpu.some.avg10 - 2.40).abs() < f64::EPSILON);
-        assert_eq!(data.memory.some.avg10, 0.0);
-        assert!((data.io.some.avg10 - 0.50).abs() < f64::EPSILON);
-        assert!((data.io.full.avg10 - 0.30).abs() < f64::EPSILON);
+        assert!((data.cpu.some.avg60 - 2.13).abs() < f64::EPSILON);
+        assert_eq!(data.memory.some.avg60, 0.0);
+        assert!((data.io.some.avg60 - 0.01).abs() < f64::EPSILON);
     }
 
     #[test]

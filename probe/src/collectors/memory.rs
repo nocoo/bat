@@ -9,36 +9,17 @@ pub struct MemInfo {
     pub swap_free: u64,
     pub swap_used: u64,
     pub swap_used_pct: f64,
-    // Signal expansion: additional meminfo fields (bytes, None if kernel doesn't expose)
-    pub buffers: Option<u64>,
-    pub cached: Option<u64>,
-    pub dirty: Option<u64>,
-    pub writeback: Option<u64>,
-    pub shmem: Option<u64>,
-    pub slab_reclaimable: Option<u64>,
-    pub slab_unreclaim: Option<u64>,
     pub committed_as: Option<u64>,
     pub commit_limit: Option<u64>,
     pub hw_corrupted: Option<u64>,
 }
 
 /// Parse `/proc/meminfo` content.
-///
-/// Extracts `MemTotal`, `MemAvailable`, `SwapTotal`, `SwapFree`, plus
-/// extended fields for signal expansion.
-/// Values in `/proc/meminfo` are in kB — multiply by 1024 for bytes.
 pub fn parse_meminfo(content: &str) -> Option<MemInfo> {
     let mut mem_total: Option<u64> = None;
     let mut mem_available: Option<u64> = None;
     let mut swap_total: Option<u64> = None;
     let mut swap_free: Option<u64> = None;
-    let mut buffers: Option<u64> = None;
-    let mut cached: Option<u64> = None;
-    let mut dirty: Option<u64> = None;
-    let mut writeback: Option<u64> = None;
-    let mut shmem: Option<u64> = None;
-    let mut slab_reclaimable: Option<u64> = None;
-    let mut slab_unreclaim: Option<u64> = None;
     let mut committed_as: Option<u64> = None;
     let mut commit_limit: Option<u64> = None;
     let mut hw_corrupted: Option<u64> = None;
@@ -52,20 +33,6 @@ pub fn parse_meminfo(content: &str) -> Option<MemInfo> {
             swap_total = Some(val);
         } else if let Some(val) = parse_meminfo_line(line, "SwapFree:") {
             swap_free = Some(val);
-        } else if let Some(val) = parse_meminfo_line(line, "Buffers:") {
-            buffers = Some(val);
-        } else if let Some(val) = parse_meminfo_line(line, "Cached:") {
-            cached = Some(val);
-        } else if let Some(val) = parse_meminfo_line(line, "Dirty:") {
-            dirty = Some(val);
-        } else if let Some(val) = parse_meminfo_line(line, "Writeback:") {
-            writeback = Some(val);
-        } else if let Some(val) = parse_meminfo_line(line, "Shmem:") {
-            shmem = Some(val);
-        } else if let Some(val) = parse_meminfo_line(line, "SReclaimable:") {
-            slab_reclaimable = Some(val);
-        } else if let Some(val) = parse_meminfo_line(line, "SUnreclaim:") {
-            slab_unreclaim = Some(val);
         } else if let Some(val) = parse_meminfo_line(line, "Committed_AS:") {
             committed_as = Some(val);
         } else if let Some(val) = parse_meminfo_line(line, "CommitLimit:") {
@@ -101,13 +68,6 @@ pub fn parse_meminfo(content: &str) -> Option<MemInfo> {
         swap_free,
         swap_used,
         swap_used_pct,
-        buffers: buffers.map(|v| v * 1024),
-        cached: cached.map(|v| v * 1024),
-        dirty: dirty.map(|v| v * 1024),
-        writeback: writeback.map(|v| v * 1024),
-        shmem: shmem.map(|v| v * 1024),
-        slab_reclaimable: slab_reclaimable.map(|v| v * 1024),
-        slab_unreclaim: slab_unreclaim.map(|v| v * 1024),
         committed_as: committed_as.map(|v| v * 1024),
         commit_limit: commit_limit.map(|v| v * 1024),
         hw_corrupted: hw_corrupted.map(|v| v * 1024),
@@ -140,25 +100,15 @@ pub struct VmstatCounters {
     pub oom_kill: Option<u64>,
     pub pswpin: u64,
     pub pswpout: u64,
-    pub pgmajfault: u64,
-    pub pgpgin: u64,
-    pub pgpgout: u64,
 }
 
 /// Parse the `oom_kill` counter from `/proc/vmstat` content.
-///
-/// Looks for the line `oom_kill <N>` and returns the cumulative count.
-/// Returns `None` if the line is not found (pre-4.13 kernels).
 #[cfg(test)]
 pub fn parse_vmstat_oom_kill(content: &str) -> Option<u64> {
     parse_vmstat(content).and_then(|v| v.oom_kill)
 }
 
 /// Parse multiple counters from `/proc/vmstat` content.
-///
-/// Returns `Some` if at least one recognized field was found.
-/// `oom_kill` is `None` on pre-4.13 kernels where the line is absent;
-/// the remaining counters are still populated from the file.
 pub fn parse_vmstat(content: &str) -> Option<VmstatCounters> {
     let mut counters = VmstatCounters::default();
     let mut found_any = false;
@@ -172,15 +122,6 @@ pub fn parse_vmstat(content: &str) -> Option<VmstatCounters> {
             found_any = true;
         } else if let Some(rest) = line.strip_prefix("pswpout ") {
             counters.pswpout = rest.trim().parse().unwrap_or(0);
-            found_any = true;
-        } else if let Some(rest) = line.strip_prefix("pgmajfault ") {
-            counters.pgmajfault = rest.trim().parse().unwrap_or(0);
-            found_any = true;
-        } else if let Some(rest) = line.strip_prefix("pgpgin ") {
-            counters.pgpgin = rest.trim().parse().unwrap_or(0);
-            found_any = true;
-        } else if let Some(rest) = line.strip_prefix("pgpgout ") {
-            counters.pgpgout = rest.trim().parse().unwrap_or(0);
             found_any = true;
         }
     }
@@ -256,14 +197,6 @@ SwapFree:              0 kB
         // swap_used_pct = (1638380 - 1606640) / 1638380 * 100 = 1.937...
         assert!((info.swap_used_pct - 1.937).abs() < 0.01);
 
-        // Extended fields
-        assert_eq!(info.buffers, Some(98_304 * 1024));
-        assert_eq!(info.cached, Some(456_789 * 1024));
-        assert_eq!(info.dirty, Some(1024 * 1024));
-        assert_eq!(info.writeback, Some(0));
-        assert_eq!(info.shmem, Some(32_768 * 1024));
-        assert_eq!(info.slab_reclaimable, Some(65_536 * 1024));
-        assert_eq!(info.slab_unreclaim, Some(16_384 * 1024));
         assert_eq!(info.committed_as, Some(1_234_567 * 1024));
         assert_eq!(info.commit_limit, Some(2_000_000 * 1024));
         assert_eq!(info.hw_corrupted, Some(0));
@@ -296,13 +229,6 @@ SwapFree:         100 kB
 ";
         let info = parse_meminfo(content).unwrap();
         assert_eq!(info.mem_total, 1000 * 1024);
-        assert_eq!(info.buffers, None);
-        assert_eq!(info.cached, None);
-        assert_eq!(info.dirty, None);
-        assert_eq!(info.writeback, None);
-        assert_eq!(info.shmem, None);
-        assert_eq!(info.slab_reclaimable, None);
-        assert_eq!(info.slab_unreclaim, None);
         assert_eq!(info.committed_as, None);
         assert_eq!(info.commit_limit, None);
         assert_eq!(info.hw_corrupted, None);
@@ -428,21 +354,14 @@ pgmajfault 10
         assert_eq!(counters.oom_kill, Some(3));
         assert_eq!(counters.pswpin, 500);
         assert_eq!(counters.pswpout, 800);
-        assert_eq!(counters.pgpgin, 1_234_567);
-        assert_eq!(counters.pgpgout, 2_345_678);
-        assert_eq!(counters.pgmajfault, 42);
     }
 
     #[test]
     fn parse_vmstat_no_oom_still_returns_counters() {
-        // Pre-4.13 kernel: no oom_kill line, but other counters are present
         let counters = parse_vmstat(PROC_VMSTAT_NO_OOM).unwrap();
         assert_eq!(counters.oom_kill, None);
         assert_eq!(counters.pswpin, 100);
         assert_eq!(counters.pswpout, 200);
-        assert_eq!(counters.pgpgin, 1_234_567);
-        assert_eq!(counters.pgpgout, 2_345_678);
-        assert_eq!(counters.pgmajfault, 10);
     }
 
     #[test]
@@ -452,13 +371,11 @@ pgmajfault 10
 
     #[test]
     fn parse_vmstat_partial_fields() {
-        // Only oom_kill present, other fields stay at 0
         let content = "oom_kill 7\npswpin 100\n";
         let counters = parse_vmstat(content).unwrap();
         assert_eq!(counters.oom_kill, Some(7));
         assert_eq!(counters.pswpin, 100);
         assert_eq!(counters.pswpout, 0);
-        assert_eq!(counters.pgmajfault, 0);
     }
 
     #[test]

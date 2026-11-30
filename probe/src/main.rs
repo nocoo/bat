@@ -106,7 +106,6 @@ async fn main() {
         collectors::network::read_all_counters(&cfg.network.exclude_interfaces).ok();
     let mut prev_disk_io = collectors::disk_io::read_diskstats().ok();
     let mut prev_vmstat = collectors::memory::read_vmstat();
-    let mut prev_psi = collectors::psi::read_psi();
     let mut prev_snmp = collectors::snmp::read_snmp();
     let mut prev_netstat = collectors::netstat::read_netstat();
     let mut prev_softnet = collectors::softnet::read_softnet_stat();
@@ -173,7 +172,6 @@ async fn main() {
                     &mut prev_net_counters,
                     &mut prev_disk_io,
                     &mut prev_vmstat,
-                    &mut prev_psi,
                     &mut prev_snmp,
                     &mut prev_netstat,
                     &mut prev_softnet,
@@ -296,7 +294,6 @@ fn collect_metrics(
     prev_net_counters: &mut Option<HashMap<String, NetCounters>>,
     prev_disk_io: &mut Option<Vec<collectors::disk_io::DiskIoCounters>>,
     prev_vmstat: &mut Option<collectors::memory::VmstatCounters>,
-    prev_psi: &mut Option<collectors::psi::PsiData>,
     prev_snmp: &mut Option<collectors::snmp::SnmpCounters>,
     prev_netstat: &mut Option<collectors::netstat::NetstatCounters>,
     prev_softnet: &mut Option<collectors::softnet::SoftnetCounters>,
@@ -313,28 +310,19 @@ fn collect_metrics(
         .unwrap_or_default()
         .as_secs();
 
-    // CPU usage (delta from previous jiffies)
     let curr_jiffies = collectors::cpu::read_jiffies().ok();
     let cpu_usage = orchestrate::compute_cpu_delta(prev_jiffies.as_ref(), curr_jiffies.as_ref());
-    let cpu_ext =
-        orchestrate::compute_cpu_ext(prev_jiffies.as_ref(), curr_jiffies.as_ref(), elapsed);
-    // total_jiffies_delta needed for per-process CPU% calculation
     let total_jiffies_delta = match (prev_jiffies.as_ref(), curr_jiffies.as_ref()) {
         (Some(p), Some(c)) => c.total().saturating_sub(p.total()),
         _ => 0,
     };
     *prev_jiffies = curr_jiffies;
 
-    // Load averages
     let loadavg_data = collectors::cpu::read_loadavg().ok();
     let loadavg = loadavg_data
         .as_ref()
         .map_or((0.0, 0.0, 0.0), |la| (la.load1, la.load5, la.load15));
-    let tasks = loadavg_data
-        .as_ref()
-        .map_or((None, None), |la| (la.tasks_running, la.tasks_total));
 
-    // Memory + vmstat (single /proc/vmstat read for both oom_kill and swap/pgfault rates)
     let mem_info = collectors::memory::read_meminfo().ok();
     let curr_vmstat = collectors::memory::read_vmstat();
     let prev_oom = prev_vmstat.as_ref().and_then(|v| v.oom_kill);
@@ -347,30 +335,21 @@ fn collect_metrics(
     let (mem, swap) =
         orchestrate::build_mem_swap_metrics(mem_info.as_ref(), oom_kills_delta, &vmstat_rates);
 
-    // Disk
     let disk = orchestrate::convert_disk_infos(
         collectors::disk::read_disk_metrics(&cfg.disk.exclude_mounts, &cfg.disk.exclude_fs_types)
             .unwrap_or_default(),
     );
 
-    // Network (delta from previous counters, using actual elapsed time)
     let curr_net = collectors::network::read_all_counters(&cfg.network.exclude_interfaces).ok();
     let net =
         orchestrate::compute_net_delta(prev_net_counters.as_ref(), curr_net.as_ref(), elapsed);
     *prev_net_counters = curr_net;
     *last_sample_at = now;
 
-    // Uptime
     let uptime_seconds = collectors::identity::read_uptime().unwrap_or(0);
 
-    // PSI pressure (with total deltas from previous sample)
-    let curr_psi = collectors::psi::read_psi();
-    let psi = curr_psi
-        .as_ref()
-        .map(|data| orchestrate::convert_psi(data, prev_psi.as_ref()));
-    *prev_psi = curr_psi;
+    let psi = collectors::psi::read_psi().map(|data| orchestrate::convert_psi(&data));
 
-    // Disk I/O (Tier 3) — delta from previous diskstats sample
     let curr_disk_io = collectors::disk_io::read_diskstats().ok();
     let disk_io = orchestrate::compute_disk_io_delta(
         prev_disk_io.as_deref(),
@@ -379,43 +358,25 @@ fn collect_metrics(
     );
     *prev_disk_io = curr_disk_io;
 
-    // TCP connection state + sockstat extras
-    let sockstat = collectors::tcp::read_sockstat();
-    let tcp = sockstat
-        .as_ref()
-        .map(|(state, _)| orchestrate::convert_tcp(state));
-    let socket = sockstat
-        .as_ref()
-        .and_then(|(_, extra)| extra.as_ref().map(orchestrate::convert_socket));
-    let udp = sockstat
-        .as_ref()
-        .and_then(|(_, extra)| extra.as_ref().map(orchestrate::convert_udp));
+    let tcp = collectors::tcp::read_sockstat().map(|state| orchestrate::convert_tcp(&state));
 
-    // File descriptor usage
-    let fd = collectors::fd::read_fd_info().map(|i| orchestrate::convert_fd(&i));
-
-    // SNMP protocol counters (delta/rate)
     let curr_snmp = collectors::snmp::read_snmp();
     let snmp = orchestrate::compute_snmp_delta(prev_snmp.as_ref(), curr_snmp.as_ref(), elapsed);
     *prev_snmp = curr_snmp;
 
-    // Netstat extended TCP stats (delta)
     let curr_netstat = collectors::netstat::read_netstat();
     let netstat = orchestrate::compute_netstat_delta(prev_netstat.as_ref(), curr_netstat.as_ref());
     *prev_netstat = curr_netstat;
 
-    // Softnet counters (delta)
     let curr_softnet = collectors::softnet::read_softnet_stat();
     let softnet = orchestrate::compute_softnet_delta(prev_softnet.as_ref(), curr_softnet.as_ref());
     *prev_softnet = curr_softnet;
 
-    // Conntrack (instantaneous gauge, no delta)
     let conntrack =
         collectors::conntrack::read_conntrack().map(|s| orchestrate::convert_conntrack(&s));
 
-    // Top processes (two-phase collection: scan ALL stat → enrich Top 50)
     let mem_total = mem_info.as_ref().map_or(0, |m| m.mem_total);
-    let now_secs = timestamp; // reuse the unix timestamp already computed
+    let now_secs = timestamp;
     let top_snapshots = collectors::top_processes::collect_top_processes(
         prev_proc_states,
         total_jiffies_delta,
@@ -436,8 +397,6 @@ fn collect_metrics(
         cpu_count,
         cpu_usage,
         loadavg,
-        cpu_ext,
-        tasks,
         mem,
         swap,
         disk,
@@ -446,9 +405,6 @@ fn collect_metrics(
         psi,
         disk_io,
         tcp,
-        fd,
-        socket,
-        udp,
         snmp,
         netstat,
         softnet,

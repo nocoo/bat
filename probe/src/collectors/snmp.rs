@@ -6,29 +6,10 @@
 /// Parsed counters from `/proc/net/snmp`.
 #[derive(Debug, Clone, Default)]
 pub struct SnmpCounters {
-    // TCP section
     pub retrans_segs: u64,
-    pub active_opens: u64,
-    pub passive_opens: u64,
-    pub attempt_fails: u64,
-    pub estab_resets: u64,
-    pub in_errs: u64,
-    pub out_rsts: u64,
-    // UDP section
-    pub udp_rcvbuf_errors: u64,
-    pub udp_sndbuf_errors: u64,
-    pub udp_in_errors: u64,
 }
 
 /// Parse `/proc/net/snmp` content.
-///
-/// Format is two-line pairs: header row then values row, sharing a prefix.
-/// ```text
-/// Tcp: RtoAlgorithm RtoMin RtoMax ... RetransSegs
-/// Tcp: 1 200 120000 ... 12345
-/// Udp: InDatagrams NoPorts InErrors OutDatagrams RcvbufErrors SndbufErrors ...
-/// Udp: 999 0 5 1000 2 1 ...
-/// ```
 pub fn parse_snmp(content: &str) -> Option<SnmpCounters> {
     let lines: Vec<&str> = content.lines().collect();
     let mut counters = SnmpCounters::default();
@@ -40,25 +21,12 @@ pub fn parse_snmp(content: &str) -> Option<SnmpCounters> {
         let values = lines[i + 1];
 
         if header.starts_with("Tcp:") && values.starts_with("Tcp:") {
-            parse_two_line_section(header, values, &mut |name, val| match name {
-                "RetransSegs" => counters.retrans_segs = val,
-                "ActiveOpens" => counters.active_opens = val,
-                "PassiveOpens" => counters.passive_opens = val,
-                "AttemptFails" => counters.attempt_fails = val,
-                "EstabResets" => counters.estab_resets = val,
-                "InErrs" => counters.in_errs = val,
-                "OutRsts" => counters.out_rsts = val,
-                _ => {}
+            parse_two_line_section(header, values, &mut |name, val| {
+                if name == "RetransSegs" {
+                    counters.retrans_segs = val;
+                }
             });
             found_tcp = true;
-            i += 2;
-        } else if header.starts_with("Udp:") && values.starts_with("Udp:") {
-            parse_two_line_section(header, values, &mut |name, val| match name {
-                "RcvbufErrors" => counters.udp_rcvbuf_errors = val,
-                "SndbufErrors" => counters.udp_sndbuf_errors = val,
-                "InErrors" => counters.udp_in_errors = val,
-                _ => {}
-            });
             i += 2;
         } else {
             i += 1;
@@ -117,15 +85,6 @@ UdpLite: 0 0 0 0 0 0 0 0 0
     fn parse_snmp_full() {
         let counters = parse_snmp(PROC_NET_SNMP).unwrap();
         assert_eq!(counters.retrans_segs, 1234);
-        assert_eq!(counters.active_opens, 500);
-        assert_eq!(counters.passive_opens, 300);
-        assert_eq!(counters.attempt_fails, 10);
-        assert_eq!(counters.estab_resets, 5);
-        assert_eq!(counters.in_errs, 7);
-        assert_eq!(counters.out_rsts, 99);
-        assert_eq!(counters.udp_rcvbuf_errors, 2);
-        assert_eq!(counters.udp_sndbuf_errors, 1);
-        assert_eq!(counters.udp_in_errors, 3);
     }
 
     #[test]
@@ -145,9 +104,6 @@ Tcp: 1 200 120000 -1 10 20 1 2 5 999 888 42 0 3 0
 ";
         let counters = parse_snmp(content).unwrap();
         assert_eq!(counters.retrans_segs, 42);
-        assert_eq!(counters.active_opens, 10);
-        // UDP fields stay at default 0
-        assert_eq!(counters.udp_rcvbuf_errors, 0);
     }
 
     #[test]

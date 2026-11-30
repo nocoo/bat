@@ -2,7 +2,6 @@ pub mod conntrack;
 pub mod cpu;
 pub mod disk;
 pub mod disk_io;
-pub mod fd;
 pub mod identity;
 pub mod inventory;
 pub mod memory;

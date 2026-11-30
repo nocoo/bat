@@ -8,11 +8,6 @@ pub struct NetCounters {
     pub tx_bytes: u64,
     pub rx_errors: u64,
     pub tx_errors: u64,
-    // Signal expansion: packet and dropped counters
-    pub rx_packets: u64,
-    pub tx_packets: u64,
-    pub rx_dropped: u64,
-    pub tx_dropped: u64,
 }
 
 /// Computed network metrics for a single interface.
@@ -23,14 +18,14 @@ pub struct NetInfo {
     pub tx_bytes_rate: f64,
     pub rx_errors: u64,
     pub tx_errors: u64,
-    // Signal expansion
-    pub rx_packets_rate: f64,
-    pub tx_packets_rate: f64,
-    pub rx_dropped_delta: u64,
-    pub tx_dropped_delta: u64,
 }
 
-/// List network interfaces from `/sys/class/net/`, excluding configured ones.
+fn is_default_excluded_interface(name: &str) -> bool {
+    name == "lo" || name == "docker0" || name.starts_with("br-") || name.starts_with("veth")
+}
+
+/// List network interfaces from `/sys/class/net/`, excluding default virtual
+/// interfaces (`lo`, `docker0`, `br-*`, `veth*`) and configured ones.
 ///
 /// In production, reads the directory listing. For tests, use `filter_interfaces`.
 pub fn list_interfaces(sysfs_path: &str, exclude: &[String]) -> std::io::Result<Vec<String>> {
@@ -38,7 +33,7 @@ pub fn list_interfaces(sysfs_path: &str, exclude: &[String]) -> std::io::Result<
     for entry in std::fs::read_dir(sysfs_path)? {
         let entry = entry?;
         let name = entry.file_name().to_string_lossy().to_string();
-        if !exclude.iter().any(|e| e == &name) {
+        if !is_default_excluded_interface(&name) && !exclude.iter().any(|e| e == &name) {
             interfaces.push(name);
         }
     }
@@ -54,10 +49,6 @@ pub fn read_counters(sysfs_path: &str, iface: &str) -> std::io::Result<NetCounte
         tx_bytes: read_sysfs_u64(&format!("{base}/tx_bytes"))?,
         rx_errors: read_sysfs_u64(&format!("{base}/rx_errors"))?,
         tx_errors: read_sysfs_u64(&format!("{base}/tx_errors"))?,
-        rx_packets: read_sysfs_u64(&format!("{base}/rx_packets")).unwrap_or(0),
-        tx_packets: read_sysfs_u64(&format!("{base}/tx_packets")).unwrap_or(0),
-        rx_dropped: read_sysfs_u64(&format!("{base}/rx_dropped")).unwrap_or(0),
-        tx_dropped: read_sysfs_u64(&format!("{base}/tx_dropped")).unwrap_or(0),
     })
 }
 
@@ -95,18 +86,6 @@ pub fn compute_net_metrics(
                 ),
                 rx_errors: compute_delta(prev_counters.rx_errors, curr_counters.rx_errors),
                 tx_errors: compute_delta(prev_counters.tx_errors, curr_counters.tx_errors),
-                rx_packets_rate: compute_rate(
-                    prev_counters.rx_packets,
-                    curr_counters.rx_packets,
-                    elapsed,
-                ),
-                tx_packets_rate: compute_rate(
-                    prev_counters.tx_packets,
-                    curr_counters.tx_packets,
-                    elapsed,
-                ),
-                rx_dropped_delta: compute_delta(prev_counters.rx_dropped, curr_counters.rx_dropped),
-                tx_dropped_delta: compute_delta(prev_counters.tx_dropped, curr_counters.tx_dropped),
             });
         }
     }
@@ -114,12 +93,14 @@ pub fn compute_net_metrics(
     results
 }
 
-/// Filter interface names, excluding configured ones.
+/// Filter interface names, excluding default virtual interfaces and configured ones.
 #[cfg(test)]
 pub fn filter_interfaces(interfaces: &[&str], exclude: &[String]) -> Vec<String> {
     interfaces
         .iter()
-        .filter(|iface| !exclude.iter().any(|e| e == *iface))
+        .filter(|iface| {
+            !is_default_excluded_interface(iface) && !exclude.iter().any(|e| e == *iface)
+        })
         .map(std::string::ToString::to_string)
         .collect()
 }
@@ -161,25 +142,31 @@ mod tests {
 
     #[test]
     fn filter_excludes_configured() {
-        let ifaces = vec!["eth0", "lo", "docker0", "enp0s3"];
-        let exclude = vec!["lo".to_string(), "docker0".to_string()];
+        let ifaces = vec!["eth0", "lo", "docker0", "enp0s3", "wg0"];
+        let exclude = vec!["wg0".to_string()];
         let filtered = filter_interfaces(&ifaces, &exclude);
 
         assert_eq!(filtered, vec!["eth0", "enp0s3"]);
     }
 
     #[test]
-    fn filter_no_excludes() {
-        let ifaces = vec!["eth0", "lo"];
+    fn filter_excludes_virtual_interfaces_by_default() {
+        let ifaces = vec![
+            "eth0",
+            "lo",
+            "docker0",
+            "br-1a2b3c4d5e",
+            "veth0123abc",
+            "enp0s3",
+        ];
         let filtered = filter_interfaces(&ifaces, &[]);
-        assert_eq!(filtered, vec!["eth0", "lo"]);
+        assert_eq!(filtered, vec!["eth0", "enp0s3"]);
     }
 
     #[test]
     fn filter_all_excluded() {
-        let ifaces = vec!["lo"];
-        let exclude = vec!["lo".to_string()];
-        let filtered = filter_interfaces(&ifaces, &exclude);
+        let ifaces = vec!["lo", "docker0", "br-01", "veth99"];
+        let filtered = filter_interfaces(&ifaces, &[]);
         assert!(filtered.is_empty());
     }
 
@@ -341,10 +328,6 @@ mod tests {
         assert_eq!(c.tx_bytes, 67890);
         assert_eq!(c.rx_errors, 1);
         assert_eq!(c.tx_errors, 0);
-        assert_eq!(c.rx_packets, 500);
-        assert_eq!(c.tx_packets, 300);
-        assert_eq!(c.rx_dropped, 2);
-        assert_eq!(c.tx_dropped, 0);
     }
 
     #[test]
