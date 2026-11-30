@@ -2,6 +2,7 @@ import type { IdentityPayload } from "@bat/shared";
 import { isIpv4, isIpv6 } from "@bat/shared";
 // POST /api/identity — upsert host identity
 import type { Context } from "hono";
+import { loadHostMeta } from "../lib/host-meta-cache.js";
 import type { HostInventoryUpdate } from "../repos/types.js";
 import type { AppEnv } from "../types.js";
 
@@ -92,11 +93,15 @@ export async function identityRoute(c: Context<AppEnv>) {
 	}
 
 	const repos = c.var.repos;
-	if (await repos.hosts.isDeleted(body.host_id))
-		return c.json({ error: "Host is deleted; browser re-registration is required" }, 403);
-
-	// Check if host is retired
-	const existing = await repos.hosts.getActiveFlag(body.host_id, { kv: c.env.BAT_KV });
+	const cachedMeta = await loadHostMeta(c.env.BAT_KV, body.host_id);
+	let existing: { host_id: string; is_active: number } | null;
+	if (cachedMeta) {
+		existing = { host_id: body.host_id, is_active: cachedMeta.is_active };
+	} else {
+		if (await repos.hosts.isDeleted(body.host_id))
+			return c.json({ error: "Host is deleted; browser re-registration is required" }, 403);
+		existing = await repos.hosts.getActiveFlag(body.host_id, { kv: c.env.BAT_KV });
+	}
 	if (existing && existing.is_active === 0) {
 		return c.json({ error: "host is retired" }, 403);
 	}

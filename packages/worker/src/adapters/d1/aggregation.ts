@@ -3,7 +3,7 @@
 // `domain/aggregation.ts`; this module composes them into the per-host
 // INSERT … ON CONFLICT statement.
 
-import type { RetentionDays } from "@bat/shared";
+import { RETENTION, type RetentionDays } from "@bat/shared";
 import {
 	aggregateDiskIo,
 	aggregateNetwork,
@@ -315,16 +315,19 @@ WHERE h.is_active = 1 AND EXISTS (
 	}
 
 	/**
-	 * Purge old data beyond retention window. Unified semantics: all
-	 * tables use the same retentionDays cutoff.
+	 * Purge old data beyond retention window.
+	 * `metrics_raw` is capped at RETENTION.RAW_HOURS (26h, covering the 24h
+	 * Dashboard raw view + 2h rollup buffer) while `metrics_hourly` and other
+	 * tables follow the user's `retentionDays` setting.
 	 */
 	async purgeOldData(nowSeconds: number, retentionDays: RetentionDays): Promise<void> {
 		// Foreign keys guarantee a parent host. Include retired hosts and reuse
 		// each table's (host_id, time) index instead of scanning retained history.
 		const cutoff = nowSeconds - retentionDays * 86400;
+		const rawCutoff = nowSeconds - Math.min(retentionDays * 86400, RETENTION.RAW_HOURS * 3600);
 		await this.db
 			.prepare("DELETE FROM metrics_raw WHERE host_id IN (SELECT host_id FROM hosts) AND ts < ?")
-			.bind(cutoff)
+			.bind(rawCutoff)
 			.run();
 		await this.db
 			.prepare(

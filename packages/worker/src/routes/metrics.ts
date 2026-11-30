@@ -39,7 +39,7 @@ export async function hostMetricsRoute(c: Context<AppEnv, "/api/hosts/:id/metric
 
 	const repos = c.var.repos;
 
-	const hostId = await resolveHostIdByHash(repos.hosts, idParam);
+	const hostId = await resolveHostIdByHash(repos.hosts, idParam, c.env.BAT_KV);
 	if (!hostId) {
 		return c.json({ error: "Host not found" }, 404);
 	}

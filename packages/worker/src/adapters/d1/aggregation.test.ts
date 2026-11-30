@@ -623,10 +623,13 @@ describe("purgeOldData — unified retention", () => {
 	test("indexed cleanup includes retired hosts and preserves cutoff across all tables", async () => {
 		const now = 1700000000;
 		const cutoff = now - 7 * 86400;
+		const rawCutoff = now - 26 * 3600;
 		for (const hostId of ["active", "retired"]) {
 			await insertHost(db, hostId, now);
-			for (const ts of [cutoff - 1, cutoff, cutoff + 1]) {
+			for (const ts of [rawCutoff - 1, rawCutoff, rawCutoff + 1]) {
 				await insertRawMetrics(db, hostId, ts);
+			}
+			for (const ts of [cutoff - 1, cutoff, cutoff + 1]) {
 				await insertHourly(db, hostId, ts);
 				await insertTier2(db, hostId, ts);
 				await insertEvent(db, hostId, ts);
@@ -645,8 +648,16 @@ describe("purgeOldData — unified retention", () => {
 			expect(plan.results.some((row) => row.detail.startsWith("SEARCH "))).toBe(true);
 			expect(plan.results.some((row) => row.detail.startsWith("SCAN "))).toBe(false);
 		}
+		const rawRows = await db
+			.prepare("SELECT host_id, ts FROM metrics_raw ORDER BY host_id, ts")
+			.all();
+		expect(rawRows.results).toEqual([
+			{ host_id: "active", ts: rawCutoff },
+			{ host_id: "active", ts: rawCutoff + 1 },
+			{ host_id: "retired", ts: rawCutoff },
+			{ host_id: "retired", ts: rawCutoff + 1 },
+		]);
 		for (const [table, column] of [
-			["metrics_raw", "ts"],
 			["metrics_hourly", "hour_ts"],
 			["tier2_snapshots", "ts"],
 			["events", "created_at"],
@@ -661,6 +672,24 @@ describe("purgeOldData — unified retention", () => {
 				{ host_id: "retired", ts: cutoff + 1 },
 			]);
 		}
+	});
+
+	test("retention indexes cover connect_audit and workstation_reports deletes", async () => {
+		const auditPlan = await db
+			.prepare("EXPLAIN QUERY PLAN DELETE FROM connect_audit WHERE created_at < ?")
+			.bind(1700000000)
+			.all<{ detail: string }>();
+		expect(auditPlan.results.some((row) => row.detail.includes("idx_connect_audit_created"))).toBe(
+			true,
+		);
+
+		const wsPlan = await db
+			.prepare("EXPLAIN QUERY PLAN DELETE FROM workstation_reports WHERE received_at < ?")
+			.bind(1700000000)
+			.all<{ detail: string }>();
+		expect(
+			wsPlan.results.some((row) => row.detail.includes("idx_workstation_reports_received")),
+		).toBe(true);
 	});
 
 	test("retention_days=7: removes data older than 7 days across all tables", async () => {
@@ -723,36 +752,38 @@ describe("purgeOldData — unified retention", () => {
 		expect(events.results[0].created_at).toBe(recentTs);
 	});
 
-	test("retention_days=30: removes data older than 30 days", async () => {
+	test("retention_days=30: removes hourly older than 30d and raw older than 26h", async () => {
 		const now = 1700000000;
 		await insertHost(db, "h1", now);
 
-		const oldTs = now - 31 * 86400; // 31 days ago
-		const recentTs = now - 10 * 86400; // 10 days ago
+		const oldHourlyTs = now - 31 * 86400; // 31 days ago
+		const recentHourlyTs = now - 10 * 86400; // 10 days ago
+		const oldRawTs = now - 27 * 3600; // 27 hours ago (> 26h cap)
+		const recentRawTs = now - 12 * 3600; // 12 hours ago (within 26h cap)
 
-		await insertRawMetrics(db, "h1", oldTs);
-		await insertRawMetrics(db, "h1", recentTs);
-		await insertHourly(db, "h1", oldTs);
-		await insertHourly(db, "h1", recentTs);
+		await insertRawMetrics(db, "h1", oldRawTs);
+		await insertRawMetrics(db, "h1", recentRawTs);
+		await insertHourly(db, "h1", oldHourlyTs);
+		await insertHourly(db, "h1", recentHourlyTs);
 
 		await new D1AggregationRepository(db).purgeOldData(now, 30);
 
 		const raw = await db.prepare("SELECT ts FROM metrics_raw").all<{ ts: number }>();
 		expect(raw.results).toHaveLength(1);
-		expect(raw.results[0].ts).toBe(recentTs);
+		expect(raw.results[0].ts).toBe(recentRawTs);
 
 		const hourly = await db
 			.prepare("SELECT hour_ts FROM metrics_hourly")
 			.all<{ hour_ts: number }>();
 		expect(hourly.results).toHaveLength(1);
-		expect(hourly.results[0].hour_ts).toBe(recentTs);
+		expect(hourly.results[0].hour_ts).toBe(recentHourlyTs);
 	});
 
-	test("boundary: ts exactly at cutoff is retained", async () => {
+	test("boundary: raw ts exactly at 26h cutoff is retained", async () => {
 		const now = 1700000000;
 		await insertHost(db, "h1", now);
 
-		const exactCutoff = now - 7 * 86400; // exactly 7 days ago
+		const exactCutoff = now - 26 * 3600; // exactly 26 hours ago
 		await insertRawMetrics(db, "h1", exactCutoff);
 
 		await new D1AggregationRepository(db).purgeOldData(now, 7);
@@ -763,11 +794,11 @@ describe("purgeOldData — unified retention", () => {
 		expect(raw.results[0].ts).toBe(exactCutoff);
 	});
 
-	test("boundary: ts one second before cutoff is deleted", async () => {
+	test("boundary: raw ts one second before 26h cutoff is deleted", async () => {
 		const now = 1700000000;
 		await insertHost(db, "h1", now);
 
-		const justBefore = now - 7 * 86400 - 1; // 1 second before cutoff
+		const justBefore = now - 26 * 3600 - 1; // 1 second before 26h cutoff
 		await insertRawMetrics(db, "h1", justBefore);
 
 		await new D1AggregationRepository(db).purgeOldData(now, 7);

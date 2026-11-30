@@ -6,6 +6,7 @@
 
 import { hashHostId } from "@bat/shared";
 import type { HostsRepository } from "../repos/types.js";
+import { loadHidTarget, storeHidTarget } from "./host-meta-cache.js";
 
 const HID_RE = /^[0-9a-f]{8}$/;
 
@@ -19,20 +20,31 @@ export function isOpaqueHid(id: string): boolean {
  *
  * - If `id` is not a hid, it's returned as-is (caller still needs to
  *   verify the host exists if that matters).
- * - If `id` is a hid, scan active hosts and match by `hashHostId`.
+ * - If `id` is a hid, check KV cache first, then scan active hosts once
+ *   (matching either a literal 8-hex host_id or `hashHostId(host_id)`).
  *   Returns `null` when no active host matches.
  */
 export async function resolveHostIdByHash(
 	repo: HostsRepository,
 	id: string,
+	kv?: KVNamespace,
 ): Promise<string | null> {
 	if (!isOpaqueHid(id)) {
 		return id;
 	}
-	if (await repo.getActiveFlag(id)) return id;
+	const cached = await loadHidTarget(kv, id);
+	if (cached) {
+		return cached;
+	}
 	const rows = await repo.listActiveHostIds();
+	const exact = rows.find((row) => row.host_id === id);
+	if (exact) {
+		await storeHidTarget(kv, id, exact.host_id);
+		return exact.host_id;
+	}
 	for (const row of rows) {
 		if (hashHostId(row.host_id) === id) {
+			await storeHidTarget(kv, id, row.host_id);
 			return row.host_id;
 		}
 	}

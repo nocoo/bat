@@ -3,10 +3,13 @@
 
 import type { HostStatus } from "@bat/shared";
 import type { Context } from "hono";
+import { tryReadCache, writeCache } from "../lib/dashboard-cache.js";
 import { resolveHostIdByHash } from "../lib/resolve-host.js";
 import type { AlertReadRow } from "../repos/types.js";
 import { deriveHostStatus } from "../services/status.js";
 import type { AppEnv } from "../types.js";
+
+const MONITORING_HOST_CACHE_TTL_SECONDS = 25;
 
 // --- Shared types ---
 
@@ -147,11 +150,27 @@ export async function monitoringHostsRoute(c: Context<AppEnv>) {
 
 /** GET /api/monitoring/hosts/:id — single host health for keyword monitoring */
 export async function monitoringHostDetailRoute(c: Context<AppEnv, "/api/monitoring/hosts/:id">) {
+	const cacheEnabled = c.env.ENVIRONMENT === "production" && !c.var.connectToken;
+	const cacheOpts = { route: "monitoring-host", ttlSeconds: MONITORING_HOST_CACHE_TTL_SECONDS };
+	if (cacheEnabled) {
+		const cached = await tryReadCache(c.env.BAT_KV, c.req.raw, cacheOpts);
+		if (cached) {
+			return new Response(cached.body, {
+				status: 200,
+				headers: {
+					"Content-Type": "application/json",
+					...CACHE_HEADERS,
+					"X-Bat-Cache": "hit",
+				},
+			});
+		}
+	}
+
 	const repos = c.var.repos;
 	const idParam = c.var.connectServerId ?? c.req.param("id");
 	const now = Math.floor(Date.now() / 1000);
 
-	const hostId = await resolveHostIdByHash(repos.hosts, idParam);
+	const hostId = await resolveHostIdByHash(repos.hosts, idParam, c.env.BAT_KV);
 	if (!hostId) {
 		return c.json({ error: "Host not found" }, 404);
 	}
@@ -174,7 +193,7 @@ export async function monitoringHostDetailRoute(c: Context<AppEnv, "/api/monitor
 	const tier = deriveHostStatus(lastSeen, now, hostAlerts, allowedPorts);
 	const tags = (tagsByHost.get(hostId) ?? []).slice().sort();
 
-	return c.json(
+	const response = c.json(
 		{
 			status: "ok",
 			host_id: host.host_id,
@@ -189,6 +208,10 @@ export async function monitoringHostDetailRoute(c: Context<AppEnv, "/api/monitor
 		200,
 		CACHE_HEADERS,
 	);
+	if (cacheEnabled) {
+		await writeCache(c.env.BAT_KV, c.req.raw, response, cacheOpts);
+	}
+	return response;
 }
 
 /** GET /api/monitoring/groups — aggregate health by tag group */

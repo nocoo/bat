@@ -1,6 +1,7 @@
 // POST /api/ingest — receive and store metrics from probes
 import type { MetricsPayload } from "@bat/shared";
 import type { Context } from "hono";
+import { loadHostMeta } from "../lib/host-meta-cache.js";
 import type { AppEnv } from "../types.js";
 
 const CLOCK_SKEW_MAX_SECONDS = 300;
@@ -124,13 +125,17 @@ export async function ingestRoute(c: Context<AppEnv>) {
 	}
 
 	const repos = c.var.repos;
-	if (await repos.hosts.isDeleted(body.host_id))
-		return c.json({ error: "Host is deleted; browser re-registration is required" }, 403);
-
-	// Single SELECT covers retired check and host existence.
-	const existing = await repos.hosts.getActiveFlag(body.host_id, {
-		kv: c.env.BAT_KV,
-	});
+	const cachedMeta = await loadHostMeta(c.env.BAT_KV, body.host_id);
+	let existing: { host_id: string; is_active: number } | null;
+	if (cachedMeta) {
+		existing = { host_id: body.host_id, is_active: cachedMeta.is_active };
+	} else {
+		if (await repos.hosts.isDeleted(body.host_id))
+			return c.json({ error: "Host is deleted; browser re-registration is required" }, 403);
+		existing = await repos.hosts.getActiveFlag(body.host_id, {
+			kv: c.env.BAT_KV,
+		});
+	}
 
 	if (existing && existing.is_active === 0) {
 		return c.json({ error: "host is retired" }, 403);

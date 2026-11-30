@@ -14,6 +14,7 @@ export const ALERT_THRESHOLDS = {
 } as const;
 
 export const RETENTION = {
+	RAW_HOURS: 26,
 	RAW_DAYS: 7,
 	HOURLY_DAYS: 90,
 } as const;

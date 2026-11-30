@@ -16,17 +16,24 @@
 //
 // KV failures never throw — the caller falls back to the existing D1 path.
 
+import { hashHostId } from "@bat/shared";
+
 export interface HostMetaProjection {
 	is_active: number;
 }
 
 const KEY_PREFIX = "bat:host:meta:";
-/** Worst-case staleness for retired changes when the write path forgets to
- *  invalidate. Conservative — same order of magnitude as the alert sentinel TTL. */
-export const HOST_META_TTL_SECONDS = 120;
+const HID_KEY_PREFIX = "bat:host:hid:";
+/** Worst-case staleness when a write path forgets to invalidate.
+ *  Mutations (delete, register, retire) explicitly invalidate this cache. */
+export const HOST_META_TTL_SECONDS = 1800;
 
 export function hostMetaKey(hostId: string): string {
 	return `${KEY_PREFIX}${hostId}`;
+}
+
+export function hostHidKey(hid: string): string {
+	return `${HID_KEY_PREFIX}${hid}`;
 }
 
 /** Read the projection from KV. Returns null on miss, on KV failure, or
@@ -76,7 +83,38 @@ export async function invalidateHostMeta(
 		return;
 	}
 	try {
-		await kv.delete(hostMetaKey(hostId));
+		await Promise.all([kv.delete(hostMetaKey(hostId)), kv.delete(hostHidKey(hashHostId(hostId)))]);
+	} catch {
+		// best-effort
+	}
+}
+
+export async function loadHidTarget(
+	kv: KVNamespace | undefined,
+	hid: string,
+): Promise<string | null> {
+	if (!kv) {
+		return null;
+	}
+	try {
+		return (await kv.get(hostHidKey(hid))) ?? null;
+	} catch {
+		return null;
+	}
+}
+
+export async function storeHidTarget(
+	kv: KVNamespace | undefined,
+	hid: string,
+	hostId: string,
+): Promise<void> {
+	if (!kv) {
+		return;
+	}
+	try {
+		await kv.put(hostHidKey(hid), hostId, {
+			expirationTtl: HOST_META_TTL_SECONDS,
+		});
 	} catch {
 		// best-effort
 	}

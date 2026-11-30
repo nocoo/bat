@@ -21,7 +21,7 @@
 //   next ingest just runs the same 2 reads, which is the pre-T3 behaviour.
 
 const KEY_PREFIX = "bat:host:alerts:empty:";
-export const ALERTS_HEALTHY_SENTINEL_TTL_SECONDS = 120;
+export const ALERTS_HEALTHY_SENTINEL_TTL_SECONDS = 1800;
 
 export function alertsHealthySentinelKey(hostId: string): string {
 	return `${KEY_PREFIX}${hostId}`;

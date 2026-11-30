@@ -16,7 +16,7 @@ export async function hostDetailRoute(c: Context<AppEnv, "/api/hosts/:id">) {
 	const idParam = c.var.connectServerId ?? c.req.param("id");
 	const repos = c.var.repos;
 
-	const hostId = await resolveHostIdByHash(repos.hosts, idParam);
+	const hostId = await resolveHostIdByHash(repos.hosts, idParam, c.env.BAT_KV);
 	if (!hostId) {
 		return c.json({ error: "Host not found" }, 404);
 	}

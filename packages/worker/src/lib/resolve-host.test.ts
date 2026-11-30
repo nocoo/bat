@@ -65,6 +65,11 @@ describe("resolveHostIdByHash", () => {
 		const repo = stubRepo([]);
 		expect(await resolveHostIdByHash(repo, "deadbeef")).toBeNull();
 	});
+
+	test("matches literal 8-hex host_id directly via listActiveHostIds", async () => {
+		const repo = stubRepo([{ host_id: "deadbeef" }]);
+		expect(await resolveHostIdByHash(repo, "deadbeef")).toBe("deadbeef");
+	});
 });
 
 describe("resolveHostRecord", () => {

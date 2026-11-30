@@ -1,10 +1,14 @@
+import { hashHostId } from "@bat/shared";
 import { describe, expect, test, vi } from "vitest";
 import {
 	HOST_META_TTL_SECONDS,
 	type HostMetaProjection,
+	hostHidKey,
 	hostMetaKey,
 	invalidateHostMeta,
+	loadHidTarget,
 	loadHostMeta,
+	storeHidTarget,
 	storeHostMeta,
 } from "./host-meta-cache";
 
@@ -115,5 +119,27 @@ describe("invalidateHostMeta", () => {
 		const { kv } = makeKv();
 		(kv.delete as ReturnType<typeof vi.fn>).mockRejectedValueOnce(new Error("kv outage"));
 		await expect(invalidateHostMeta(kv, "h")).resolves.toBeUndefined();
+	});
+
+	test("also invalidates cached hid target", async () => {
+		const { kv, store } = makeKv();
+		const hid = hashHostId("h-1");
+		await storeHidTarget(kv, hid, "h-1");
+		expect(await loadHidTarget(kv, hid)).toBe("h-1");
+		await invalidateHostMeta(kv, "h-1");
+		expect(store.has(hostHidKey(hid))).toBe(false);
+	});
+});
+
+describe("hid target cache", () => {
+	test("handles absent KV and KV errors gracefully", async () => {
+		expect(await loadHidTarget(undefined, "deadbeef")).toBeNull();
+		await expect(storeHidTarget(undefined, "deadbeef", "h-1")).resolves.toBeUndefined();
+
+		const { kv } = makeKv();
+		(kv.get as ReturnType<typeof vi.fn>).mockRejectedValueOnce(new Error("kv outage"));
+		expect(await loadHidTarget(kv, "deadbeef")).toBeNull();
+		(kv.put as ReturnType<typeof vi.fn>).mockRejectedValueOnce(new Error("kv full"));
+		await expect(storeHidTarget(kv, "deadbeef", "h-1")).resolves.toBeUndefined();
 	});
 });
