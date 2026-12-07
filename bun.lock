@@ -73,7 +73,7 @@
       "version": "4.2.0",
       "dependencies": {
         "@bat/shared": "workspace:*",
-        "@cfworker/json-schema": "4.1.7",
+        "@cfworker/json-schema": "4.1.8",
         "hono": "4.13.23",
         "jose": "6.2.19",
       },
@@ -142,7 +142,7 @@
 
     "@biomejs/cli-win32-x64": ["@biomejs/cli-win32-x64@2.6.10", "", { "os": "win32", "cpu": "x64" }, "sha512-JxmB7xWbMJxYhuEh/3E3GuVyp0aU1Yzw2RZDF6IstobKAlpXvh3FjBx1F6g66sETvqPuBzE6l2CNGWdptIILPA=="],
 
-    "@cfworker/json-schema": ["@cfworker/json-schema@4.1.7", "", {}, "sha512-X/SpuO5UlfOsqkKSBKSlBUjp7oO22MspkhhqeaoU8aKOF6m8SR5Lue0kX/jujURN4xEvHa0ntWA2V3/DmXqN6w=="],
+    "@cfworker/json-schema": ["@cfworker/json-schema@4.1.8", "", {}, "sha512-VwbbNDbsYFimYnp9xSdm37HwWj8EAomlWWdPB37wzxUF6CREMB5jXvJB2+/EwLiOVmbyotefzWekLWCwVhMM8Q=="],
 
     "@cloudflare/kv-asset-handler": ["@cloudflare/kv-asset-handler@0.5.1", "", {}, "sha512-48OysfSW3MkQY1XjkhkpPkgrEkOvgfoyHzA2eyX5wpzFpijC02uWigv3hkNdJdT3C7ybW/U17yYHXeR68pLeww=="],
 
