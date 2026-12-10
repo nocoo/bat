@@ -1,6 +1,11 @@
 {
 	"$schema": "https://turbo.build/schema.json",
-	"globalPassThroughEnv": ["BAT_CAPTURE_REVISION"],
+	"globalPassThroughEnv": [
+		"BAT_CAPTURE_REVISION",
+		"BAT_RUNTIME_VARS_JSON",
+		"BAT_RUNTIME_PERSIST_PATH",
+		"BAT_RUNTIME_PUBLIC_DIR"
+	],
 	"tasks": {
 		"build": {
 			"dependsOn": ["^build"],

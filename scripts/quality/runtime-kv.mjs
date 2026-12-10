@@ -4,11 +4,11 @@ import { execFileSync } from "node:child_process";
 import { createHash, randomBytes } from "node:crypto";
 import { existsSync } from "node:fs";
 import { join, resolve } from "node:path";
-import { createRuntime, isolatedEnvironment } from "../environments/runtime.mjs";
+import { createRuntime, isolatedEnvironment, LOCAL_KV_ID } from "../environments/runtime.mjs";
 
 const root = resolve(import.meta.dirname, "../..");
-const wrangler = join(root, "packages/worker/node_modules/.bin/wrangler");
-if (!existsSync(wrangler)) throw new Error("Wrangler is not installed");
+const cf = join(root, "node_modules/.bin/cf");
+if (!existsSync(cf)) throw new Error("Cloudflare CLI (cf) is not installed");
 
 const runtime = await createRuntime({ mode: "e2e", dataset: "empty" });
 try {
@@ -29,18 +29,17 @@ try {
 	assert.equal(response.status, 200, "CLI token request failed through real D1/KV");
 
 	const output = execFileSync(
-		wrangler,
+		cf,
 		[
+			"-q",
 			"kv",
-			"key",
+			"keys",
 			"list",
-			"--binding",
-			"BAT_KV",
+			"--namespace-id",
+			LOCAL_KV_ID,
 			"--local",
 			"--persist-to",
 			join(runtime.path, "state"),
-			"--config",
-			join(runtime.path, "wrangler.json"),
 		],
 		{
 			cwd: join(root, "packages/worker"),
@@ -48,12 +47,13 @@ try {
 			env: isolatedEnvironment(),
 		},
 	);
-	const keys = JSON.parse(output);
+	const parsed = JSON.parse(output);
+	const keys = Array.isArray(parsed) ? parsed : (parsed.result ?? []);
 	assert.ok(
 		keys.some((entry) => entry.name === `bat:clitoken:${hash}`),
 		"the Worker did not persist the CLI token cache through the real KV binding",
 	);
-	console.log("PASS: real Wrangler D1 marker and KV write");
+	console.log("PASS: real Cloudflare CLI D1 marker and KV write");
 } finally {
 	await runtime.close();
 }

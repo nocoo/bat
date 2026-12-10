@@ -30,7 +30,7 @@ const run = (command: string, commandArgs: string[], cwd: string) => {
 	const result = spawnSync(command, commandArgs, {
 		cwd,
 		encoding: "utf8",
-		env: { ...process.env, WRANGLER_SEND_METRICS: "false" },
+		env: { ...process.env },
 	});
 	if (result.error) fail(`${command} could not run: ${result.error.message}`);
 	return result;
@@ -50,7 +50,15 @@ const walk = (dir: string) => {
 	for (const entry of readdirSync(dir, { withFileTypes: true })) {
 		if (
 			entry.isDirectory() &&
-			["node_modules", "target", ".git", ".wrangler", ".cache", "artifacts"].includes(entry.name)
+			[
+				"node_modules",
+				"target",
+				".git",
+				".cloudflare",
+				".wrangler",
+				".cache",
+				"artifacts",
+			].includes(entry.name)
 		) {
 			continue;
 		}

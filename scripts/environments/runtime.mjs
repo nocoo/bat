@@ -15,6 +15,7 @@ import {
 } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import workerConfig from "../../packages/worker/cloudflare.config.ts";
 import {
 	exportJWK,
 	generateKeyPair,
@@ -23,8 +24,11 @@ import {
 
 export const root = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 export const workerRoot = join(root, "packages/worker");
-export const storageRoot = join(workerRoot, ".wrangler/environments");
-const cli = join(workerRoot, "node_modules/wrangler/bin/wrangler.js");
+export const storageRoot = join(workerRoot, ".cloudflare/environments");
+export const LOCAL_D1_ID = "00000000-0000-4000-8000-000000000001";
+export const LOCAL_KV_ID = "00000000000000000000000000000001";
+const cli = join(root, "node_modules/.bin/cf");
+const viteCli = join(workerRoot, "node_modules/vite/bin/vite.js");
 const remoteKeys = [
 	"CLOUDFLARE_API_TOKEN",
 	"CLOUDFLARE_ACCOUNT_ID",
@@ -40,7 +44,7 @@ const remoteKeys = [
 	"BAT_READ_KEY",
 ];
 export function isolatedEnvironment(source = process.env) {
-	const env = { ...source, WRANGLER_SEND_METRICS: "false" };
+	const env = { ...source };
 	for (const key of remoteKeys) delete env[key];
 	return env;
 }
@@ -97,7 +101,7 @@ export function removeOwned(path, owner) {
 	verifyOwnership(path, owner);
 	rmSync(path, { recursive: true });
 }
-const batProcessPattern = /launcher\.mjs|wrangler|workerd/;
+const batProcessPattern = /launcher\.mjs|\/cf\b|vite|workerd/;
 function processCommand(pid) {
 	try {
 		return execFileSync("ps", ["-p", String(pid), "-o", "command="], {
@@ -162,12 +166,9 @@ export function heldStore(path, selfPid = process.pid) {
 	return null;
 }
 export function productionConfig() {
-	const base = Bun.TOML.parse(readFileSync(join(workerRoot, "wrangler.toml"), "utf8"));
-	const { env, ...common } = base;
-	return { ...common, ...env.production };
+	return workerConfig({ mode: "production", command: "build" }).worker;
 }
-export function localConfig(path, identity, owner) {
-	const prod = productionConfig();
+export function localConfig(path, identity, owner, extraVars = {}) {
 	// The instance owns a private copy of the built assets: `bun run build`
 	// rewrites packages/worker/static, which kills a running worker that
 	// serves it. The copy is refreshed on every instance creation so a new
@@ -178,58 +179,51 @@ export function localConfig(path, identity, owner) {
 		throw new Error("Built dashboard assets are missing; run `bun run build` first");
 	rmSync(assetsDirectory, { recursive: true, force: true });
 	cpSync(sourceAssets, assetsDirectory, { recursive: true });
+	const vars = {
+		ENVIRONMENT: "development",
+		CONNECT_DEPLOYMENT_ID: owner,
+		CF_ACCESS_TEAM_DOMAIN: "bat-fixture.invalid",
+		CF_ACCESS_AUD: owner,
+		CF_ACCESS_LOCAL_JWKS: JSON.stringify({ keys: [identity.publicKey] }),
+		CONNECT_MANAGERS: "email:operator@example.test",
+		// Browser suites share one operator; keep the per-minute management budget from flaking them.
+		CONNECT_MANAGEMENT_RATE_LIMIT: "6000",
+		// Workstation suites issue several reports per minute per key.
+		WORKSTATION_RATE_LIMIT: "6000",
+		BAT_WRITE_KEY: identity.writeKey,
+		BAT_READ_KEY: identity.readKey,
+		CONNECT_TOKEN_KEYS: JSON.stringify({
+			active: "fixture",
+			keys: { fixture: identity.connectKey },
+		}),
+		...extraVars,
+	};
+	const previousVars = process.env.BAT_RUNTIME_VARS_JSON;
+	process.env.BAT_RUNTIME_VARS_JSON = JSON.stringify(vars);
+	let worker;
+	try {
+		worker = workerConfig({ mode: "runtime", command: "dev" }).worker;
+	} finally {
+		if (previousVars === undefined) delete process.env.BAT_RUNTIME_VARS_JSON;
+		else process.env.BAT_RUNTIME_VARS_JSON = previousVars;
+	}
 	const config = {
-		...prod,
-		name: "bat-local",
-		main: join(workerRoot, "src/entry.ts"),
-		routes: [],
-		workers_dev: false,
-		preview_urls: false,
-		assets: { ...prod.assets, directory: assetsDirectory },
-		d1_databases: [
-			{
-				binding: "DB",
-				database_name: "bat-db",
-				database_id: "00000000-0000-0000-0000-000000000001",
-				migrations_dir: join(workerRoot, "migrations"),
-			},
-		],
-		kv_namespaces: prod.kv_namespaces?.map((k) => ({
-			binding: k.binding,
-			id: "00000000000000000000000000000001",
-		})),
-		vars: {
-			ENVIRONMENT: "development",
-			CONNECT_DEPLOYMENT_ID: owner,
-			CF_ACCESS_TEAM_DOMAIN: "bat-fixture.invalid",
-			CF_ACCESS_AUD: owner,
-			CF_ACCESS_LOCAL_JWKS: JSON.stringify({ keys: [identity.publicKey] }),
-			CONNECT_MANAGERS: "email:operator@example.test",
-			// Browser suites share one operator; keep the per-minute management budget from flaking them.
-			CONNECT_MANAGEMENT_RATE_LIMIT: "6000",
-			// Workstation suites issue several reports per minute per key.
-			WORKSTATION_RATE_LIMIT: "6000",
-			BAT_WRITE_KEY: identity.writeKey,
-			BAT_READ_KEY: identity.readKey,
-			CONNECT_TOKEN_KEYS: JSON.stringify({
-				active: "fixture",
-				keys: { fixture: identity.connectKey },
-			}),
-		},
-		dev: { ip: "127.0.0.1", port: 0 },
-		triggers: { crons: [] },
-		observability: { enabled: false },
+		...worker,
+		assetsDirectory,
+		vars,
 	};
 	if (JSON.stringify(config).includes('"remote":true')) throw new Error("Remote bindings rejected");
-	writeFileSync(join(path, "wrangler.json"), JSON.stringify(config, null, 2), { mode: 0o600 });
+	writeFileSync(join(path, "runtime-config.json"), JSON.stringify(config, null, 2), {
+		mode: 0o600,
+	});
 	return config;
 }
-async function execute(path, args) {
-	const child = spawn(
-		process.execPath.includes("bun") ? "node" : process.execPath,
-		[cli, ...args, "--config", join(path, "wrangler.json"), "--env-file", join(path, "empty.env")],
-		{ cwd: workerRoot, env: isolatedEnvironment(), stdio: ["ignore", "pipe", "pipe"] },
-	);
+async function execute(args, extraEnv = {}) {
+	const child = spawn(cli, args, {
+		cwd: workerRoot,
+		env: { ...isolatedEnvironment(), CI: "1", ...extraEnv },
+		stdio: ["ignore", "pipe", "pipe"],
+	});
 	let output = "";
 	child.stdout.on("data", (c) => (output += c));
 	child.stderr.on("data", (c) => (output += c));
@@ -238,7 +232,7 @@ async function execute(path, args) {
 		child.once("exit", ok);
 	});
 	if (code !== 0)
-		throw new Error(`Local Wrangler command failed (${code}): ${output.slice(-2500)}`);
+		throw new Error(`Local Cloudflare CLI command failed (${code}): ${output.slice(-2500)}`);
 	return output;
 }
 async function stopWorker(child) {
@@ -405,33 +399,37 @@ export async function createRuntime({
 						})
 					: new Response("Not found", { status: 404 }),
 		});
-		const config = localConfig(path, identity, owner);
-		config.vars.AUTHOR_PROFILE_URL = `http://127.0.0.1:${provider.port}/profile`;
-		writeFileSync(join(path, "wrangler.json"), JSON.stringify(config, null, 2), { mode: 0o600 });
-		writeFileSync(join(path, "empty.env"), "");
+		const config = localConfig(path, identity, owner, {
+			AUTHOR_PROFILE_URL: `http://127.0.0.1:${provider.port}/profile`,
+		});
 		const sql = async (statement) => {
-			writeFileSync(join(path, "command.sql"), statement);
-			return execute(path, [
+			const db = new Database(findOwnedD1Database(path), { readwrite: true, create: false });
+			try {
+				db.exec("PRAGMA busy_timeout = 5000;");
+				if (/^\s*SELECT\b/i.test(statement)) {
+					return JSON.stringify(db.query(statement).all());
+				}
+				db.exec(statement);
+				return "";
+			} finally {
+				db.close();
+			}
+		};
+		if (!fresh) verifyOwnership(path, owner);
+		await execute(
+			[
 				"d1",
-				"execute",
-				"bat-db",
+				"migrations",
+				"apply",
+				LOCAL_D1_ID,
 				"--local",
 				"--persist-to",
 				join(path, "state"),
-				"--file",
-				join(path, "command.sql"),
-			]);
-		};
-		if (!fresh) verifyOwnership(path, owner);
-		await execute(path, [
-			"d1",
-			"migrations",
-			"apply",
-			"bat-db",
-			"--local",
-			"--persist-to",
-			join(path, "state"),
-		]);
+				"--dir",
+				join(workerRoot, "migrations"),
+			],
+			{ BAT_RUNTIME_VARS_JSON: JSON.stringify(config.vars) },
+		);
 		if (fresh) initTestMarker(path, mode, owner);
 		verifyOwnership(path, owner);
 		if (fresh && dataset !== "empty") {
@@ -452,31 +450,27 @@ export async function createRuntime({
 			fd = openSync(log, "w");
 		child = spawn(
 			"node",
-			[
-				cli,
-				"dev",
-				"--config",
-				join(path, "wrangler.json"),
-				"--env-file",
-				join(path, "empty.env"),
-				"--local",
-				"--persist-to",
-				join(path, "state"),
-				"--port",
-				"0",
-				"--inspector-port",
-				"0",
-			],
-			{ cwd: workerRoot, env: isolatedEnvironment(), stdio: ["ignore", fd, fd], detached: true },
+			[viteCli, "dev", "--mode", "runtime", "--host", "127.0.0.1", "--port", "0", "--bypass-lock"],
+			{
+				cwd: workerRoot,
+				env: {
+					...isolatedEnvironment(),
+					BAT_RUNTIME_VARS_JSON: JSON.stringify(config.vars),
+					BAT_RUNTIME_PERSIST_PATH: join(path, "state"),
+					BAT_RUNTIME_PUBLIC_DIR: config.assetsDirectory,
+				},
+				stdio: ["ignore", fd, fd],
+				detached: true,
+			},
 		);
 		closeSync(fd);
 		let base,
 			healthy = false;
 		for (let i = 0; i < 120; i++) {
 			if (child.exitCode !== null) throw new Error(`Worker exited; see ${log}`);
-			const ready = readFileSync(log, "utf8").matchAll(
-				/Ready on http:\/\/(?:localhost|127\.0\.0\.1):(\d+)/g,
-			);
+			// biome-ignore lint/suspicious/noControlCharactersInRegex: strip ANSI color codes from Vite dev output
+			const cleanLog = readFileSync(log, "utf8").replace(/\x1b\[[0-9;]*m/g, "");
+			const ready = cleanLog.matchAll(/Local:\s+http:\/\/(?:localhost|127\.0\.0\.1):(\d+)/g);
 			const last = [...ready].at(-1);
 			if (last) {
 				base = `http://127.0.0.1:${last[1]}`;
@@ -561,7 +555,7 @@ export async function createRuntime({
 		await stopWorker(child);
 		rmSync(lock, { force: true });
 		if (mode === "e2e") {
-			const evidence = join(workerRoot, ".wrangler/environment-failures");
+			const evidence = join(workerRoot, ".cloudflare/environment-failures");
 			mkdirSync(evidence, { recursive: true });
 			const log = join(path, "worker.log");
 			writeFileSync(

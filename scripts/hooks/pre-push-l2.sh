@@ -77,7 +77,6 @@ run_oid() {
 	export XDG_STATE_HOME="$repo/.cache/quality/state"
 	export TURBO_CACHE_DIR="$repo/.cache/quality/turbo"
 	export CARGO_INCREMENTAL=0
-	export WRANGLER_SEND_METRICS=false
 	mkdir -p "$XDG_CACHE_HOME" "$XDG_STATE_HOME" "$TURBO_CACHE_DIR"
 
 	run_bg() {

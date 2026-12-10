@@ -317,18 +317,12 @@ async function verifyDemoCatalogAndLock() {
 
 		assert.throws(() => removeOwned(runtime.path, runtime.owner), /running/);
 		const prod = productionConfig(),
-			local = JSON.parse(readFileSync(`${runtime.path}/wrangler.json`, "utf8"));
-		for (const key of [
-			"compatibility_date",
-			"compatibility_flags",
-			"unsafe",
-			"durable_objects",
-			"migrations",
-		])
+			local = JSON.parse(readFileSync(`${runtime.path}/runtime-config.json`, "utf8"));
+		for (const key of ["compatibilityDate", "compatibilityFlags", "exports", "limits", "assets"])
 			assert.deepEqual(local[key], prod[key]);
 		// The instance serves a private assets copy so `bun run build` rewriting
 		// packages/worker/static cannot kill a running worker.
-		assert.equal(local.assets.directory, join(runtime.path, "static"));
+		assert.equal(local.assetsDirectory, join(runtime.path, "static"));
 		assert.equal(existsSync(join(runtime.path, "static", "index.html")), true);
 		const response = await fetch(`${prefix}/api/settings`, {
 			method: "PUT",

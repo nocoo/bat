@@ -1,7 +1,7 @@
 import { importJWK, type JWK, SignJWT } from "jose";
 
 // Shared helpers for L2 per-route test files. globalSetup (test/e2e/global-setup.ts)
-// boots wrangler dev once and exposes BASE / keys via env vars before test files
+// boots local cf dev once and exposes BASE / keys via env vars before test files
 // are evaluated, so plain top-level `process.env.*` reads work here.
 
 const requireEnv = (key: string): string => {

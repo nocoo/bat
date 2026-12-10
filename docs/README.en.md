@@ -75,7 +75,7 @@ Only explicit Prod selection needs server-side Access credentials. See
 
 ## Tests
 
-Install dependencies and run `bun run build` to prepare Worker assets. API and browser tests generate isolated keyrings under `.wrangler` without overwriting personal `.dev.vars` configuration.
+Install dependencies and run `bun run build` to prepare Worker assets. API and browser tests generate isolated keyrings under `.cloudflare` without overwriting personal `.dev.vars` configuration.
 
 ```bash
 bun run test
@@ -86,7 +86,7 @@ bun run test:e2e:pw
 
 The first command runs TypeScript and Rust unit tests. L2 Runtime, L3 Integration and L4 E2E use fresh native
 Worker/D1 resources, identities and ephemeral ports per run, with owned storage
-under `packages/worker/.wrangler/environments/e2e-<uuid>`.
+under `packages/worker/.cloudflare/environments/e2e-<uuid>`.
 Test launchers reject inherited production credentials, enforce the automated
 E2E lock and preserve existing daily stores. Browser tests require Chromium.
 Run `bun run test:environments` for lifecycle/configuration checks and

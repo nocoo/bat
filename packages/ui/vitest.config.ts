@@ -32,7 +32,7 @@ export default defineConfig({
 			//   - src/components/**, src/routes/**, src/App.tsx, src/main.tsx
 			//     React UI shells. Behavior is asserted by the Playwright L4
 			//     suite in tests/playwright/, which exercises real browser
-			//     flows against a local Wrangler. Adding a parallel jsdom UT
+			//     flows against a local Worker (`cf dev`). Adding a parallel jsdom UT
 			//     pass for them would duplicate L3 without catching new bugs.
 			thresholds: {
 				lines: 90,

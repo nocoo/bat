@@ -30,16 +30,15 @@ jobs:
       (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.deploy == true)
     uses: nocoo/base-ci/.github/workflows/deploy-worker.yml@88a1b548af2b2243e4e5a6b0e9f083868a2f746f # v2026.26
     with:
-      auto-rollback: true
+      deploy-cli: cf
+      cf-version: "1.0.0"
       runtime-version: "1.4.4"
       install-policy: "blocked"
-      artifact-name: b1-worker-bundle
-      artifact-path: .
-      artifact-unpack-command: tar -xzf b1-worker-bundle.tar.gz && rm -f b1-worker-bundle.tar.gz
-      wrangler-working-directory: "packages/worker"
+      artifact-name: b1-cf-output
+      artifact-path: packages/worker/.cloudflare/output
       d1-migrations: true
-      d1-command: "d1 migrations apply bat-db --remote --env production"
-      deploy-command: deploy --env production
+      d1-command: "d1 migrations apply 89d4d080-3f18-4a40-a118-9f97c5cce2ae --dir packages/worker/migrations"
+      deploy-script: "bun run --cwd packages/worker deploy"
       environment: production
       concurrency-group: deploy-worker-production
       timeout-minutes: 15

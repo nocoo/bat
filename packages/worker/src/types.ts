@@ -4,8 +4,10 @@ import type { ConnectTokenRow } from "./domain/connect.js";
 import type { Repositories } from "./repos/types.js";
 import type { WorkstationRow } from "./repos/workstations.js";
 
-export type Bindings = Pick<Cloudflare.Env, "DB" | "BAT_WRITE_KEY" | "BAT_READ_KEY"> &
-	Partial<Omit<Cloudflare.Env, "DB" | "BAT_WRITE_KEY" | "BAT_READ_KEY">> & {
+export type Bindings = Pick<Cloudflare.Env, "DB"> &
+	Partial<Omit<Cloudflare.Env, "DB">> & {
+		BAT_WRITE_KEY: string;
+		BAT_READ_KEY: string;
 		// Cloudflare Access configuration (optional, for browser endpoint)
 		CF_ACCESS_TEAM_DOMAIN?: string; // e.g., "hexly.cloudflareaccess.com"
 		CF_ACCESS_LOCAL_JWKS?: string;
@@ -13,7 +15,7 @@ export type Bindings = Pick<Cloudflare.Env, "DB" | "BAT_WRITE_KEY" | "BAT_READ_K
 		CF_ACCESS_AUD?: string; // Access Application audience
 		// Optional KV namespace for D1 query reduction (cache + sentinels).
 		// Absent → all KV-backed paths transparently fall back to D1.
-		// "development" / "production" — wrangler.toml sets this. Used to skip
+		// "development" / "production" — cloudflare.config.ts sets this. Used to skip
 		// the dashboard short-TTL cache in dev/e2e where snapshots assume each
 		// request hits the handler.
 		CONNECT_TOKEN_KEYS?: string;

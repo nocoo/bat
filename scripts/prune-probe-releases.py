@@ -91,10 +91,10 @@ def main():
     print(json.dumps({"apply": args.apply, **plan}, indent=2), flush=True)
     if not args.apply:
         return
-    wrangler = ROOT / "packages/worker/node_modules/.bin/wrangler"
+    cf_bin = ROOT / "node_modules/.bin/cf"
     for key in plan["delete"]:
         subprocess.run(
-            [str(wrangler), "r2", "object", "delete", f"{BUCKET}/{key}", "--remote"],
+            [str(cf_bin), "r2", "objects", "delete", key, "--bucket-name", BUCKET, "--force"],
             cwd=ROOT, check=True,
         )
     remaining = cleanup_plan(list_objects(token), args.release_version)

@@ -71,6 +71,7 @@
 			"!**/test-results",
 			"!**/playwright-report",
 			"!**/blob-report",
+			"!**/.cloudflare",
 			"!**/.wrangler",
 			"!**/probe/target",
 			"!**/.agents",

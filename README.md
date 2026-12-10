@@ -67,11 +67,11 @@ Local development starts persistent synthetic Demo data. The local-only Demo / E
 bun run dev
 ```
 
-The gateway listens on 7025; Vite and local Wrangler use private ephemeral ports. Use `bun run dev --mode e2e` for switchable manual E2E, `bun run demo:reset` after stopping Demo for an explicit reset, and `bun run capture:environments` for disposable rich captures.
+The gateway listens on 7025; Vite and local Cloudflare Workers (`cf dev`) use private ephemeral ports. Use `bun run dev --mode e2e` for switchable manual E2E, `bun run demo:reset` after stopping Demo for an explicit reset, and `bun run capture:environments` for disposable rich captures.
 
 ## 测试
 
-先安装依赖并运行 `bun run build`，准备 Worker 的静态资源。API 与浏览器测试分别在 `.wrangler` 下生成独立测试 keyring，不会覆盖个人 `.dev.vars` 配置。
+先安装依赖并运行 `bun run build`，准备 Worker 的静态资源。API 与浏览器测试分别在 `.cloudflare` 下生成独立测试 keyring，不会覆盖个人 `.dev.vars` 配置。
 
 ```bash
 bun run test
@@ -80,7 +80,7 @@ bunx playwright install chromium
 bun run test:e2e:pw
 ```
 
-API and browser E2E each allocate fresh ports, identities and `packages/worker/.wrangler/environments/e2e-<uuid>` storage. Both use real authentication and native local Wrangler resources; automation is locked to E2E.
+API and browser E2E each allocate fresh ports, identities and `packages/worker/.cloudflare/environments/e2e-<uuid>` storage. Both use real authentication and native local Cloudflare (`cf`) resources; automation is locked to E2E.
 
 Test entrypoints reject inherited production API/Access/BAT credentials. Chromium is required. Run `bun run test:environments` for lifecycle, ownership and configuration-parity checks. Existing daily databases are preserved.
 

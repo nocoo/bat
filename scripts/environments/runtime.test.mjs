@@ -87,11 +87,11 @@ describe("localConfig instance-owned assets", () => {
 		() => {
 			const path = mkdtempSync(join(tmpdir(), "bat-config-"));
 			const config = localConfig(path, identity, "e2e-11111111-1111-4111-8111-111111111111");
-			const stored = JSON.parse(readFileSync(join(path, "wrangler.json"), "utf8"));
-			expect(stored.assets.directory).toBe(join(path, "static"));
-			expect(config.assets.directory).toBe(join(path, "static"));
+			const stored = JSON.parse(readFileSync(join(path, "runtime-config.json"), "utf8"));
+			expect(stored.assetsDirectory).toBe(join(path, "static"));
+			expect(config.assetsDirectory).toBe(join(path, "static"));
 			// A rebuild rewrites packages/worker/static, never this copy.
-			expect(stored.assets.directory).not.toContain(join(workerRoot, "static"));
+			expect(stored.assetsDirectory).not.toContain(join(workerRoot, "static"));
 			expect(existsSync(join(path, "static", "index.html"))).toBe(true);
 			expect(readFileSync(join(path, "static", "index.html"), "utf8")).toBe(
 				readFileSync(join(workerRoot, "static", "index.html"), "utf8"),
