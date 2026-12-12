@@ -20,13 +20,13 @@
 		"@bat/shared": "workspace:*",
 		"@cfworker/json-schema": "4.1.8",
 		"hono": "4.13.23",
-		"jose": "6.2.19"
+		"jose": "6.3.1"
 	},
 	"devDependencies": {
-		"@cloudflare/vite-plugin": "2.0.0",
+		"@cloudflare/vite-plugin": "2.0.3",
 		"@cloudflare/workers-types": "5.20261203.1",
-		"cf": "1.0.0",
+		"cf": "1.1.0",
 		"typescript": "^7.0.2",
-		"vite": "8.4.1"
+		"vite": "8.4.2"
 	}
 }
