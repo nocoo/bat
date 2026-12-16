@@ -22,8 +22,7 @@ export function extractBearerToken(header: string | undefined): string | null {
 }
 
 export type EventPayloadResult =
-	| { ok: true; title: string; bodyStr: string; tags: string[] }
-	| { ok: false; error: string };
+	{ ok: true; title: string; bodyStr: string; tags: string[] } | { ok: false; error: string };
 
 /**
  * Validate POST /api/events payload (title / body / tags) and return the

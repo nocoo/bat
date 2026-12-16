@@ -2,13 +2,7 @@
 import type { TopProcessEntry } from "./transforms";
 
 export type SortKey =
-	| "cpu_pct"
-	| "mem_pct"
-	| "mem_rss"
-	| "num_threads"
-	| "io_read_rate"
-	| "io_write_rate"
-	| "uptime";
+	"cpu_pct" | "mem_pct" | "mem_rss" | "num_threads" | "io_read_rate" | "io_write_rate" | "uptime";
 export type SortDir = "asc" | "desc";
 
 /** Tailwind class for a process state code (R/D/Z/other). */
