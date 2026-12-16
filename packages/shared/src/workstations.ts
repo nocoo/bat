@@ -70,12 +70,7 @@ export const WORKSTATION_LIMITS = {
 export type WorkstationIpFamily = 4 | 6;
 export type WorkstationStatus = "recent" | "stale" | "disabled";
 export type WorkstationConnectivityStatus =
-	| "reachable"
-	| "partial"
-	| "timeout"
-	| "unreachable"
-	| "error"
-	| "unsupported";
+	"reachable" | "partial" | "timeout" | "unreachable" | "error" | "unsupported";
 
 export const WORKSTATION_STATUSES: readonly WorkstationStatus[] = [
 	"recent",

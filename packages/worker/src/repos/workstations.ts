@@ -56,9 +56,7 @@ export interface InsertReportInput {
 }
 
 export type InsertReportResult =
-	| { ok: true; duplicate: boolean; received_at: number }
-	| { ok: "conflict" }
-	| { ok: "disabled" };
+	{ ok: true; duplicate: boolean; received_at: number } | { ok: "conflict" } | { ok: "disabled" };
 
 export type ExchangeResult =
 	| { ok: true; row: WorkstationRow }

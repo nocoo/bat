@@ -22,8 +22,7 @@ import type { AppEnv } from "../types.js";
  * error string ready for a 400 response.
  */
 export type TagCreateBody =
-	| { ok: true; name: string; color: number | null }
-	| { ok: false; error: string };
+	{ ok: true; name: string; color: number | null } | { ok: false; error: string };
 
 export function validateTagCreateBody(body: unknown): TagCreateBody {
 	if (!body || typeof body !== "object") {
@@ -46,8 +45,7 @@ export function validateTagCreateBody(body: unknown): TagCreateBody {
  * Either field may be omitted, but at least one must be provided.
  */
 export type TagUpdateBody =
-	| { ok: true; name?: string; color?: number }
-	| { ok: false; error: string };
+	{ ok: true; name?: string; color?: number } | { ok: false; error: string };
 
 export function validateTagUpdateBody(body: unknown): TagUpdateBody {
 	if (!body || typeof body !== "object") {

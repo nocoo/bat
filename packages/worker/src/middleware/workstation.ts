@@ -55,8 +55,7 @@ export async function workstationNoStore(c: Context<AppEnv>, next: Next) {
 }
 
 export type BodyResult =
-	| { ok: true; value: unknown }
-	| { ok: false; status: 400 | 413 | 415 | 504; error: string };
+	{ ok: true; value: unknown } | { ok: false; status: 400 | 413 | 415 | 504; error: string };
 
 /** Streamed, bounded JSON body. Reuses the Worker's 64 KiB / 5 s body reader. */
 export async function readWorkstationBody(c: Context<AppEnv>): Promise<BodyResult> {

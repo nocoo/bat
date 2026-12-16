@@ -13,8 +13,7 @@ import type { AppEnv } from "../types.js";
 
 /** Validation result for POST /api/hosts/:id/allowed-ports body. */
 export type AllowedPortBody =
-	| { ok: true; port: number; reason: string }
-	| { ok: false; error: string };
+	{ ok: true; port: number; reason: string } | { ok: false; error: string };
 
 /**
  * Parse + validate the JSON body for adding a port to the allowlist.

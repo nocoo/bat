@@ -20,8 +20,7 @@ export interface WorkstationLoginParams {
 }
 
 export type WorkstationLoginParse =
-	| { ok: true; value: WorkstationLoginParams }
-	| { ok: false; error: string };
+	{ ok: true; value: WorkstationLoginParams } | { ok: false; error: string };
 
 function text(params: URLSearchParams, key: string): string | null {
 	const value = params.get(key);

@@ -156,8 +156,7 @@ function hasAtMostTwoDecimals(value: number): boolean {
 }
 
 export type BillingValidation =
-	| { ok: true; value: BillingFields & ContractFields }
-	| { ok: false; error: string };
+	{ ok: true; value: BillingFields & ContractFields } | { ok: false; error: string };
 
 const BILLING_KEYS = ["cost_amount_cny", "paid_at", "renews_at"] as const;
 const CONTRACT_KEYS = ["bandwidth_mbps", "traffic_quota_gb", "traffic_reset_day"] as const;

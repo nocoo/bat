@@ -111,8 +111,7 @@ export interface BillingDraft {
 }
 
 export type BillingDraftResult =
-	| { ok: true; value: BillingFields & ContractFields }
-	| { ok: false; error: string };
+	{ ok: true; value: BillingFields & ContractFields } | { ok: false; error: string };
 
 /** The empty form clears every stored contract field. */
 export function emptyBillingDraft(): BillingDraft {

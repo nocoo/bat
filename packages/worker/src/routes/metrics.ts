@@ -7,8 +7,7 @@ import { resolveHostIdByHash } from "../lib/resolve-host.js";
 import type { AppEnv } from "../types.js";
 
 export type MetricsRangeResult =
-	| { ok: true; from: number; to: number }
-	| { ok: false; error: string };
+	{ ok: true; from: number; to: number } | { ok: false; error: string };
 
 export function parseMetricsRange(
 	fromStr: string | undefined,
