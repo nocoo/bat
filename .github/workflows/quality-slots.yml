@@ -24,7 +24,7 @@ jobs:
         with:
           persist-credentials: false
       - name: Setup JavaScript
-        uses: nocoo/base-ci/.github/actions/setup-js@88a1b548af2b2243e4e5a6b0e9f083868a2f746f # v2026.26
+        uses: nocoo/base-ci/.github/actions/setup-js@a8a318475855b73cf5bdb642ddacb6d5dad5670c # v2026.27
         with:
           package-manager: bun
           install-policy: blocked
@@ -60,7 +60,7 @@ jobs:
         with:
           persist-credentials: false
       - name: Setup JavaScript
-        uses: nocoo/base-ci/.github/actions/setup-js@88a1b548af2b2243e4e5a6b0e9f083868a2f746f # v2026.26
+        uses: nocoo/base-ci/.github/actions/setup-js@a8a318475855b73cf5bdb642ddacb6d5dad5670c # v2026.27
         with:
           package-manager: bun
           install-policy: blocked
@@ -98,7 +98,7 @@ jobs:
         with:
           persist-credentials: false
       - name: Lint workflows
-        uses: nocoo/base-ci/.github/actions/lint-workflows@88a1b548af2b2243e4e5a6b0e9f083868a2f746f # v2026.26
+        uses: nocoo/base-ci/.github/actions/lint-workflows@a8a318475855b73cf5bdb642ddacb6d5dad5670c # v2026.27
       - name: Record tested SHA
         id: tested-sha
         if: always()
@@ -117,7 +117,7 @@ jobs:
           persist-credentials: false
           fetch-depth: 1
       - name: Scan secrets
-        uses: nocoo/base-ci/.github/actions/scan-secrets@88a1b548af2b2243e4e5a6b0e9f083868a2f746f # v2026.26
+        uses: nocoo/base-ci/.github/actions/scan-secrets@a8a318475855b73cf5bdb642ddacb6d5dad5670c # v2026.27
       - name: Record tested SHA
         id: tested-sha
         if: always()
@@ -135,7 +135,7 @@ jobs:
         with:
           persist-credentials: false
       - name: Scan dependencies
-        uses: nocoo/base-ci/.github/actions/scan-dependencies@88a1b548af2b2243e4e5a6b0e9f083868a2f746f # v2026.26
+        uses: nocoo/base-ci/.github/actions/scan-dependencies@a8a318475855b73cf5bdb642ddacb6d5dad5670c # v2026.27
         with:
           lockfiles: |
             bun.lock
@@ -157,7 +157,7 @@ jobs:
         with:
           persist-credentials: false
       - name: Setup JavaScript
-        uses: nocoo/base-ci/.github/actions/setup-js@88a1b548af2b2243e4e5a6b0e9f083868a2f746f # v2026.26
+        uses: nocoo/base-ci/.github/actions/setup-js@a8a318475855b73cf5bdb642ddacb6d5dad5670c # v2026.27
         with:
           package-manager: bun
           install-policy: blocked
@@ -231,7 +231,7 @@ jobs:
         with:
           persist-credentials: false
       - name: Setup JavaScript
-        uses: nocoo/base-ci/.github/actions/setup-js@88a1b548af2b2243e4e5a6b0e9f083868a2f746f # v2026.26
+        uses: nocoo/base-ci/.github/actions/setup-js@a8a318475855b73cf5bdb642ddacb6d5dad5670c # v2026.27
         with:
           package-manager: bun
           install-policy: blocked
@@ -312,7 +312,7 @@ jobs:
         with:
           persist-credentials: false
       - name: Setup JavaScript
-        uses: nocoo/base-ci/.github/actions/setup-js@88a1b548af2b2243e4e5a6b0e9f083868a2f746f # v2026.26
+        uses: nocoo/base-ci/.github/actions/setup-js@a8a318475855b73cf5bdb642ddacb6d5dad5670c # v2026.27
         with:
           package-manager: bun
           install-policy: blocked
@@ -355,7 +355,7 @@ jobs:
         with:
           persist-credentials: false
       - name: Setup JavaScript
-        uses: nocoo/base-ci/.github/actions/setup-js@88a1b548af2b2243e4e5a6b0e9f083868a2f746f # v2026.26
+        uses: nocoo/base-ci/.github/actions/setup-js@a8a318475855b73cf5bdb642ddacb6d5dad5670c # v2026.27
         with:
           package-manager: bun
           install-policy: blocked
@@ -409,7 +409,7 @@ jobs:
         with:
           persist-credentials: false
       - name: Setup JavaScript
-        uses: nocoo/base-ci/.github/actions/setup-js@88a1b548af2b2243e4e5a6b0e9f083868a2f746f # v2026.26
+        uses: nocoo/base-ci/.github/actions/setup-js@a8a318475855b73cf5bdb642ddacb6d5dad5670c # v2026.27
         with:
           package-manager: bun
           install-policy: blocked
@@ -450,7 +450,7 @@ jobs:
         with:
           persist-credentials: false
       - name: Setup JavaScript
-        uses: nocoo/base-ci/.github/actions/setup-js@88a1b548af2b2243e4e5a6b0e9f083868a2f746f # v2026.26
+        uses: nocoo/base-ci/.github/actions/setup-js@a8a318475855b73cf5bdb642ddacb6d5dad5670c # v2026.27
         with:
           package-manager: bun
           install-policy: blocked
@@ -491,14 +491,14 @@ jobs:
         with:
           persist-credentials: false
       - name: Setup JavaScript
-        uses: nocoo/base-ci/.github/actions/setup-js@88a1b548af2b2243e4e5a6b0e9f083868a2f746f # v2026.26
+        uses: nocoo/base-ci/.github/actions/setup-js@a8a318475855b73cf5bdb642ddacb6d5dad5670c # v2026.27
         with:
           package-manager: bun
           install-policy: blocked
       - name: Record installed dependency state
         run: bun scripts/quality/install-state.mjs --write
       - name: Setup Playwright
-        uses: nocoo/base-ci/.github/actions/setup-playwright@88a1b548af2b2243e4e5a6b0e9f083868a2f746f # v2026.26
+        uses: nocoo/base-ci/.github/actions/setup-playwright@a8a318475855b73cf5bdb642ddacb6d5dad5670c # v2026.27
         with:
           working-directory: packages/ui
           package-manager: bun
@@ -558,7 +558,7 @@ jobs:
         with:
           persist-credentials: false
       - name: Setup JavaScript
-        uses: nocoo/base-ci/.github/actions/setup-js@88a1b548af2b2243e4e5a6b0e9f083868a2f746f # v2026.26
+        uses: nocoo/base-ci/.github/actions/setup-js@a8a318475855b73cf5bdb642ddacb6d5dad5670c # v2026.27
         with:
           package-manager: bun
           install-policy: blocked
@@ -610,7 +610,7 @@ jobs:
     steps:
       - name: Verify all slots
         id: verify
-        uses: nocoo/base-ci/.github/actions/z1-gate@88a1b548af2b2243e4e5a6b0e9f083868a2f746f # v2026.26
+        uses: nocoo/base-ci/.github/actions/z1-gate@a8a318475855b73cf5bdb642ddacb6d5dad5670c # v2026.27
         with:
           needs-json: ${{ toJSON(needs) }}
           expected-sha: ${{ github.sha }}

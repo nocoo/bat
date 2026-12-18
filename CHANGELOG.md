@@ -1,5 +1,11 @@
 # Changelog
 
+## v4.2.1
+
+### Changed
+
+- Bump base-ci workflows to v2026.27
+
 ## v4.2.0
 
 ### Changed
