@@ -8,6 +8,7 @@ import type { BillingFields, ContractFields } from "@bat/shared";
 import { loadHostMeta, storeHostMeta } from "../../lib/host-meta-cache.js";
 import { publicAddressLiteral, resolvePublicAddresses } from "../../lib/public-address.js";
 import type {
+	AlertReadRow,
 	HostDetailRow,
 	HostInventoryUpdate,
 	HostOverviewRow,
@@ -15,6 +16,7 @@ import type {
 	HostsRepository,
 	HostStatusRow,
 	HostTier2Inventory,
+	MonitoringHostSnapshot,
 } from "../../repos/types.js";
 
 const HOST_OVERVIEW_COLUMNS =
@@ -146,6 +148,46 @@ export class D1HostsRepository implements HostsRepository {
 			.prepare(`SELECT ${HOST_STATUS_COLUMNS} FROM hosts WHERE host_id = ? AND is_active = 1`)
 			.bind(hostId)
 			.first<HostStatusRow>();
+	}
+
+	async getMonitoringHostSnapshot(hostId: string): Promise<MonitoringHostSnapshot | null> {
+		const row = await this.db
+			.prepare(
+				`SELECT host_id, hostname, last_seen, latest_uptime_seconds,
+	(SELECT json_group_array(json_object(
+		'host_id', host_id, 'severity', severity, 'rule_id', rule_id,
+		'message', message, 'value', value, 'triggered_at', triggered_at
+	)) FROM alert_states WHERE host_id = h.host_id) AS alerts_json,
+	(SELECT json_group_array(port) FROM port_allowlist WHERE host_id = h.host_id) AS ports_json,
+	(SELECT json_group_array(t.name) FROM host_tags ht JOIN tags t ON ht.tag_id = t.id WHERE ht.host_id = h.host_id) AS tags_json
+FROM hosts h
+WHERE h.host_id = ? AND h.is_active = 1`,
+			)
+			.bind(hostId)
+			.first<
+				HostStatusRow & {
+					alerts_json: string | null;
+					ports_json: string | null;
+					tags_json: string | null;
+				}
+			>();
+		if (!row) {
+			return null;
+		}
+		const alerts = row.alerts_json ? (JSON.parse(row.alerts_json) as AlertReadRow[]) : [];
+		const ports = row.ports_json ? (JSON.parse(row.ports_json) as number[]) : [];
+		const tags = row.tags_json ? (JSON.parse(row.tags_json) as string[]) : [];
+		return {
+			host: {
+				host_id: row.host_id,
+				hostname: row.hostname,
+				last_seen: row.last_seen,
+				latest_uptime_seconds: row.latest_uptime_seconds,
+			},
+			alerts,
+			allowedPorts: new Set(ports),
+			tags,
+		};
 	}
 
 	async listSparklineRowsSince(

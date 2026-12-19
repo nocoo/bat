@@ -10,7 +10,7 @@ import type { AlertReadRow } from "../repos/types.js";
 import { deriveHostStatus } from "../services/status.js";
 import type { AppEnv } from "../types.js";
 
-const MONITORING_HOST_CACHE_TTL_SECONDS = 25;
+const MONITORING_HOST_CACHE_TTL_SECONDS = 90;
 
 // --- Shared types ---
 
@@ -176,22 +176,15 @@ export async function monitoringHostDetailRoute(c: Context<AppEnv, "/api/monitor
 		return c.json({ error: "Host not found" }, 404);
 	}
 
-	const host = await repos.hosts.getStatusRow(hostId);
-
-	if (!host) {
+	const snapshot = await repos.hosts.getMonitoringHostSnapshot(hostId);
+	if (!snapshot) {
 		return c.json({ error: "Host not found" }, 404);
 	}
 
-	const [hostAlerts, allowedByHost, tagsByHost] = await Promise.all([
-		repos.alerts.listForHosts([hostId]),
-		repos.ports.listForHosts([hostId]),
-		repos.tags.listNamesForHosts([hostId]),
-	]);
-
-	const allowedPorts = allowedByHost.get(hostId);
+	const { host, alerts: hostAlerts, allowedPorts } = snapshot;
 	const lastSeen = host.last_seen;
 	const tier = deriveHostStatus(lastSeen, now, hostAlerts, allowedPorts);
-	const tags = (tagsByHost.get(hostId) ?? []).slice().sort();
+	const tags = snapshot.tags.slice().sort();
 
 	const response = c.json(
 		{

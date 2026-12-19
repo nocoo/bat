@@ -87,6 +87,10 @@ export interface HostsRepository {
 	 *  route needs. Returns null when missing or retired. */
 	getStatusRow(hostId: string): Promise<HostStatusRow | null>;
 
+	/** Single-query snapshot for `GET /api/monitoring/hosts/:id`: active host
+	 *  row plus its alerts, allowlisted ports, and tag names. */
+	getMonitoringHostSnapshot(hostId: string): Promise<MonitoringHostSnapshot | null>;
+
 	/** 24h hourly sparkline rows for the hosts list. */
 	listSparklineRowsSince(hostIds: string[], sinceSeconds: number): Promise<HostSparklineRow[]>;
 
@@ -123,6 +127,13 @@ export interface HostsRepository {
 	/** Refresh `last_seen` for an existing host. Used by `/api/tier2`
 	 *  after a fresh snapshot is inserted. */
 	touchLastSeen(hostId: string, nowSeconds: number): Promise<void>;
+}
+
+export interface MonitoringHostSnapshot {
+	host: HostStatusRow;
+	alerts: AlertReadRow[];
+	allowedPorts: Set<number>;
+	tags: string[];
 }
 
 /** Optional fields touched by `POST /api/identity` inventory merge. Each

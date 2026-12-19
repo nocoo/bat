@@ -171,6 +171,7 @@ export class D1ConnectProductsRepository implements ConnectProductsRepository {
 				getActiveFlag: (id) => base.hosts.getActiveFlag(bound(id)),
 				getDetailRow: (id) => base.hosts.getDetailRow(bound(id)),
 				getStatusRow: (id) => base.hosts.getStatusRow(bound(id)),
+				getMonitoringHostSnapshot: (id) => base.hosts.getMonitoringHostSnapshot(bound(id)),
 				listSparklineRowsSince: (hostIds, since) =>
 					base.hosts.listSparklineRowsSince(ids(hostIds), since),
 				upsertIdentity: (params) => {
