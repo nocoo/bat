@@ -30,6 +30,7 @@ jobs:
           install-policy: blocked
           pre-command: |
             bun scripts/quality/install-state.mjs --write
+            bun run --cwd packages/shared build
             bun run --cwd packages/worker cf:typegen
             bun check --no-script -p packages/shared
             bun check --no-script -p packages/cli

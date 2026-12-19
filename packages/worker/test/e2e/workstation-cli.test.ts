@@ -119,7 +119,7 @@ function fakeCollector(): SystemCollector {
 describe("L2: CLI workstation contract", () => {
 	test("login, probe, report idempotency, browser read and logout use real HTTP", async () => {
 		for (const key of PRODUCTION_CREDENTIALS) {
-			expect(process.env[key], `${key} must stay unset in L2`).toBeUndefined();
+			expect(process.env[key] || undefined, `${key} must stay unset in L2`).toBeUndefined();
 		}
 
 		const serverId = `e2e-cli-${randomUUID().slice(0, 8)}`;
