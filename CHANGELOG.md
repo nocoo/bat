@@ -1,5 +1,12 @@
 # Changelog
 
+## v4.2.2
+
+### Changed
+
+- Migrate better-sqlite3 to bun:sqlite
+- Migrate tooling to bun 1.5 and base-ci v2026.28
+
 ## v4.2.1
 
 ### Changed
