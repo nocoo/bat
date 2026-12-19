@@ -1,15 +1,14 @@
+import { Database } from "bun:sqlite";
 import { describe, expect, test } from "bun:test";
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-import BetterSqlite3 from "better-sqlite3";
-
 const MIGRATION = "0035_drop_maintenance_window.sql";
 const migrationsDir = fileURLToPath(new URL("../../../migrations/", import.meta.url));
 
-function databaseBeforeRemoval(): BetterSqlite3.Database {
-	const db = new BetterSqlite3(":memory:");
+function databaseBeforeRemoval(): Database {
+	const db = new Database(":memory:");
 	for (const file of readdirSync(migrationsDir).sort()) {
 		if (file >= MIGRATION) break;
 		db.exec(readFileSync(join(migrationsDir, file), "utf8"));
@@ -40,7 +39,7 @@ describe("0035 maintenance window removal", () => {
 		expect(trigger.sql).not.toContain("maintenance");
 		expect(
 			db.prepare("SELECT name FROM _migrations WHERE name = '0035_drop_maintenance_window'").get(),
-		).toBeDefined();
+		).not.toBeNull();
 
 		db.prepare("UPDATE hosts SET description = 'updated' WHERE host_id = 'host-1'").run();
 		expect(

@@ -1,12 +1,8 @@
+// Mock D1 database backed by bun:sqlite for tests
+import { Database } from "bun:sqlite";
 import { readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-
-// Mock D1 database backed by better-sqlite3 for tests
-import BetterSqlite3 from "better-sqlite3";
-
-type Database = BetterSqlite3.Database;
-const Database = BetterSqlite3;
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 
@@ -139,19 +135,18 @@ class MockD1PreparedStatement implements D1PreparedStatement {
 
 	async raw<T = unknown[]>(options?: { columnNames?: boolean }): Promise<T[]> {
 		const stmt = this.#db.prepare(this.#sql);
-		stmt.raw(true);
-		const rows = stmt.all(...this.#bindings) as unknown[][];
+		const rows = stmt.values(...this.#bindings) as unknown[][];
 		if (options?.columnNames) {
-			const columns = stmt.columns().map((c) => c.name);
-			return [columns as unknown as T, ...(rows as T[])];
+			return [stmt.columnNames as unknown as T, ...(rows as T[])];
 		}
 		return rows as T[];
 	}
 
 	executeBatch<T>(): D1Result<T> {
 		const stmt = this.#db.prepare(this.#sql);
-		const rows = stmt.reader ? (stmt.all(...this.#bindings) as T[]) : [];
-		const changes = stmt.reader ? 0 : stmt.run(...this.#bindings).changes;
+		const isReader = stmt.columnNames.length > 0;
+		const rows = isReader ? (stmt.all(...this.#bindings) as T[]) : [];
+		const changes = isReader ? 0 : stmt.run(...this.#bindings).changes;
 		return {
 			results: rows,
 			success: true,
@@ -404,7 +399,7 @@ export function createMockD1(connectVersion: 28 | 29 = 29): D1Database {
 	// This migration is hand-rolled CREATE/INSERT/DROP/RENAME, so it
 	// contains comments and a multi-stmt body where ";" inside string
 	// literals would confuse the naive .split(";") loop used above. Run
-	// the entire file in one exec — better-sqlite3 handles multi-stmt
+	// the entire file in one exec — bun:sqlite handles multi-stmt
 	// scripts natively.
 	const dropTopProcessesFromRawSchema = readFileSync(
 		MIGRATION_DROP_TOP_PROCESSES_FROM_RAW_PATH,

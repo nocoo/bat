@@ -5,12 +5,11 @@
 // read instead (see `lib/public-address.ts`). A legacy row therefore keeps its
 // `public_ip` and has no family value until the probe reports one.
 
+import { Database } from "bun:sqlite";
 import { describe, expect, test } from "bun:test";
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-
-import BetterSqlite3 from "better-sqlite3";
 
 import { resolvePublicAddresses } from "../../lib/public-address.js";
 
@@ -18,8 +17,8 @@ const MIGRATION = "0034_public_ip_families.sql";
 const migrationsDir = fileURLToPath(new URL("../../../migrations/", import.meta.url));
 
 /** A database exactly as production looked before 0034 was applied. */
-function databaseBeforeSplit(): BetterSqlite3.Database {
-	const db = new BetterSqlite3(":memory:");
+function databaseBeforeSplit(): Database {
+	const db = new Database(":memory:");
 	for (const file of readdirSync(migrationsDir).sort()) {
 		if (file >= MIGRATION) {
 			break;
@@ -29,18 +28,18 @@ function databaseBeforeSplit(): BetterSqlite3.Database {
 	return db;
 }
 
-function applyMigration(db: BetterSqlite3.Database): void {
+function applyMigration(db: Database): void {
 	db.exec(readFileSync(join(migrationsDir, MIGRATION), "utf8"));
 }
 
-function insertHost(db: BetterSqlite3.Database, hostId: string, publicIp: string | null): void {
+function insertHost(db: Database, hostId: string, publicIp: string | null): void {
 	db.prepare(
 		"INSERT INTO hosts (host_id, hostname, last_seen, is_active, public_ip) VALUES (?, ?, ?, 1, ?)",
 	).run(hostId, hostId, 1_730_000_000, publicIp);
 }
 
 function readHost(
-	db: BetterSqlite3.Database,
+	db: Database,
 	hostId: string,
 ): { public_ip: string | null; public_ip_v4: string | null; public_ip_v6: string | null } {
 	return db

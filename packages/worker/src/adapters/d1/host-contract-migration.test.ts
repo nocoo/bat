@@ -2,20 +2,19 @@
 // trio. It is additive only: nothing is copied, nothing is rewritten, and a
 // database that already carries billing data keeps it untouched.
 
+import { Database } from "bun:sqlite";
 import { describe, expect, test } from "bun:test";
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-
-import BetterSqlite3 from "better-sqlite3";
 
 const MIGRATION = "0037_host_contract.sql";
 const migrationsDir = fileURLToPath(new URL("../../../migrations/", import.meta.url));
 
 /** A database exactly as production looked before 0037 was applied — the
  *  billing columns of 0036 are already in place. */
-function databaseBeforeContract(): BetterSqlite3.Database {
-	const db = new BetterSqlite3(":memory:");
+function databaseBeforeContract(): Database {
+	const db = new Database(":memory:");
 	for (const file of readdirSync(migrationsDir).sort()) {
 		if (file >= MIGRATION) {
 			break;
@@ -25,7 +24,7 @@ function databaseBeforeContract(): BetterSqlite3.Database {
 	return db;
 }
 
-function applyMigration(db: BetterSqlite3.Database): void {
+function applyMigration(db: Database): void {
 	db.exec(readFileSync(join(migrationsDir, MIGRATION), "utf8"));
 }
 
@@ -38,13 +37,13 @@ type ContractRow = {
 	traffic_reset_day: number | null;
 };
 
-function insertBilledHost(db: BetterSqlite3.Database, hostId: string): void {
+function insertBilledHost(db: Database, hostId: string): void {
 	db.prepare(
 		"INSERT INTO hosts (host_id, hostname, last_seen, is_active, cost_amount_cny, paid_at, renews_at) VALUES (?, ?, ?, 1, 365, '2026-01-01', '2027-01-01')",
 	).run(hostId, hostId, 1_730_000_000);
 }
 
-function readContract(db: BetterSqlite3.Database, hostId: string): ContractRow {
+function readContract(db: Database, hostId: string): ContractRow {
 	return db
 		.prepare(
 			"SELECT cost_amount_cny, paid_at, renews_at, bandwidth_mbps, traffic_quota_gb, traffic_reset_day FROM hosts WHERE host_id = ?",

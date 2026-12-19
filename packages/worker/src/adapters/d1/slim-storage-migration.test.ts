@@ -1,15 +1,14 @@
+import { Database } from "bun:sqlite";
 import { describe, expect, test } from "bun:test";
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-import BetterSqlite3 from "better-sqlite3";
-
 const MIGRATION = "0039_slim_storage.sql";
 const migrationsDir = fileURLToPath(new URL("../../../migrations/", import.meta.url));
 
-function databaseBeforeSlim(): BetterSqlite3.Database {
-	const db = new BetterSqlite3(":memory:");
+function databaseBeforeSlim(): Database {
+	const db = new Database(":memory:");
 	for (const file of readdirSync(migrationsDir).sort()) {
 		if (file >= MIGRATION) break;
 		db.exec(readFileSync(join(migrationsDir, file), "utf8"));
@@ -24,7 +23,7 @@ describe("0039 slim storage migration", () => {
 
 		expect(
 			db.prepare("SELECT name FROM _migrations WHERE name = '0039_slim_storage'").get(),
-		).toBeDefined();
+		).not.toBeNull();
 		db.close();
 	});
 
