@@ -7,6 +7,7 @@ import { PageHeader } from "@nocoo/basalt/components/page-header";
 import { AlertTriangle, ArrowLeft, Info } from "@nocoo/basalt/icons";
 import { useCallback, useState } from "react";
 import { Link, useParams } from "react-router";
+
 import { ApiError, patchAPI } from "@/api";
 import {
 	CpuChart,

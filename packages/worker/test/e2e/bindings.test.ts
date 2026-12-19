@@ -1,8 +1,10 @@
 // L2 — Binding CRUD + Map/Overview routes
 // Validates full round-trip including FK checks, idempotent create, and read models.
 
+import { afterAll, beforeAll, describe, expect, test } from "bun:test";
+
 import type { AssetItem, AssetMapResponse, AssetsOverview, BindingItem } from "@bat/shared";
-import { afterAll, beforeAll, describe, expect, test } from "vitest";
+
 import { assertStatus, BASE, makeIdentityPayload, readHeaders, writeHeaders } from "./helpers";
 
 // Use unique suffix per test run to avoid collisions on the per-run D1 store

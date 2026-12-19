@@ -1,4 +1,5 @@
-import { describe, expect, test } from "vitest";
+import { describe, expect, test } from "bun:test";
+
 import { type DoctorFacts, runChecks, summarise } from "./doctor.js";
 import { getWorkstationPaths } from "./workstation/store.js";
 

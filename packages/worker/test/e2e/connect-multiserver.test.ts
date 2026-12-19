@@ -1,5 +1,7 @@
+import { expect, test } from "bun:test";
+
 import type { ConnectToken } from "@bat/shared";
-import { expect, test } from "vitest";
+
 import { BASE, makeIdentityPayload, writeHeaders } from "./helpers.js";
 
 const A = "e2e-connect-multi-a",

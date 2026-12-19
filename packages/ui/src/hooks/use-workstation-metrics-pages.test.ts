@@ -1,6 +1,7 @@
+import { beforeEach, describe, expect, test, vi } from "bun:test";
+
 import type { WorkstationMetricPoint, WorkstationMetricsResponse } from "@bat/shared";
 import { renderHook } from "@testing-library/react";
-import { beforeEach, describe, expect, test, vi } from "vitest";
 
 const { calls, state, getAPIMock } = vi.hoisted(() => ({
 	calls: [] as Array<{

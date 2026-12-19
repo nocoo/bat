@@ -21,6 +21,7 @@ import {
 	validateString,
 } from "@bat/shared";
 import type { Context } from "hono";
+
 import type { AppEnv } from "../types.js";
 
 export async function agentsListRoute(c: Context<AppEnv>) {

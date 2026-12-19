@@ -159,7 +159,7 @@ export type BillingValidation =
 	{ ok: true; value: BillingFields & ContractFields } | { ok: false; error: string };
 
 const BILLING_KEYS = ["cost_amount_cny", "paid_at", "renews_at"] as const;
-const CONTRACT_KEYS = ["bandwidth_mbps", "traffic_quota_gb", "traffic_reset_day"] as const;
+type ContractKey = "bandwidth_mbps" | "traffic_quota_gb" | "traffic_reset_day";
 
 /** Upper bound of the two counter fields: one million Mbps / GB. */
 const CONTRACT_COUNT_MAX = 1_000_000;
@@ -237,7 +237,7 @@ export function validateBillingInput(body: unknown): BillingValidation {
  *  number inside `[1, max]` — never zero, never fractional. */
 function validateContractCount(
 	record: Record<string, unknown>,
-	key: (typeof CONTRACT_KEYS)[number],
+	key: ContractKey,
 	max: number,
 ): number | null | string {
 	if (!(key in record) || record[key] === null) return null;

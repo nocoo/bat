@@ -1,7 +1,9 @@
 // L2 — GET /api/hosts/:id/tier2 (read latest tier2 snapshot)
 
+import { beforeAll, describe, expect, test } from "bun:test";
+
 import { hashHostId } from "@bat/shared";
-import { beforeAll, describe, expect, test } from "vitest";
+
 import { assertStatus, BASE, makeIdentityPayload, readHeaders, writeHeaders } from "./helpers";
 
 const HID = "e2e-tier2-read";

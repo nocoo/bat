@@ -3,6 +3,7 @@ import type {
 	WorkstationAuthorizeResult,
 	WorkstationRecord,
 } from "@bat/shared";
+
 import { environmentUrl } from "./environment";
 // MVVM "Model" layer — thin fetch wrapper around the Worker /api/* routes.
 //

@@ -2,7 +2,8 @@
 // `routes/settings.test.ts` (the `getRetentionDays` helper section) and
 // rewritten against `D1SettingsRepository`. SQL behaviour is unchanged.
 
-import { beforeEach, describe, expect, test } from "vitest";
+import { beforeEach, describe, expect, test } from "bun:test";
+
 import { createMockD1 } from "../../test-helpers/mock-d1";
 import { D1SettingsRepository } from "./settings";
 

@@ -9,6 +9,7 @@
 
 import { MAX_ALLOWED_PORTS_PER_HOST } from "@bat/shared";
 import type { Context } from "hono";
+
 import type { AppEnv } from "../types.js";
 
 /** Validation result for POST /api/hosts/:id/allowed-ports body. */

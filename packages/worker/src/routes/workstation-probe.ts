@@ -15,6 +15,7 @@ import {
 	WORKSTATION_REPORTS_MAX_LIMIT,
 } from "@bat/shared";
 import type { Context } from "hono";
+
 import { observedPublicIp, rateLimit } from "../domain/workstation-history.js";
 import { hashSecret } from "../domain/workstation-token.js";
 import { readWorkstationBody } from "../middleware/workstation.js";

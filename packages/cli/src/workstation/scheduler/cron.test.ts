@@ -1,6 +1,7 @@
 // Tests for the explicit crontab backend.
 
-import { describe, expect, test, vi } from "vitest";
+import { describe, expect, test, vi } from "bun:test";
+
 import {
 	CRON_BEGIN,
 	CRON_END,

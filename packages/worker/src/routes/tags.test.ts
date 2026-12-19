@@ -1,5 +1,6 @@
 // Tests for tags route handlers
-import { beforeEach, describe, expect, test } from "vitest";
+import { beforeEach, describe, expect, test } from "bun:test";
+
 import { createD1Repositories } from "../adapters/d1/factory.js";
 import { createMockD1 } from "../test-helpers/mock-d1.js";
 import {
@@ -50,7 +51,7 @@ function makeCtx(
 				headers: { "Content-Type": "application/json" },
 			}),
 		body: (_data: unknown, status?: number) => new Response(null, { status: status ?? 200 }),
-		// biome-ignore lint/suspicious/noExplicitAny: test helper context
+		// eslint-disable-next-line @typescript-eslint/no-explicit-any
 	} as any;
 }
 
@@ -166,7 +167,7 @@ describe("tag CRUD routes", () => {
 				param: () => "",
 			},
 			json: (d: unknown, s?: number) => new Response(JSON.stringify(d), { status: s ?? 200 }),
-			// biome-ignore lint/suspicious/noExplicitAny: test
+			// eslint-disable-next-line @typescript-eslint/no-explicit-any
 		} as any;
 		const res = await tagsCreateRoute(ctx);
 		expect(res.status).toBe(400);
@@ -218,7 +219,7 @@ describe("tag CRUD routes", () => {
 				param: () => "1",
 			},
 			json: (d: unknown, s?: number) => new Response(JSON.stringify(d), { status: s ?? 200 }),
-			// biome-ignore lint/suspicious/noExplicitAny: test
+			// eslint-disable-next-line @typescript-eslint/no-explicit-any
 		} as any;
 		const res = await tagsUpdateRoute(ctx);
 		expect(res.status).toBe(400);
@@ -317,7 +318,7 @@ describe("host-tag routes", () => {
 				param: () => HOST_ID,
 			},
 			json: (d: unknown, s?: number) => new Response(JSON.stringify(d), { status: s ?? 200 }),
-			// biome-ignore lint/suspicious/noExplicitAny: test
+			// eslint-disable-next-line @typescript-eslint/no-explicit-any
 		} as any;
 		const res = await hostTagsAddRoute(ctx);
 		expect(res.status).toBe(400);
@@ -369,7 +370,7 @@ describe("host-tag routes", () => {
 				param: () => HOST_ID,
 			},
 			json: (d: unknown, s?: number) => new Response(JSON.stringify(d), { status: s ?? 200 }),
-			// biome-ignore lint/suspicious/noExplicitAny: test
+			// eslint-disable-next-line @typescript-eslint/no-explicit-any
 		} as any;
 		const res = await hostTagsReplaceRoute(ctx);
 		expect(res.status).toBe(400);

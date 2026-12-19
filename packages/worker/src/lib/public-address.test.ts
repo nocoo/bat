@@ -4,7 +4,8 @@
 // actually parses as that family. An invalid value never surfaces and never wins
 // the preferred slot.
 
-import { describe, expect, test } from "vitest";
+import { describe, expect, test } from "bun:test";
+
 import { resolvePublicAddresses } from "./public-address.js";
 
 describe("resolvePublicAddresses", () => {

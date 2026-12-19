@@ -2,12 +2,18 @@
 // Creates ~/Library/LaunchAgents/ai.hexly.bat.plist
 
 import { existsSync, mkdirSync, writeFileSync } from "node:fs";
-import { homedir } from "node:os";
 import { join } from "node:path";
+
 import type { ConfigManager } from "@nocoo/base-cli";
 import { defineCommand } from "@nocoo/base-cli";
+
 import type { BatCliConfig } from "../../lib/config.js";
-import { createConfigManager, getHeartbeatInterval, validateConfig } from "../../lib/config.js";
+import {
+	createConfigManager,
+	getHeartbeatInterval,
+	resolveHomeDir,
+	validateConfig,
+} from "../../lib/config.js";
 import { error, info, success, warn } from "../../lib/output.js";
 import { escapeXml } from "../../lib/xml.js";
 import { parseAgentsArg } from "./run.js";
@@ -18,7 +24,7 @@ const PLIST_LABEL = "ai.hexly.bat";
  * Get the per-user launchd directory. Resolved lazily so tests can isolate HOME.
  */
 export function getLaunchAgentsDir(): string {
-	return join(homedir(), "Library", "LaunchAgents");
+	return join(resolveHomeDir(), "Library", "LaunchAgents");
 }
 
 export { escapeXml } from "../../lib/xml.js";
@@ -113,7 +119,7 @@ export async function runServiceInstall(
 	}
 
 	const batPath = opts.batPath ?? process.argv[1] ?? "bat";
-	const logPath = join(homedir(), ".config", "bat", "service.log");
+	const logPath = join(resolveHomeDir(), ".config", "bat", "service.log");
 	const intervalSec = getHeartbeatInterval(config);
 
 	const plist = generatePlist({

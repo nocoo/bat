@@ -8,6 +8,7 @@ import {
 	Shield,
 	Wifi,
 } from "@nocoo/basalt/icons";
+
 import { IpAddressRow } from "./ip-address-row";
 
 function interfaceIcon(iface: string): LucideIcon {

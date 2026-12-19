@@ -1,4 +1,5 @@
-import { describe, expect, test } from "vitest";
+import { describe, expect, test } from "bun:test";
+
 import {
 	AGENT_MATCH_KEY_MAX_LENGTH,
 	AGENT_NICKNAME_MAX_LENGTH,

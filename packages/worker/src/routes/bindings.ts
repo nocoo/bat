@@ -6,6 +6,7 @@
 // GET    /api/assets/overview       — lightweight counters
 
 import type { Context } from "hono";
+
 import type { AppEnv } from "../types.js";
 
 export async function bindingsListRoute(c: Context<AppEnv>) {

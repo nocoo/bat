@@ -34,8 +34,9 @@ import type {
 	Tier2Snapshot,
 	WebhookConfigRow,
 } from "@bat/shared";
-import type { ConnectRepository } from "./connect.js";
+
 import type { ConnectProductsRepository } from "./connect-products.js";
+import type { ConnectRepository } from "./connect.js";
 import type { WorkstationsRepository } from "./workstations.js";
 
 /**

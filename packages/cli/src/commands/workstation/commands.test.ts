@@ -1,9 +1,10 @@
 // Tests for the workstation command surface.
 
+import { afterEach, beforeEach, describe, expect, test, vi } from "bun:test";
 import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
+
 import { CRON_BEGIN, CRON_END } from "../../workstation/scheduler/cron.js";
 import type { CommandExecutor, ExecOptions, ExecResult } from "../../workstation/scheduler/exec.js";
 import type { ScheduleContext } from "../../workstation/scheduler/plan.js";
@@ -77,12 +78,12 @@ function context(overrides: Partial<ScheduleContext> = {}): ScheduleContext {
 
 beforeEach(() => {
 	home = mkdtempSync(join(tmpdir(), "bat-ws-cmd-"));
-	process.exitCode = undefined;
+	process.exitCode = 0;
 	runWorkstationLogin.mockReset();
 });
 
 afterEach(() => {
-	process.exitCode = undefined;
+	process.exitCode = 0;
 	rmSync(home, { recursive: true, force: true });
 	vi.unstubAllEnvs();
 	vi.restoreAllMocks();

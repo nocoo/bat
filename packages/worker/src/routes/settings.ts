@@ -3,6 +3,7 @@
 // PUT  /api/settings  — update settings (write key)
 import { parseRetentionDays } from "@bat/shared";
 import type { Context } from "hono";
+
 import type { AppEnv } from "../types.js";
 
 /** GET /api/settings — returns current settings */

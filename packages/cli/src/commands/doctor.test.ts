@@ -1,8 +1,9 @@
+import { afterEach, beforeEach, describe, expect, test, vi } from "bun:test";
 import { randomUUID } from "node:crypto";
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
+
 import { buildScheduleContext } from "../workstation/scheduler/plan.js";
 import { getWorkstationPaths, writeCredential, writeScheduleRecord } from "../workstation/store.js";
 import { runDoctorCommand } from "./doctor.js";

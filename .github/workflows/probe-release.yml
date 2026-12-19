@@ -48,7 +48,7 @@ jobs:
     steps:
       - name: Resolve release source
         id: source
-        uses: nocoo/base-ci/.github/actions/release-source@a8a318475855b73cf5bdb642ddacb6d5dad5670c # v2026.27
+        uses: nocoo/base-ci/.github/actions/release-source@75d55d94f2e58d570dac29bcda444b4ffa7b6efd # v2026.28
         with:
           github-token: ${{ github.token }}
           expected-workflow-path: ".github/workflows/pipeline.yml"
@@ -117,7 +117,7 @@ jobs:
           retention-days: 7
 
       - name: Setup JS and frozen install
-        uses: nocoo/base-ci/.github/actions/setup-js@a8a318475855b73cf5bdb642ddacb6d5dad5670c # v2026.27
+        uses: nocoo/base-ci/.github/actions/setup-js@75d55d94f2e58d570dac29bcda444b4ffa7b6efd # v2026.28
         with:
           package-manager: bun
           install-policy: "blocked"

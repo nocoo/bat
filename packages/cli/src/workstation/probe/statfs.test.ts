@@ -1,6 +1,7 @@
 // Tests for the isolated statfs child.
 
-import { describe, expect, test, vi } from "vitest";
+import { describe, expect, test, vi } from "bun:test";
+
 import { runCommand } from "../scheduler/exec.js";
 import { STATFS_SCRIPT, statfsInChild } from "./statfs.js";
 

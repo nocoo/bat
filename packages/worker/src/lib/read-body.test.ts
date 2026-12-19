@@ -1,5 +1,7 @@
+import { afterEach, expect, test, vi } from "bun:test";
+
 import { CONNECT_LIMITS } from "@bat/shared";
-import { afterEach, expect, test, vi } from "vitest";
+
 import { readBody } from "./read-body.js";
 
 function upload(body: ReadableStream<Uint8Array>, headers?: HeadersInit): Request {

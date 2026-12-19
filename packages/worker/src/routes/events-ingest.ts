@@ -8,6 +8,7 @@ import {
 	EVENT_TITLE_MAX_LENGTH,
 } from "@bat/shared";
 import type { Context } from "hono";
+
 import type { AppEnv } from "../types.js";
 
 export function extractBearerToken(header: string | undefined): string | null {

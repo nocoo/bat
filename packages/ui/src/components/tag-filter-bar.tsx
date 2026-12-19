@@ -1,5 +1,6 @@
 import type { TagItem } from "@bat/shared";
 import { Button } from "@nocoo/basalt";
+
 import { getSwatchColor } from "@/lib/palette";
 
 interface TagFilterBarProps {

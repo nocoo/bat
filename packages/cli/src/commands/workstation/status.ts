@@ -1,7 +1,9 @@
 // bat workstation status — read-only summary of the local workstation profile.
 
 import { existsSync } from "node:fs";
+
 import { defineCommand } from "@nocoo/base-cli";
+
 import { info, warn } from "../../lib/output.js";
 import type { CommandExecutor } from "../../workstation/scheduler/exec.js";
 import { runCommand } from "../../workstation/scheduler/exec.js";

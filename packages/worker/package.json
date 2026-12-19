@@ -7,12 +7,12 @@
 		"dev": "bun ../../scripts/environments/launcher.mjs",
 		"cf:typegen": "cf workers types --mode production",
 		"build": "cf build --mode production",
-		"typecheck": "cf workers types --mode production && tsc --noEmit",
-		"test": "vitest run",
-		"test:coverage": "vitest run --coverage",
-		"test:unit:coverage": "vitest run --coverage",
-		"test:integration": "vitest run --config vitest.integration.config.ts",
-		"test:e2e": "vitest run --config vitest.e2e.config.ts",
+		"typecheck": "cf workers types --mode production && bun check --no-script",
+		"test": "bun test src",
+		"test:coverage": "bun test --coverage --coverage-reporter=text --coverage-reporter=lcov --coverage-dir=coverage src",
+		"test:unit:coverage": "bun test --coverage --coverage-reporter=text --coverage-reporter=lcov --coverage-dir=coverage src",
+		"test:integration": "bun test test/integration",
+		"test:e2e": "bun test/e2e/run.ts",
 		"deploy": "cf deploy --prebuilt --mode production",
 		"deploy:check": "cf deploy --prebuilt --dry-run --mode production"
 	},
@@ -26,7 +26,6 @@
 		"@cloudflare/vite-plugin": "2.0.3",
 		"@cloudflare/workers-types": "5.20261203.1",
 		"cf": "1.1.0",
-		"typescript": "^7.0.2",
 		"vite": "8.4.2"
 	}
 }

@@ -6,6 +6,7 @@
 
 import type { CliTokenItem } from "@bat/shared";
 import type { Context } from "hono";
+
 import { markRevoked } from "../lib/cli-token-cache.js";
 import type { AppEnv } from "../types.js";
 

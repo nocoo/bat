@@ -5,6 +5,7 @@
 // (token lookup, IP read, rate limit, insert) and the list read.
 
 import type { EventRow, WebhookConfigRow } from "@bat/shared";
+
 import type { EventsRepository } from "../../repos/types.js";
 
 export class D1EventsRepository implements EventsRepository {

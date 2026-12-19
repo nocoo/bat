@@ -1,5 +1,7 @@
+import { afterEach, describe, expect, test, vi } from "bun:test";
+
 import type { ConnectToken } from "@bat/shared";
-import { afterEach, describe, expect, test, vi } from "vitest";
+
 import {
 	connectDate,
 	connectExamples,

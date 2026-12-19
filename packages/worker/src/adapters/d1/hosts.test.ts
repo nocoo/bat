@@ -4,8 +4,10 @@
 // BY semantics, the active-only filter, and the metrics_raw +
 // metrics_hourly indexes used by the hosts list / sparkline path.
 
+import { beforeEach, describe, expect, test } from "bun:test";
+
 import { hashHostId } from "@bat/shared";
-import { beforeEach, describe, expect, test } from "vitest";
+
 import { createMockD1 } from "../../test-helpers/mock-d1";
 import { D1HostsRepository } from "./hosts";
 

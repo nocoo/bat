@@ -7,6 +7,7 @@ import {
 	type WorkstationConnectivity,
 	type WorkstationReportsResponse,
 } from "@bat/shared";
+
 import { error, info, success, table } from "../lib/output.js";
 import { fetchReports } from "./api.js";
 import type { WorkstationCredential, WorkstationPaths } from "./store.js";

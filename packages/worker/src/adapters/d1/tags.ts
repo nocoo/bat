@@ -3,6 +3,7 @@
 // route-level 404 / 409 / 422 so handlers stay free of inline SQL.
 
 import { type HostTag, MAX_TAGS_PER_HOST, TAG_COLOR_COUNT } from "@bat/shared";
+
 import type { TagsRepository } from "../../repos/types.js";
 
 export class D1TagsRepository implements TagsRepository {

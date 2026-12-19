@@ -1,10 +1,12 @@
 // Tests for the headless pairing login: no browser anywhere on the machine.
 
+import { afterEach, beforeEach, describe, expect, test, vi } from "bun:test";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+
 import type { WorkstationPairStatus } from "@bat/shared";
-import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
+
 import { pairingStatus, startPairing } from "./api.js";
 import { PAIRING_POLL_MS, performHeadlessLogin } from "./headless.js";
 import type { WorkstationCredential } from "./store.js";

@@ -4,6 +4,7 @@
 
 import { LayerCard } from "@nocoo/basalt/components/layer-card";
 import type { ReactNode } from "react";
+
 import { LineChart } from "@/components/charts/line-chart";
 
 export interface TrendPoint {

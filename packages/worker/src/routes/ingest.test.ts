@@ -1,6 +1,8 @@
+import { afterEach, beforeEach, describe, expect, test, vi } from "bun:test";
+
 import type { MetricsPayload } from "@bat/shared";
 import { Hono } from "hono";
-import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
+
 import { createD1Repositories } from "../adapters/d1/factory";
 import { createMockD1 } from "../test-helpers/mock-d1";
 import type { AppEnv } from "../types";

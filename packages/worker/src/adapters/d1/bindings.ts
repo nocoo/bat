@@ -12,6 +12,7 @@ import type {
 	BindingRow,
 } from "@bat/shared";
 import { hashHostId } from "@bat/shared";
+
 import type { BindingsRepository } from "../../repos/types.js";
 
 export class D1BindingsRepository implements BindingsRepository {

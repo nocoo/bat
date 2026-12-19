@@ -1,6 +1,7 @@
-import { type HostOverviewItem, hashHostId } from "@bat/shared";
+import { hashHostId, type HostOverviewItem } from "@bat/shared";
 import { useRef, useState } from "react";
 import { useSWRConfig } from "swr";
+
 import { deleteHostAPI } from "../api";
 
 export function useDeleteHost(hostId: string, routeId: string) {

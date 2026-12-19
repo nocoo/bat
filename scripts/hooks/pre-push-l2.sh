@@ -75,9 +75,8 @@ run_oid() {
 	export PATH="$repo/node_modules/.bin:$PATH"
 	export XDG_CACHE_HOME="$repo/.cache/quality/xdg"
 	export XDG_STATE_HOME="$repo/.cache/quality/state"
-	export TURBO_CACHE_DIR="$repo/.cache/quality/turbo"
 	export CARGO_INCREMENTAL=0
-	mkdir -p "$XDG_CACHE_HOME" "$XDG_STATE_HOME" "$TURBO_CACHE_DIR"
+	mkdir -p "$XDG_CACHE_HOME" "$XDG_STATE_HOME"
 
 	run_bg() {
 		name="$1"

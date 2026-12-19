@@ -1,8 +1,10 @@
-import type { IdentityPayload, MetricsPayload, Tier2Payload } from "@bat/shared";
 // Tests for body-validators + inventory update builders.
 // These are exported from the route files so they can be tested as pure
 // functions (no HTTP fixture needed).
-import { describe, expect, test as it, test } from "vitest";
+import { describe, expect, test as it, test } from "bun:test";
+
+import type { IdentityPayload, MetricsPayload, Tier2Payload } from "@bat/shared";
+
 import { validateAllowedPortBody } from "./allowed-ports";
 import { pickInventoryFields, validateIdentityPayload } from "./identity";
 import { validateMetricsPayload } from "./ingest";
@@ -417,6 +419,7 @@ import {
 	EVENT_TAGS_MAX_COUNT,
 	EVENT_TITLE_MAX_LENGTH,
 } from "@bat/shared";
+
 import { validateEventPayload } from "./events-ingest";
 
 describe("validateEventPayload", () => {
@@ -537,6 +540,7 @@ describe("validateEventPayload", () => {
 });
 
 import { MAX_TAGS_PER_HOST } from "@bat/shared";
+
 import { parseTagId, validateHostTagAddBody, validateHostTagReplaceBody } from "./tags";
 
 describe("parseTagId", () => {

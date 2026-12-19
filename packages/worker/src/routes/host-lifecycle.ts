@@ -1,4 +1,5 @@
 import type { Context } from "hono";
+
 import { invalidateHostMeta } from "../lib/host-meta-cache.js";
 import { resolveHostRecord } from "../lib/resolve-host.js";
 import type { AppEnv } from "../types.js";

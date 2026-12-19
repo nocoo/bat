@@ -1,4 +1,5 @@
-import { describe, expect, test } from "vitest";
+import { describe, expect, test } from "bun:test";
+
 import {
 	extractRootDiskPct,
 	extractRootDiskTotalBytes,
@@ -115,7 +116,7 @@ describe("isVirtualNetInterface & summarizeNetwork", () => {
 		const legacy = [
 			{ interface: "eth0", rx_bytes: 1000, tx_bytes: 500, rx_errors: 0, tx_errors: 0 },
 		];
-		// biome-ignore lint/suspicious/noExplicitAny: legacy payload fixture
+		// eslint-disable-next-line @typescript-eslint/no-explicit-any
 		expect(summarizeNetwork(legacy as any)).toEqual({
 			rxBytes: 1000,
 			txBytes: 500,

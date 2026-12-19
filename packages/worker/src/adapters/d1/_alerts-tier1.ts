@@ -5,6 +5,7 @@
 // services-era unit tests can keep importing from one place.
 
 import type { MetricsPayload } from "@bat/shared";
+
 import { evaluateRules } from "../../domain/alerts/evaluate.js";
 import type { AlertEvalResult, AlertSeverity } from "../../domain/alerts/types.js";
 import { invalidateHealthy, isMarkedHealthy, markHealthy } from "../../lib/alerts-healthy-cache.js";

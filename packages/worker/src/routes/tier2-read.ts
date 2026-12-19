@@ -1,5 +1,6 @@
 // GET /api/hosts/:id/tier2 — return latest Tier 2 snapshot for a host
 import type { Context } from "hono";
+
 import { resolveHostIdByHash } from "../lib/resolve-host.js";
 import type { AppEnv } from "../types.js";
 

@@ -1,6 +1,7 @@
 // Tests for the no-shell command executor.
 
-import { describe, expect, test } from "vitest";
+import { describe, expect, test } from "bun:test";
+
 import { runCommand } from "./exec.js";
 
 const node = process.execPath;

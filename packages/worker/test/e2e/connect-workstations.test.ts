@@ -5,9 +5,11 @@
 // deployment-wide monitoring lane and denial for static keys. The launcher
 // injects the local Access fixture for browser management requests.
 
+import { describe, expect, test } from "bun:test";
 import { createHash, randomUUID } from "node:crypto";
+
 import type { ConnectToken } from "@bat/shared";
-import { describe, expect, test } from "vitest";
+
 import { BASE, makeIdentityPayload, readHeaders, writeHeaders } from "./helpers";
 
 const VERIFIER = "w".repeat(64);

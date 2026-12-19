@@ -7,6 +7,7 @@ import {
 	generateId,
 	type HostTag,
 } from "@bat/shared";
+
 import { ConnectFault } from "../../domain/connect.js";
 import { generateWebhookToken } from "../../domain/webhook-token.js";
 import type { ConnectProductsRepository } from "../../repos/connect-products.js";
@@ -77,10 +78,12 @@ export class D1ConnectProductsRepository implements ConnectProductsRepository {
 		};
 		const writableTag = async (id: number): Promise<void> => {
 			const row = await this.db
-				.prepare(`SELECT 1 FROM tags t WHERE t.id = ? AND t.owner_host_id = ?
+				.prepare(
+					`SELECT 1 FROM tags t WHERE t.id = ? AND t.owner_host_id = ?
  AND NOT EXISTS (SELECT 1 FROM host_tags WHERE tag_id = t.id AND host_id != ?)
  AND NOT EXISTS (SELECT 1 FROM agent_tags j JOIN agents a ON j.agent_id = a.id WHERE j.tag_id = t.id AND (a.host_id IS NULL OR a.host_id != ?))
- AND NOT EXISTS (SELECT 1 FROM asset_tags j JOIN assets a ON j.asset_id = a.id WHERE j.tag_id = t.id AND (a.host_id IS NULL OR a.host_id != ?))`)
+ AND NOT EXISTS (SELECT 1 FROM asset_tags j JOIN assets a ON j.asset_id = a.id WHERE j.tag_id = t.id AND (a.host_id IS NULL OR a.host_id != ?))`,
+				)
 				.bind(id, serverId, serverId, serverId, serverId)
 				.first();
 			if (!row)

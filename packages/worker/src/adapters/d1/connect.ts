@@ -1,4 +1,5 @@
 import { CONNECT_LIMITS, type ConnectSensitiveAction, type ConnectServer } from "@bat/shared";
+
 import { ConnectFault, type ConnectTokenRow } from "../../domain/connect.js";
 import type { ConnectAudit, ConnectRepository, ConnectRequest } from "../../repos/connect.js";
 

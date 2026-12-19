@@ -3,7 +3,8 @@
 // pagination used by `routes/events-{ingest,list}.ts`. The behaviors
 // were lifted verbatim from the now-deleted `services/events.ts`.
 
-import { beforeEach, describe, expect, test } from "vitest";
+import { beforeEach, describe, expect, test } from "bun:test";
+
 import { createMockD1 } from "../../test-helpers/mock-d1";
 import { D1EventsRepository } from "./events";
 import { D1WebhooksRepository } from "./webhooks";

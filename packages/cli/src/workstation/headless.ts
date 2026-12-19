@@ -5,6 +5,7 @@
 // while signed in to Access, and only then does the exchange succeed.
 
 import { formatPairingCode, WORKSTATION_PAIRING_TTL_SECONDS } from "@bat/shared";
+
 import { error, info, success } from "../lib/output.js";
 import { exchangeLogin, pairingStatus, startPairing } from "./api.js";
 import { generatePkce, type LoginOutcome } from "./login.js";

@@ -4,6 +4,7 @@
 import { randomUUID } from "node:crypto";
 import { mkdirSync } from "node:fs";
 import { cpus } from "node:os";
+
 import {
 	BAT_VERSION,
 	validateWorkstationReport,
@@ -20,7 +21,8 @@ import {
 	type WorkstationReportInput,
 	type WorkstationTarget,
 } from "@bat/shared";
-import { info, error as printError, success } from "../../lib/output.js";
+
+import { error as printError, info, success } from "../../lib/output.js";
 import { fetchTargets, uploadReport } from "../api.js";
 import { createDeadline, type Deadline } from "../deadline.js";
 import type { CommandExecutor } from "../scheduler/exec.js";
@@ -30,13 +32,13 @@ import { readCredential } from "../store.js";
 import { acquireProbeLock, type LockHandle } from "./lock.js";
 import { pingTarget } from "./ping.js";
 import {
-	type CpuSnapshot,
 	collectDisks,
 	collectIdentity,
 	collectMemory,
 	collectNetwork,
 	cpuModel,
 	cpuSampleDelay,
+	type CpuSnapshot,
 	cpuUsagePct,
 	type DiskCollection,
 	type Identity,

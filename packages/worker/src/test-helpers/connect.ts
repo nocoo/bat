@@ -1,6 +1,7 @@
 import type { ConnectScope, ConnectToken } from "@bat/shared";
-import { randomSecret } from "../domain/connect.js";
+
 import { CONNECT_OPERATIONS } from "../domain/connect-operations.js";
+import { randomSecret } from "../domain/connect.js";
 import { app } from "../index.js";
 import type { Bindings } from "../types.js";
 import { fixtureIdentity } from "./identity";

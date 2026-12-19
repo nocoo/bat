@@ -1,6 +1,7 @@
+import { beforeEach, describe, expect, test, vi } from "bun:test";
+
 import type { WorkstationRecord } from "@bat/shared";
 import { act, renderHook } from "@testing-library/react";
-import { beforeEach, describe, expect, test, vi } from "vitest";
 
 const { deleteMock, mutateMock } = vi.hoisted(() => ({
 	deleteMock: vi.fn(),

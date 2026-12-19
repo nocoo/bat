@@ -6,6 +6,7 @@
 // Access-authenticated routes: browser endpoint with valid Access JWT → no API key required
 
 import type { Context, Next } from "hono";
+
 import { hashToken } from "../domain/cli-token.js";
 import { isConnectPath } from "../domain/connect.js";
 import { lookupToken, rememberToken } from "../lib/cli-token-cache.js";

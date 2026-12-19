@@ -2,6 +2,7 @@ import type { IdentityPayload } from "@bat/shared";
 import { isIpv4, isIpv6 } from "@bat/shared";
 // POST /api/identity — upsert host identity
 import type { Context } from "hono";
+
 import { loadHostMeta } from "../lib/host-meta-cache.js";
 import type { HostInventoryUpdate } from "../repos/types.js";
 import type { AppEnv } from "../types.js";

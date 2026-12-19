@@ -1,4 +1,5 @@
-import { describe, expect, test } from "vitest";
+import { describe, expect, test } from "bun:test";
+
 import { setupRoute } from "./setup.js";
 
 function makeCtx(host: string | undefined) {
@@ -11,7 +12,7 @@ function makeCtx(host: string | undefined) {
 				status: status ?? 200,
 				headers: { "Content-Type": "application/json" },
 			}),
-		// biome-ignore lint/suspicious/noExplicitAny: test
+		// eslint-disable-next-line @typescript-eslint/no-explicit-any
 	} as any;
 }
 

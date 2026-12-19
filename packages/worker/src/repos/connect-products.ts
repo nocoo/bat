@@ -1,4 +1,5 @@
 import type { EventRow } from "@bat/shared";
+
 import type { Repositories } from "./types.js";
 
 export interface ConnectProductsRepository {

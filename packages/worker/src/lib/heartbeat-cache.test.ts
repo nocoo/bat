@@ -1,4 +1,5 @@
-import { describe, expect, test, vi } from "vitest";
+import { describe, expect, test, vi } from "bun:test";
+
 import {
 	HEARTBEAT_SNAPSHOT_TTL_SECONDS,
 	HEARTBEAT_THROTTLE_SECONDS,

@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+
 import { readRecordedRecording, recordedDemoSql } from "./recorded-demo.mjs";
 import { root } from "./runtime.mjs";
 

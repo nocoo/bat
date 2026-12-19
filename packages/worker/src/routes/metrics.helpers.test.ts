@@ -1,5 +1,6 @@
 // Unit tests for pure range parsing helper in metrics route.
-import { describe, expect, test } from "vitest";
+import { describe, expect, test } from "bun:test";
+
 import { parseMetricsRange } from "./metrics.js";
 
 describe("parseMetricsRange", () => {

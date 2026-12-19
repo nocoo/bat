@@ -1,6 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { isIP } from "node:net";
-import { SCHEMA_VERSION, sanitizeRecording } from "./recordings.mjs";
+
+import { sanitizeRecording, SCHEMA_VERSION } from "./recordings.mjs";
 
 const CAPTURED_AT = 1_790_000_000;
 const SERVER_IDS = ["srv-h", "srv-a", "srv-f", "srv-b", "srv-g", "srv-c", "srv-e", "srv-d"];

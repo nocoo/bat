@@ -1,8 +1,10 @@
 // Port allowlist repository contract tests. SQL behaviour is unchanged
 // from the prior inline route statements.
 
+import { beforeEach, describe, expect, test } from "bun:test";
+
 import { MAX_ALLOWED_PORTS_PER_HOST } from "@bat/shared";
-import { beforeEach, describe, expect, test } from "vitest";
+
 import { createMockD1 } from "../../test-helpers/mock-d1";
 import { D1PortAllowlistRepository } from "./allowed-ports";
 

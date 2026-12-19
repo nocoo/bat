@@ -1,4 +1,5 @@
-import { afterEach, beforeEach, describe, expect, test } from "vitest";
+import { afterEach, beforeEach, describe, expect, test } from "bun:test";
+
 import {
 	ApiError,
 	authorizeWorkstationAPI,
@@ -25,11 +26,11 @@ beforeEach(() => {
 	calls = [];
 	nextResponse = () =>
 		new Response("{}", { status: 200, headers: { "Content-Type": "application/json" } });
-	// biome-ignore lint/suspicious/noExplicitAny: test stub
+	// eslint-disable-next-line @typescript-eslint/no-explicit-any
 	globalThis.fetch = ((url: any, init?: any) => {
 		calls.push({ url: String(url), init });
 		return Promise.resolve(nextResponse());
-		// biome-ignore lint/suspicious/noExplicitAny: test stub
+		// eslint-disable-next-line @typescript-eslint/no-explicit-any
 	}) as any;
 });
 

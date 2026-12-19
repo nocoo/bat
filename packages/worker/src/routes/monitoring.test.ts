@@ -1,6 +1,8 @@
+import { beforeEach, describe, expect, test } from "bun:test";
+
 import { hashHostId } from "@bat/shared";
 import { Hono } from "hono";
-import { beforeEach, describe, expect, test } from "vitest";
+
 import { createD1Repositories } from "../adapters/d1/factory";
 import { createMockD1 } from "../test-helpers/mock-d1";
 import type { AppEnv } from "../types";

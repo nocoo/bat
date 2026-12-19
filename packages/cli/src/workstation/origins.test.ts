@@ -1,6 +1,7 @@
 // Tests for trusted workstation origins.
 
-import { describe, expect, test } from "vitest";
+import { describe, expect, test } from "bun:test";
+
 import {
 	isExpectedWorkerUrl,
 	resolveOrigins,

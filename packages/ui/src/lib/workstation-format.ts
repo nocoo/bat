@@ -10,6 +10,7 @@ import type {
 	WorkstationStatus,
 } from "@bat/shared";
 import { WORKSTATION_PING_COUNT } from "@bat/shared";
+
 import { formatLastSeen } from "./host-card-format";
 
 export interface HistorySummary {

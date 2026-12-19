@@ -1,11 +1,13 @@
 // Tests for the workstation probe orchestration.
 
+import { afterEach, beforeEach, describe, expect, test, vi } from "bun:test";
 import { existsSync, mkdirSync, mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+
 import type { WorkstationReportInput, WorkstationTarget } from "@bat/shared";
 import { WORKSTATION_BODY_MAX_BYTES } from "@bat/shared";
-import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
+
 import type { Deadline } from "../deadline.js";
 import { getWorkstationPaths, type WorkstationCredential } from "../store.js";
 import {
@@ -13,8 +15,8 @@ import {
 	defaultCollector,
 	ErrorList,
 	mapWithConcurrency,
-	type ProbeDeps,
 	probeConnectivity,
+	type ProbeDeps,
 	resolveProbeFunctions,
 	runWorkstationProbe,
 	type SystemCollector,

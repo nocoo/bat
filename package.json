@@ -2,7 +2,7 @@
 	"name": "bat",
 	"version": "4.2.1",
 	"private": true,
-	"packageManager": "bun@1.4.4",
+	"packageManager": "bun@1.5.0",
 	"workspaces": [
 		"packages/*"
 	],
@@ -11,19 +11,22 @@
 		"dev:built": "bun scripts/environments/launcher.mjs --built",
 		"demo:reset": "bun scripts/environments/launcher.mjs --reset-demo",
 		"release": "bun scripts/release.ts",
-		"build": "turbo build --filter=@bat/ui --filter=@nocoo/bat",
-		"deploy": "turbo build --filter=@bat/ui && bun run --cwd packages/worker build && bun run --cwd packages/worker deploy",
-		"typecheck": "turbo typecheck",
-		"lint": "biome check --error-on-warnings .",
-		"lint:fix": "biome check --write .",
-		"test": "turbo test && cd probe && cargo test --quiet",
+		"build": "bun run --cwd packages/shared build && bun run --cwd packages/ui build && bun run --cwd packages/cli build",
+		"deploy": "bun run --cwd packages/shared build && bun run --cwd packages/ui build && bun run --cwd packages/worker build && bun run --cwd packages/worker deploy",
+		"typecheck": "bun check --no-script -p packages/shared && bun check --no-script -p packages/cli && bun check --no-script -p packages/ui && bun run --cwd packages/worker typecheck",
+		"lint": "bun lint --no-script --max-warnings=0",
+		"lint:fix": "bun lint --no-script --fix",
+		"format": "bun fmt --check --no-script",
+		"format:write": "bun fmt --no-script",
+		"check": "bun fmt --check --no-script && bun lint --no-script --max-warnings=0 && bun run typecheck",
+		"test": "bun run --cwd packages/shared test && bun run --cwd packages/cli test && bun run --cwd packages/ui test && bun run --cwd packages/worker test && cd probe && cargo test --quiet",
+		"test:coverage": "bash scripts/check-coverage.sh --ts",
 		"test:unit:coverage": "bash scripts/check-coverage.sh",
 		"test:e2e:pw": "cd packages/ui && bunx playwright test",
 		"test:e2e:pw:smoke": "cd packages/ui && bunx playwright test tests/hosts.spec.ts tests/host-detail.spec.ts tests/navigation.spec.ts",
 		"gate:routes": "bun run scripts/check-route-coverage.ts",
 		"gate:pages": "bun run scripts/check-page-coverage.ts",
 		"gate:security": "bun run scripts/run-security.ts --gitleaks-staged --gitleaks-repo .",
-		"prepare": "husky && bun scripts/quality/install-state.mjs --write",
 		"test:environments": "bun scripts/environments/verify.mjs",
 		"test:environments:unit": "bun test scripts/environments/",
 		"capture:environments": "bun scripts/environments/capture.mjs",
@@ -32,30 +35,15 @@
 		"test:quality-gate": "bun test scripts/quality/push-range.test.ts"
 	},
 	"trustedDependencies": [
-		"@biomejs/biome",
 		"better-sqlite3",
 		"esbuild",
 		"workerd"
 	],
 	"devDependencies": {
-		"@biomejs/biome": "2.6.11",
 		"@types/better-sqlite3": "^9.6.0",
-		"@vitest/coverage-v8": "5.1.2",
+		"@types/bun": "1.5.0",
 		"better-sqlite3": "13.2.0",
-		"cf": "1.1.0",
-		"husky": "^9.1.0",
-		"lint-staged": "17.7.0",
-		"turbo": "2.11.14",
-		"typescript": "^7.0.2",
-		"vitest": "5.1.2"
-	},
-	"lint-staged": {
-		"*.{ts,tsx,js,mjs,jsx,json,css}": [
-			"biome check --error-on-warnings --no-errors-on-unmatched"
-		],
-		"CHANGELOG.md": [
-			"biome check --error-on-warnings --no-errors-on-unmatched"
-		]
+		"cf": "1.1.0"
 	},
 	"overrides": {
 		"nanoid": "^3.3.18",

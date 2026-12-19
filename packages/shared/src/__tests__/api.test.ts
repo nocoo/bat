@@ -1,5 +1,6 @@
 // @bat/shared — api.ts tests (hashHostId, route constants)
-import { describe, expect, test } from "vitest";
+import { describe, expect, test } from "bun:test";
+
 import {
 	API_ROUTES,
 	hashHostId,

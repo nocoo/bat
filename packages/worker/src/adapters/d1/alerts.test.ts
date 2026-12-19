@@ -3,8 +3,10 @@
 // `_alerts-tier2.test.ts`; this suite verifies the public repo surface
 // (`listActiveJoinedHosts` join + `evaluateAndApply{,Tier2}` delegation).
 
+import { beforeEach, describe, expect, test } from "bun:test";
+
 import type { MetricsPayload, Tier2Payload } from "@bat/shared";
-import { beforeEach, describe, expect, test } from "vitest";
+
 import { createMockD1 } from "../../test-helpers/mock-d1";
 import { D1AlertsRepository } from "./alerts";
 

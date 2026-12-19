@@ -1,5 +1,6 @@
 // Tests for the workstation credential and installation store.
 
+import { afterEach, beforeEach, describe, expect, test, vi } from "bun:test";
 import {
 	chmodSync,
 	existsSync,
@@ -12,7 +13,7 @@ import {
 } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
+
 import {
 	deleteCredential,
 	deleteScheduleRecord,

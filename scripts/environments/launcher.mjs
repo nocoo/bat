@@ -1,6 +1,7 @@
 import { randomBytes, randomUUID } from "node:crypto";
 import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+
 import { authenticateProd } from "./production.mjs";
 import {
 	assertTestEnvironment,
@@ -90,9 +91,8 @@ export async function launch({
 	try {
 		const locked = automated ? await create("e2e") : null;
 		if (!built) {
-			const { createServer } = await import(
-				"../../packages/ui/node_modules/vite/dist/node/index.js"
-			);
+			const { createServer } =
+				await import("../../packages/ui/node_modules/vite/dist/node/index.js");
 			vite = await createServer({
 				root: join(root, "packages/ui"),
 				server: { host: "127.0.0.1", port: 0, strictPort: false, proxy: {} },

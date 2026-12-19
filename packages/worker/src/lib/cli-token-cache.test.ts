@@ -1,5 +1,7 @@
+import { describe, expect, test, vi } from "bun:test";
+
 import type { CliTokenRow } from "@bat/shared";
-import { describe, expect, test, vi } from "vitest";
+
 import {
 	CLI_TOKEN_CACHE_TTL_SECONDS,
 	CLI_TOKEN_REVOKED_TTL_SECONDS,

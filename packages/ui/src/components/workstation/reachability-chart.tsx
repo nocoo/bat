@@ -4,8 +4,8 @@
 // target that never answered.
 
 import {
-	ChartFrame,
 	cartesianAxisProps,
+	ChartFrame,
 	chartTooltipProps,
 	GRID_PROPS,
 	RESPONSIVE_CONTAINER_PROPS,
@@ -20,10 +20,12 @@ import {
 	XAxis,
 	YAxis,
 } from "recharts";
+
 import { chartAxis } from "@/lib/palette";
 import type { TargetRow } from "@/lib/workstation-detail";
 import { clockLabel, reachabilitySeries } from "@/lib/workstation-detail";
 import { formatLoss, formatRtt } from "@/lib/workstation-format";
+
 import { SeriesLegend } from "./series-legend";
 
 const LOSS_COLOR = chartAxis;

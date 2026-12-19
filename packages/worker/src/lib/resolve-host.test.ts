@@ -1,5 +1,7 @@
+import { describe, expect, test } from "bun:test";
+
 import { hashHostId } from "@bat/shared";
-import { describe, expect, test } from "vitest";
+
 import type { HostsRepository } from "../repos/types.js";
 import { isOpaqueHid, resolveHostIdByHash, resolveHostRecord } from "./resolve-host";
 

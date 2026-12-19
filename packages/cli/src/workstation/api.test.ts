@@ -1,7 +1,9 @@
 // Tests for workstation HTTP calls: exchange, targets and report upload.
 
+import { afterEach, beforeEach, describe, expect, test, vi } from "bun:test";
+
 import type { WorkstationReportInput } from "@bat/shared";
-import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
+
 import {
 	exchangeLogin,
 	fetchTargets,

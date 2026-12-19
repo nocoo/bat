@@ -12,6 +12,7 @@ import {
 } from "@nocoo/basalt/icons";
 import { useState } from "react";
 import { useSearchParams } from "react-router";
+
 import { authorizeWorkstationAPI } from "@/api";
 import type { WorkstationLoginParams } from "@/lib/workstation-login";
 import {

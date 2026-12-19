@@ -6,6 +6,7 @@ import type { AssetCreateBody, AssetItem, AssetStatus, AssetType } from "@bat/sh
 import { VALID_ASSET_STATUSES, VALID_ASSET_TYPES, validateMetadata } from "@bat/shared";
 import type { ConfigManager } from "@nocoo/base-cli";
 import { defineCommand } from "@nocoo/base-cli";
+
 import type { BatCliConfig } from "../../lib/config.js";
 import { createConfigManager, validateConfig } from "../../lib/config.js";
 import { AuthError, HttpClient, NetworkError } from "../../lib/http.js";

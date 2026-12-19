@@ -2,6 +2,7 @@
 // The installation UUID is kept; the schedule is never removed silently.
 
 import { defineCommand } from "@nocoo/base-cli";
+
 import { ApiError } from "../../lib/http.js";
 import { error, info, success, warn } from "../../lib/output.js";
 import { revokeWorkstationKey } from "../../workstation/api.js";

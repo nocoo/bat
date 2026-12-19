@@ -18,7 +18,6 @@ import {
 } from "./release.ts";
 
 const REPO_ROOT = resolve(import.meta.dirname, "..");
-const BIOME_BIN = resolve(REPO_ROOT, "node_modules/.bin/biome");
 const WORKSPACES = ["", "packages/cli", "packages/shared", "packages/ui", "packages/worker"];
 
 const LOCK_FIXTURE = `{
@@ -228,15 +227,6 @@ describe("buildStaleVersionArgs", () => {
 	});
 });
 
-function biomeMarkdown(document: string): string {
-	const result = Bun.spawnSync([BIOME_BIN, "format", "--stdin-file-path", "CHANGELOG.md"], {
-		cwd: REPO_ROOT,
-		stdin: Buffer.from(document),
-	});
-	expect(result.exitCode).toBe(0);
-	return result.stdout.toString();
-}
-
 describe("formatChangelogSection", () => {
 	test("emits a blank line after every section heading", () => {
 		const section = formatChangelogSection("3.0.1", {
@@ -267,18 +257,6 @@ describe("formatChangelogSection", () => {
 				"- Drop legacy probe flags",
 			].join("\n"),
 		);
-	});
-
-	test("generator output already matches Biome Markdown formatting", () => {
-		const section = formatChangelogSection("3.0.1", {
-			added: ["Expose workstation monitoring", "Add workstation commands to bat cli"],
-			changed: ["Bump @biomejs/biome to 2.6.4 (#648)"],
-			fixed: [],
-			removed: [],
-		});
-		const document = `# Changelog\n\n${section}\n`;
-
-		expect(biomeMarkdown(document)).toBe(document);
 	});
 });
 

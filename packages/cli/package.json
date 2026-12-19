@@ -20,9 +20,9 @@
 	"scripts": {
 		"build": "rm -rf dist && bun build src/bat.ts --target node --outdir dist",
 		"dev": "bun run src/bat.ts",
-		"typecheck": "tsc --noEmit",
-		"test": "vitest run",
-		"test:coverage": "vitest run --coverage"
+		"typecheck": "bun check --no-script",
+		"test": "bun test src",
+		"test:coverage": "bun test --coverage --coverage-reporter=text --coverage-reporter=lcov --coverage-dir=coverage src"
 	},
 	"keywords": [
 		"bat",
@@ -46,8 +46,6 @@
 		"@nocoo/base-cli": "^0.3.0",
 		"@types/node": "26.6.12",
 		"@types/proper-lockfile": "4.1.4",
-		"proper-lockfile": "4.1.2",
-		"typescript": "^7.0.2",
-		"vitest": "5.1.2"
+		"proper-lockfile": "4.1.2"
 	}
 }

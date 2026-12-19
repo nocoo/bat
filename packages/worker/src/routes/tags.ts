@@ -14,6 +14,7 @@
 
 import { MAX_TAGS_PER_HOST, TAG_COLOR_COUNT, TAG_MAX_LENGTH } from "@bat/shared";
 import type { Context } from "hono";
+
 import type { AppEnv } from "../types.js";
 
 /**

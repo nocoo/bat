@@ -7,6 +7,7 @@ import { ToggleGroup, ToggleGroupItem } from "@nocoo/basalt/components/toggle-gr
 import { Laptop, LayoutGrid, Table2, Terminal } from "@nocoo/basalt/icons";
 import { useState } from "react";
 import { Link } from "react-router";
+
 import {
 	SkeletonCardGrid,
 	SkeletonSummary,

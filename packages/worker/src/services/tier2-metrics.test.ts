@@ -1,4 +1,5 @@
-import { describe, expect, test } from "vitest";
+import { describe, expect, test } from "bun:test";
+
 import { rowToTier2Snapshot, type Tier2Row } from "../adapters/d1/tier2";
 
 const emptyRow: Tier2Row = {

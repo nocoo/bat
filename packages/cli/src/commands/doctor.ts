@@ -1,9 +1,11 @@
 // bat doctor — one read-only self-check over runtime, profiles and schedule.
 
 import { existsSync, statSync } from "node:fs";
+
 import { BAT_VERSION } from "@bat/shared";
 import type { ConfigManager } from "@nocoo/base-cli";
 import { defineCommand } from "@nocoo/base-cli";
+
 import { type CheckResult, gatherFacts, runChecks, summarise } from "../doctor.js";
 import { type BatCliConfig, createConfigManager } from "../lib/config.js";
 import { AuthError, HttpClient, NetworkError } from "../lib/http.js";

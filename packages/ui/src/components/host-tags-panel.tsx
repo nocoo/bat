@@ -2,6 +2,7 @@ import { type HostTag, MAX_TAGS_PER_HOST, type TagItem } from "@bat/shared";
 import { MultiSelect } from "@nocoo/basalt/components/multi-select";
 import { useCallback, useMemo, useState } from "react";
 import { useSWRConfig } from "swr";
+
 import { deleteAPI, postAPI } from "@/api";
 import { useHostTagsFor, useTags } from "@/hooks";
 import { createTagAffordance, suggestTags } from "@/lib/host-tags";

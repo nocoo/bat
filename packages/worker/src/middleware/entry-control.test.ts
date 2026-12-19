@@ -1,7 +1,9 @@
 // Unit tests for entry-control middleware
 
+import { describe, expect, test } from "bun:test";
+
 import { Hono } from "hono";
-import { describe, expect, test } from "vitest";
+
 import type { AppEnv } from "../types.js";
 import {
 	entryControl,

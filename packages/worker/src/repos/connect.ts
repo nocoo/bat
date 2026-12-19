@@ -1,4 +1,5 @@
 import type { ConnectSensitiveAction, ConnectServer } from "@bat/shared";
+
 import type { ConnectTokenRow } from "../domain/connect.js";
 
 export interface ConnectAudit {

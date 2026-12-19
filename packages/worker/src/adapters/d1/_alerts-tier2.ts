@@ -6,6 +6,7 @@
 // semantics.
 
 import type { Tier2Payload } from "@bat/shared";
+
 import { evaluateTier2Rules } from "../../domain/alerts/tier2.js";
 import type { AlertEvalResult } from "../../domain/alerts/types.js";
 

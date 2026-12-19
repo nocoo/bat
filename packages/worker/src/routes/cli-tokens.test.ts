@@ -3,8 +3,10 @@
 // contract test; here we cover delete invalidating the KV cache + writing
 // the revoked sentinel.
 
+import { beforeEach, describe, expect, test, vi } from "bun:test";
+
 import { Hono } from "hono";
-import { beforeEach, describe, expect, test, vi } from "vitest";
+
 import { tokenCacheKey, tokenRevokedKey } from "../lib/cli-token-cache";
 import type { AppEnv } from "../types";
 import { cliTokensDeleteRoute } from "./cli-tokens";

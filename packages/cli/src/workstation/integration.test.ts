@@ -2,12 +2,14 @@
 // The base-cli callback is real; the "browser" is injected and posts to a local
 // Access-protected authorize endpoint. No browser, scheduler task or real ping.
 
+import { afterEach, beforeEach, describe, expect, test, vi } from "bun:test";
 import { createHash, randomUUID } from "node:crypto";
 import { mkdtempSync, rmSync } from "node:fs";
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
 import type { AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+
 import {
 	isWorkstationToken,
 	validateWorkstationAuthorize,
@@ -16,7 +18,7 @@ import {
 	WORKSTATION_MAX_RUN_MS,
 	type WorkstationReportInput,
 } from "@bat/shared";
-import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
+
 import { runLogoutCommand } from "../commands/workstation/logout.js";
 import { fetchTargets, revokeWorkstationKey, uploadReport } from "./api.js";
 import { performWorkstationLogin } from "./login.js";

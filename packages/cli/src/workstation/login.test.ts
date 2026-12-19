@@ -1,11 +1,13 @@
 // Tests for the workstation PKCE login flow.
 
+import { afterEach, beforeEach, describe, expect, test, vi } from "bun:test";
 import { createHash } from "node:crypto";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+
 import type { LoginDeps as BaseLoginDeps, LoginResult } from "@nocoo/base-cli";
-import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
+
 import {
 	consentHostname,
 	generatePkce,

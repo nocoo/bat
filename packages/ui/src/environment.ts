@@ -34,12 +34,16 @@ function storageRead(storage: Storage, key: string) {
 function storageWrite(storage: Storage, key: string, value: string) {
 	try {
 		storage.setItem(key, value);
-	} catch {}
+	} catch {
+		/* ignore storage quota or privacy-mode failures */
+	}
 }
 function storageRemove(storage: Storage, key: string) {
 	try {
 		storage.removeItem(key);
-	} catch {}
+	} catch {
+		/* ignore storage access failures */
+	}
 }
 export async function initializeEnvironment() {
 	const config = window.__BAT_LOCAL__;
@@ -53,7 +57,9 @@ export async function initializeEnvironment() {
 	try {
 		previous = storageRead(sessionStorage, instanceKey);
 		saved = storageRead(localStorage, preferenceKey);
-	} catch {}
+	} catch {
+		/* ignore unavailable web storage */
+	}
 	if (previous) {
 		const response = await fetch(`/__bat/environment?id=${encodeURIComponent(previous)}`, {
 			headers: { "X-Bat-Local": config.capability },
@@ -90,5 +96,7 @@ export async function selectEnvironment(mode: EnvironmentMode, remember = true) 
 	try {
 		storageWrite(sessionStorage, instanceKey, result.id);
 		if (remember) storageWrite(localStorage, preferenceKey, mode);
-	} catch {}
+	} catch {
+		/* ignore unavailable web storage */
+	}
 }

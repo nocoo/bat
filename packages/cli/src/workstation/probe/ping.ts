@@ -3,6 +3,7 @@
 // Every probe sends exactly three samples; a lost packet keeps its slot.
 
 import { existsSync } from "node:fs";
+
 import type {
 	WorkstationConnectivity,
 	WorkstationConnectivityStatus,
@@ -10,6 +11,7 @@ import type {
 	WorkstationTarget,
 } from "@bat/shared";
 import { WORKSTATION_PING_COUNT } from "@bat/shared";
+
 import type { CommandExecutor, ExecResult } from "../scheduler/exec.js";
 
 const PING_TIMEOUT_MS = 1000;

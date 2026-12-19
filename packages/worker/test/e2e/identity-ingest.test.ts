@@ -1,7 +1,9 @@
 // L2 — POST /api/identity, POST /api/ingest, GET /api/hosts, GET /api/hosts/:id/metrics
 
+import { describe, expect, test } from "bun:test";
+
 import type { HostOverviewItem, MetricsQueryResponse } from "@bat/shared";
-import { describe, expect, test } from "vitest";
+
 import {
 	BASE,
 	makeIdentityPayload,

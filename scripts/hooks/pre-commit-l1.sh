@@ -11,7 +11,6 @@ require_tool timeout "per-slot timeouts"
 require_tool cargo "Rust S1/S2"
 require_tool rustup "Rust toolchain"
 require_tool python3 "script tests"
-require_tool npx "TypeScript coverage"
 
 repo=$(git rev-parse --show-toplevel)
 snapshot=
@@ -45,12 +44,11 @@ cd "$snapshot"
 export PATH="$repo/node_modules/.bin:$PATH"
 export XDG_CACHE_HOME="$repo/.cache/quality/xdg"
 export XDG_STATE_HOME="$repo/.cache/quality/state"
-export TURBO_CACHE_DIR="$repo/.cache/quality/turbo"
 export CARGO_TARGET_DIR="$repo/.cache/quality/cargo-lint"
 export CARGO_INCREMENTAL=0
-mkdir -p "$XDG_CACHE_HOME" "$XDG_STATE_HOME" "$TURBO_CACHE_DIR" "$CARGO_TARGET_DIR"
+mkdir -p "$XDG_CACHE_HOME" "$XDG_STATE_HOME" "$CARGO_TARGET_DIR"
 
-timeout --kill-after=5 60 bun turbo build --filter=@bat/shared
+timeout --kill-after=5 60 bun run --cwd packages/shared build
 
 run_bg() {
 	name="$1"
@@ -61,7 +59,6 @@ run_bg() {
 		export PATH="$repo/node_modules/.bin:$PATH"
 		export XDG_CACHE_HOME="$repo/.cache/quality/xdg"
 		export XDG_STATE_HOME="$repo/.cache/quality/state"
-		export TURBO_CACHE_DIR="$repo/.cache/quality/turbo"
 		export CARGO_TARGET_DIR="$repo/.cache/quality/cargo-lint"
 		export CARGO_INCREMENTAL=0
 		exec timeout --kill-after=5 "$seconds" "$@" >"$logs/$name.log" 2>&1
@@ -83,8 +80,9 @@ wait_stage() {
 	fi
 }
 
-run_bg types 90 bun turbo typecheck
-run_bg lint 60 bun run lint
+run_bg types 90 bun run typecheck
+run_bg fmt 60 bun fmt --check --no-script
+run_bg lint 60 bun lint --no-script --max-warnings=0
 run_bg coverage_ts 120 bash scripts/check-coverage.sh --ts
 run_bg scripts_unit 60 bun test scripts/release.test.ts scripts/probe-manifest.test.ts \
 	scripts/quality/push-range.test.ts
@@ -111,6 +109,7 @@ if workflow_changed; then
 fi
 
 wait_stage types "$pid_types"
+wait_stage fmt "$pid_fmt"
 wait_stage lint "$pid_lint"
 wait_stage coverage_ts "$pid_coverage_ts"
 wait_stage scripts_unit "$pid_scripts_unit"

@@ -1,9 +1,10 @@
 // Tests for bat binding commands (list, create, delete)
 
+import { afterEach, beforeEach, describe, expect, test, vi } from "bun:test";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
+
 import type { BatCliConfig } from "../../lib/config.js";
 import { createConfigManager } from "../../lib/config.js";
 import { runBindingCreate } from "./create.js";
@@ -12,16 +13,6 @@ import { runBindingList } from "./list.js";
 
 // Mock fetch globally
 const mockFetch = vi.fn<typeof fetch>();
-
-// Mock consola to suppress output during tests
-vi.mock("consola", () => ({
-	consola: {
-		success: vi.fn(),
-		error: vi.fn(),
-		info: vi.fn(),
-		warn: vi.fn(),
-	},
-}));
 
 let tempDir: string;
 

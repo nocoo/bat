@@ -6,6 +6,7 @@
 // docs/20-d1-to-kv-migration.md v6 §4.
 
 import type { MiddlewareHandler } from "hono";
+
 import { createD1Repositories } from "../adapters/d1/factory.js";
 import type { AppEnv } from "../types.js";
 

@@ -1,4 +1,5 @@
-import { describe, expect, test, vi } from "vitest";
+import { describe, expect, test, vi } from "bun:test";
+
 import { runUpdateCommand } from "./update.js";
 
 const latest = (version: string) =>

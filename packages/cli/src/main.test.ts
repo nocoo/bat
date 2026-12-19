@@ -1,8 +1,10 @@
 // Tests for the bat command tree and the published package contract.
 
+import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
+
 import { BAT_VERSION } from "@bat/shared";
-import { describe, expect, test } from "vitest";
+
 import { main } from "./main.js";
 
 const manifest = JSON.parse(

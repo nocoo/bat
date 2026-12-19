@@ -1,6 +1,7 @@
 import { hashHostId } from "@bat/shared";
 import type { BreadcrumbItem } from "@nocoo/basalt/components/breadcrumbs";
 import { useLocation, useMatch } from "react-router";
+
 import { useHosts, useWorkstations } from "@/hooks";
 
 const home = { label: "Home", href: "/" };

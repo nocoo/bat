@@ -3,17 +3,18 @@
 
 import { promises as fsp } from "node:fs";
 import {
+	arch as osArch,
 	cpus,
 	freemem,
-	networkInterfaces,
-	arch as osArch,
 	hostname as osHostname,
+	networkInterfaces,
 	platform as osPlatform,
-	type as osType,
-	uptime as osUptime,
 	release,
 	totalmem,
+	type as osType,
+	uptime as osUptime,
 } from "node:os";
+
 import type {
 	WorkstationDisk,
 	WorkstationInterface,
@@ -21,6 +22,7 @@ import type {
 	WorkstationMemory,
 } from "@bat/shared";
 import { ipFamily, WORKSTATION_LIMITS } from "@bat/shared";
+
 import type { CommandExecutor } from "../scheduler/exec.js";
 import { runCommand } from "../scheduler/exec.js";
 import { statfsInChild } from "./statfs.js";

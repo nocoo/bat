@@ -6,6 +6,7 @@
 import type { SparklinePoint, WorkstationListItem } from "@bat/shared";
 import { validateWorkstationPairApprove, validateWorkstationRename } from "@bat/shared";
 import type { Context } from "hono";
+
 import { configuredManager } from "../domain/connect.js";
 import { parseHistoryQuery } from "../domain/workstation-history.js";
 import { hashSecret } from "../domain/workstation-token.js";

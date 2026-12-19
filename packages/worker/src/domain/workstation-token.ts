@@ -6,6 +6,7 @@ import {
 	WORKSTATION_PAIRING_LENGTH,
 	WORKSTATION_TOKEN_BYTES,
 } from "@bat/shared";
+
 import { hashToken } from "./cli-token.js";
 
 const encoder = new TextEncoder();

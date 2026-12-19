@@ -4,8 +4,9 @@
 // target discovery, idempotent reports, history reads and revocation. The
 // harness supplies a local Access fixture key; no remote credentials are used.
 
+import { describe, expect, test } from "bun:test";
 import { createHash, randomUUID } from "node:crypto";
-import { describe, expect, test } from "vitest";
+
 import { BASE, browserHeaders, makeIdentityPayload, readHeaders, writeHeaders } from "./helpers";
 
 const INSTALLATION = randomUUID();

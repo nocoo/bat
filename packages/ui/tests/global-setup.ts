@@ -1,4 +1,5 @@
 import type { FullConfig } from "@playwright/test";
+
 import { startTestEnvironment } from "../../../scripts/environments/test-process.mjs";
 export default async function setup(config: FullConfig) {
 	const runtime = await startTestEnvironment("focused");

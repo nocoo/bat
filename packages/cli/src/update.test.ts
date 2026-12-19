@@ -1,4 +1,5 @@
-import { describe, expect, test, vi } from "vitest";
+import { describe, expect, test, vi } from "bun:test";
+
 import { REGISTRIES } from "./lib/registry.js";
 import { installUpdate, planUpdate } from "./update.js";
 

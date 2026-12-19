@@ -1,6 +1,8 @@
+import { describe, expect, test, vi } from "bun:test";
+
 import type { CliTokenRow } from "@bat/shared";
 import { Hono } from "hono";
-import { describe, expect, test, vi } from "vitest";
+
 import { rememberToken, tokenCacheKey, tokenRevokedKey } from "../lib/cli-token-cache";
 import type { AppEnv } from "../types";
 import { apiKeyAuth } from "./api-key";

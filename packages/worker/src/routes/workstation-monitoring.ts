@@ -4,6 +4,7 @@
 // stay per-key and filter connectivity by server grants instead.
 
 import type { Context } from "hono";
+
 import { parseHistoryQuery } from "../domain/workstation-history.js";
 import type { AppEnv } from "../types.js";
 

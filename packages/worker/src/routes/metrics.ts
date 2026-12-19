@@ -3,6 +3,7 @@
 import type { MetricsQueryResponse } from "@bat/shared";
 import { AUTO_RESOLUTION_THRESHOLD_SECONDS } from "@bat/shared";
 import type { Context } from "hono";
+
 import { resolveHostIdByHash } from "../lib/resolve-host.js";
 import type { AppEnv } from "../types.js";
 

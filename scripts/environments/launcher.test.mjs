@@ -1,4 +1,5 @@
 import { describe, expect, test } from "bun:test";
+
 import { expireInstance, switchDecision } from "./launcher.mjs";
 
 const instance = (overrides = {}) => ({

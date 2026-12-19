@@ -1,9 +1,11 @@
 // Connect workstation read integration: explicit grants, read-only access and
 // server-scoped connectivity privacy.
 
+import { describe, expect, test } from "bun:test";
+
 import type { ConnectToken } from "@bat/shared";
 import { Validator } from "@cfworker/json-schema";
-import { describe, expect, test } from "vitest";
+
 import {
 	CONNECT_SCHEMAS,
 	connectOpenApi,

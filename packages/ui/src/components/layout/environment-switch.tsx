@@ -1,6 +1,7 @@
 import { SegmentControl } from "@nocoo/basalt";
 import { useState } from "react";
-import { type EnvironmentMode, environment, selectEnvironment } from "../../environment";
+
+import { environment, type EnvironmentMode, selectEnvironment } from "../../environment";
 import { INLINE_SEGMENT } from "./segment";
 
 export function EnvironmentSwitch() {

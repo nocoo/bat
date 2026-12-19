@@ -1,5 +1,7 @@
+import { describe, expect, test } from "bun:test";
+
 import type { HostTag, TagItem } from "@bat/shared";
-import { describe, expect, test } from "vitest";
+
 import { createTagAffordance, suggestTags } from "./host-tags";
 
 const tag = (id: number, name: string, color = 0): TagItem => ({

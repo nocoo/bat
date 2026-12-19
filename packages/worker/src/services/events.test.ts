@@ -2,7 +2,8 @@
 // Helper lives in `domain/webhook-token.ts`; this file stays under
 // `services/` for now so the test history grouping doesn't churn during
 // the C2–C8 refactor sequence.
-import { describe, expect, test } from "vitest";
+import { describe, expect, test } from "bun:test";
+
 import { generateWebhookToken } from "../domain/webhook-token";
 
 describe("generateWebhookToken", () => {

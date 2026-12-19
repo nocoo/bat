@@ -1,11 +1,12 @@
 // Tests for the proper-lockfile probe lock adapter.
 
+import { afterEach, beforeEach, describe, expect, test } from "bun:test";
 import { spawn } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, rmSync, utimesSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { afterEach, beforeEach, describe, expect, test } from "vitest";
+
 import { acquireProbeLock, PROBE_LOCK_STALE_MS, PROBE_LOCK_UPDATE_MS } from "./lock.js";
 
 let dir: string;

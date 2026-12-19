@@ -1,7 +1,9 @@
 // Tests for connectivity probes.
 
+import { describe, expect, test, vi } from "bun:test";
+
 import type { WorkstationTarget } from "@bat/shared";
-import { describe, expect, test, vi } from "vitest";
+
 import type { ExecResult } from "../scheduler/exec.js";
 import {
 	buildUnixPingPlan,

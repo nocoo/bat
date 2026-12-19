@@ -12,7 +12,7 @@ for entry in "$repo/node_modules"/*; do
 	ln -s "$entry" "$snapshot/node_modules/${entry##*/}"
 done
 ln -s "$repo/node_modules/.bin" "$snapshot/node_modules/.bin"
-mkdir -p "$snapshot/node_modules/.vite" "$snapshot/node_modules/.vitest"
+mkdir -p "$snapshot/node_modules/.vite"
 
 for package_dir in "$snapshot"/packages/*; do
 	[ -d "$package_dir" ] || continue

@@ -1,5 +1,6 @@
 // @bat/shared — workstations.ts tests
-import { describe, expect, test } from "vitest";
+import { describe, expect, test } from "bun:test";
+
 import {
 	computeWorkstationStatus,
 	formatPairingCode,
@@ -571,12 +572,18 @@ describe("validateWorkstationReport accepts", () => {
 });
 
 describe("validateWorkstationReport rejects shape", () => {
-	test.each([null, undefined, "report", 42, [], [{ report_id: UUID }]])(
-		"non-object root %#",
-		(input) => {
+	for (const [index, input] of [
+		null,
+		undefined,
+		"report",
+		42,
+		[],
+		[{ report_id: UUID }],
+	].entries()) {
+		test(`non-object root ${index}`, () => {
 			expectReportRejected(input);
-		},
-	);
+		});
+	}
 
 	test("unknown root key", () => {
 		expectReportRejected(

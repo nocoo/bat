@@ -13,6 +13,7 @@ import {
 import { Trash2 } from "@nocoo/basalt/icons";
 import { useId, useState } from "react";
 import { useNavigate } from "react-router";
+
 import { useDeleteWorkstation } from "@/hooks";
 
 export function WorkstationDeleteDialog({ workstation }: { workstation: WorkstationRecord }) {

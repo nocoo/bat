@@ -3,6 +3,7 @@ import { AccentProvider } from "@nocoo/basalt/providers/accent";
 import type { ComponentPropsWithRef } from "react";
 import { BrowserRouter, Link, Navigate, Outlet, Route, Routes } from "react-router";
 import { SWRConfig } from "swr";
+
 import { AppShell } from "./components/layout";
 import {
 	AlertsPage,

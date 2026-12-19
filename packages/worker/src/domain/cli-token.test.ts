@@ -1,6 +1,7 @@
 // Pure helper tests for generateCliToken / hashToken (no I/O).
 
-import { describe, expect, test } from "vitest";
+import { describe, expect, test } from "bun:test";
+
 import { generateCliToken, hashToken } from "./cli-token";
 
 describe("generateCliToken", () => {

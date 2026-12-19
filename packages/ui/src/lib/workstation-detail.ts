@@ -9,6 +9,7 @@ import type {
 	WorkstationConnectivityStatus,
 	WorkstationMetricPoint,
 } from "@bat/shared";
+
 import { chart } from "./palette";
 import { connectivityHistoryLoss, connectivityLoss } from "./workstation-format";
 

@@ -4,6 +4,7 @@
 // - bat.*: require Access JWT (handled by accessAuth)
 
 import type { Context, Next } from "hono";
+
 import { coordinates, isVersionedPath } from "../domain/connect.js";
 import type { AppEnv } from "../types.js";
 

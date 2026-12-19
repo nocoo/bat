@@ -1,6 +1,8 @@
+import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
+
 import type { ConnectToken } from "@bat/shared";
-import { describe, expect, test } from "vitest";
+
 import { fingerprint, randomSecret, seal, tokenContext, unseal } from "../../domain/connect.js";
 import { app } from "../../index.js";
 import { fixtureIdentity } from "../../test-helpers/identity";

@@ -3,6 +3,7 @@
 // check that previously lived inline in `routes/webhooks.ts`.
 
 import type { WebhookConfigRow } from "@bat/shared";
+
 import { generateWebhookToken } from "../../domain/webhook-token.js";
 import type { WebhooksRepository } from "../../repos/types.js";
 

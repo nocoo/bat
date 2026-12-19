@@ -1,4 +1,5 @@
-import { expect, test } from "vitest";
+import { expect, test } from "bun:test";
+
 import { app } from "../index.js";
 import { errorCategory } from "./error-category.js";
 

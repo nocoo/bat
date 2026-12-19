@@ -6,13 +6,14 @@ import {
 	TAG_COLOR_COUNT,
 } from "@bat/shared";
 import { dereference, type Schema as JsonSchema, validate } from "@cfworker/json-schema";
-import { ConnectFault } from "./connect.js";
+
 import DTO_SCHEMAS from "./connect-dtos.json";
 import {
 	CONNECT_OPERATIONS,
 	CONNECT_UNSUPPORTED,
 	type ConnectOperation,
 } from "./connect-operations.js";
+import { ConnectFault } from "./connect.js";
 
 type Schema = Record<string, unknown>;
 const string = { type: "string" };

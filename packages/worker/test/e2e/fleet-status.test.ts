@@ -1,7 +1,9 @@
 // L2 — /api/fleet/status (READ_KEY-protected fleet summary)
 
+import { beforeAll, describe, expect, test } from "bun:test";
+
 import type { HealthResponse } from "@bat/shared";
-import { beforeAll, describe, expect, test } from "vitest";
+
 import { assertStatus, BASE, makeIdentityPayload, readHeaders, writeHeaders } from "./helpers";
 
 const HID = "e2e-fleet-status-host";

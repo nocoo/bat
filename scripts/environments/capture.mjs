@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, writeFileSync } from "node:fs";
+
 import { chromium } from "../../packages/ui/node_modules/@playwright/test/index.mjs";
 import { guardBrowserRequest, isProductionUrl } from "./capture-guard.mjs";
 import { launch } from "./launcher.mjs";

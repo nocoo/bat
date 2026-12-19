@@ -1,4 +1,5 @@
-import { describe, expect, test, vi } from "vitest";
+import { describe, expect, test, vi } from "bun:test";
+
 import {
 	ALERTS_HEALTHY_SENTINEL_TTL_SECONDS,
 	alertsHealthySentinelKey,

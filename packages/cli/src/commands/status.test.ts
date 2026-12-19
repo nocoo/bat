@@ -1,25 +1,16 @@
 // Tests for bat status command
 
+import { afterEach, beforeEach, describe, expect, test, vi } from "bun:test";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
+
 import type { BatCliConfig } from "../lib/config.js";
 import { createConfigManager } from "../lib/config.js";
 import status, { runStatus } from "./status.js";
 
 // Mock fetch globally
 const mockFetch = vi.fn<typeof fetch>();
-
-// Mock consola to suppress output during tests
-vi.mock("consola", () => ({
-	consola: {
-		success: vi.fn(),
-		error: vi.fn(),
-		info: vi.fn(),
-		warn: vi.fn(),
-	},
-}));
 
 let tempDir: string;
 
@@ -119,7 +110,7 @@ test("returns 1 on an unexpected server error", async () => {
 test("command wrapper uses the isolated config home", async () => {
 	vi.stubEnv("HOME", tempDir);
 	vi.stubEnv("USERPROFILE", tempDir);
-	process.exitCode = undefined;
+	process.exitCode = 0;
 	try {
 		const context = { args: {}, rawArgs: [], cmd: status } as unknown as Parameters<
 			NonNullable<typeof status.run>
@@ -130,7 +121,7 @@ test("command wrapper uses the isolated config home", async () => {
 	}
 
 	const exitCode = process.exitCode;
-	process.exitCode = undefined;
+	process.exitCode = 0;
 	expect(exitCode).toBe(1);
 	expect(mockFetch).not.toHaveBeenCalled();
 });

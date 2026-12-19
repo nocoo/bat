@@ -1,5 +1,6 @@
-import { DurableObject } from "cloudflare:workers";
 import { CONNECT_LIMITS } from "@bat/shared";
+import { DurableObject } from "cloudflare:workers";
+
 import { ConnectFault, coordinates, fingerprint, isConnectPath } from "./domain/connect.js";
 import { readBody } from "./lib/read-body.js";
 

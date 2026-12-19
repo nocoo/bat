@@ -6,12 +6,14 @@ import { PageHeader } from "@nocoo/basalt/components/page-header";
 import { AlertTriangle, ArrowLeft } from "@nocoo/basalt/icons";
 import { useState } from "react";
 import { Link, useParams } from "react-router";
+
 import { ApiError } from "@/api";
 import {
 	SkeletonChartCard,
 	SkeletonHeaderCard,
 	SkeletonRail,
 } from "@/components/layout/page-skeleton";
+import { WorkstationDeleteDialog } from "@/components/workstation-delete-dialog";
 import { CapacityChart } from "@/components/workstation/capacity-chart";
 import { DetailHeader, rangeWindowLabel } from "@/components/workstation/detail-header";
 import { MachinePanel, NetworkPanel } from "@/components/workstation/machine-panel";
@@ -20,7 +22,6 @@ import { ReachabilityMixCard } from "@/components/workstation/reachability-mix-c
 import { TargetTable } from "@/components/workstation/target-table";
 import { TopologyGraph } from "@/components/workstation/topology-graph";
 import { UtilizationCard } from "@/components/workstation/utilization-card";
-import { WorkstationDeleteDialog } from "@/components/workstation-delete-dialog";
 import {
 	useHosts,
 	useWorkstation,

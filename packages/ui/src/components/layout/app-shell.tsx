@@ -2,13 +2,15 @@ import { ContentIsland, SidebarDrawer } from "@nocoo/basalt";
 import { AppHeader, AppHeaderMenuButton, ProjectLinks } from "@nocoo/basalt/components/app-header";
 import {
 	AppMain,
-	AppSkipLink,
 	AppShell as BasaltAppShell,
+	AppSkipLink,
 } from "@nocoo/basalt/components/app-shell";
 import { ThemeToggle } from "@nocoo/basalt/components/theme-toggle";
 import { useEffect, useRef, useState } from "react";
 import { useLocation } from "react-router";
+
 import { useIsMobile } from "@/hooks/use-mobile";
+
 import { EnvironmentSwitch } from "./environment-switch";
 import { MobileNavProvider, useMobileNav } from "./mobile-nav-context";
 import { useAppHeaderBreadcrumbs } from "./route-breadcrumbs";
@@ -31,7 +33,6 @@ function AppShellInner({ children }: AppShellProps) {
 	const showMobileDrawer = resolved && isMobile;
 	const showHamburger = resolved ? isMobile : true;
 
-	// biome-ignore lint/correctness/useExhaustiveDependencies: pathname triggers sidebar close on route change
 	useEffect(() => {
 		setMobileOpen(false);
 	}, [pathname, setMobileOpen]);

@@ -1,6 +1,7 @@
 // POST /api/ingest — receive and store metrics from probes
 import type { MetricsPayload } from "@bat/shared";
 import type { Context } from "hono";
+
 import { loadHostMeta } from "../lib/host-meta-cache.js";
 import type { AppEnv } from "../types.js";
 

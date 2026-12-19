@@ -6,6 +6,7 @@
 //     `domain/alerts/{evaluate,tier2}.ts`).
 
 import type { MetricsPayload, Tier2Payload } from "@bat/shared";
+
 import { invalidateHealthy } from "../../lib/alerts-healthy-cache.js";
 import type { AlertActiveJoinedRow, AlertReadRow, AlertsRepository } from "../../repos/types.js";
 import { evaluateAlerts } from "./_alerts-tier1.js";

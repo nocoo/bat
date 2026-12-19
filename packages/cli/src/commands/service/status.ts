@@ -2,6 +2,7 @@
 
 import type { ConfigManager } from "@nocoo/base-cli";
 import { defineCommand } from "@nocoo/base-cli";
+
 import type { BatCliConfig } from "../../lib/config.js";
 import { createConfigManager } from "../../lib/config.js";
 import { error, info, success } from "../../lib/output.js";

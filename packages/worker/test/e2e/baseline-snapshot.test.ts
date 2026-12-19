@@ -16,8 +16,10 @@
 // This file is the source of truth for "behaviour unchanged" — every
 // subsequent C1–C11 commit must keep it green.
 
+import { afterAll, beforeAll, describe, expect, test } from "bun:test";
+
 import { hashHostId } from "@bat/shared";
-import { afterAll, beforeAll, describe, expect, test } from "vitest";
+
 import { normalize } from "./baseline/normalize";
 import { assertStatus, BASE, makeMetricsPayload, readHeaders, writeHeaders } from "./helpers";
 

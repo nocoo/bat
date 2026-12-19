@@ -1,6 +1,6 @@
 #!/usr/bin/env bun
 /**
- * Isolated probes for `.husky/pre-commit` (index-snapshot L1).
+ * Isolated probes for `.githooks/pre-commit` (index-snapshot L1).
  * Every probe runs in a temporary clone so the real index and worktree stay untouched.
  */
 import { execFileSync, spawnSync } from "node:child_process";

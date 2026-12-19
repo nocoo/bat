@@ -1,6 +1,7 @@
 import { Button } from "@nocoo/basalt";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
+
 import { App } from "./App";
 import "./index.css";
 import { initializeEnvironment } from "./environment";
@@ -28,7 +29,9 @@ createRoot(root).render(
 						try {
 							localStorage.removeItem("bat:environment-mode");
 							sessionStorage.removeItem("bat:environment-instance");
-						} catch {}
+						} catch {
+							/* ignore unavailable web storage */
+						}
 						window.location.reload();
 					}}
 				>

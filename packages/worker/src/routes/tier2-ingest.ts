@@ -1,6 +1,7 @@
 // POST /api/tier2 — receive and store Tier 2 data from probes
 import type { Tier2Payload } from "@bat/shared";
 import type { Context } from "hono";
+
 import { loadHostMeta } from "../lib/host-meta-cache.js";
 import type { HostTier2Inventory } from "../repos/types.js";
 import type { AppEnv } from "../types.js";

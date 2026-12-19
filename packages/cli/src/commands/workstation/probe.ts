@@ -1,6 +1,7 @@
 // bat workstation probe — run one collection cycle and upload one report.
 
 import { defineCommand } from "@nocoo/base-cli";
+
 import { error } from "../../lib/output.js";
 import { type ProbeOutcome, runWorkstationProbe } from "../../workstation/probe/run.js";
 import { getWorkstationPaths, type WorkstationPaths } from "../../workstation/store.js";

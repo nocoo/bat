@@ -14,6 +14,7 @@ import {
 } from "@nocoo/basalt/components/table";
 import { useMemo } from "react";
 import { Link } from "react-router";
+
 import { LineChart } from "@/components/charts/line-chart";
 import { WorkstationStatusBadge } from "@/components/workstation-status-badge";
 import { chart } from "@/lib/palette";

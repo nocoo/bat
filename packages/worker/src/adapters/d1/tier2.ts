@@ -2,6 +2,7 @@
 // preserving the 6h `disk_deep_json` scan across lighter 30m refreshes via COALESCE.
 
 import type { Tier2Payload, Tier2Snapshot } from "@bat/shared";
+
 import { safeParse } from "../../lib/json-helpers.js";
 import type { Tier2Repository } from "../../repos/types.js";
 

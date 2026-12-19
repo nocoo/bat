@@ -1,4 +1,5 @@
-import { afterEach, describe, expect, test, vi } from "vitest";
+import { afterEach, describe, expect, test, vi } from "bun:test";
+
 import type { Bindings } from "./types.js";
 
 const { fetcher } = vi.hoisted(() => ({ fetcher: vi.fn() }));

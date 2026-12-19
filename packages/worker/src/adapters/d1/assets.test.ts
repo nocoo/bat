@@ -1,7 +1,8 @@
 // AssetsRepository contract tests. SQL behaviour is unchanged from the
 // pre-C5 services/assets.ts implementation.
 
-import { beforeEach, describe, expect, test } from "vitest";
+import { beforeEach, describe, expect, test } from "bun:test";
+
 import { createMockD1 } from "../../test-helpers/mock-d1";
 import { D1AssetsRepository } from "./assets";
 

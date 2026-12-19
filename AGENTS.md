@@ -5,13 +5,13 @@ Docs: [README](README.md) · [Docs](docs/README.md) · [Arch](docs/02-architectu
 
 ## Commands & Pitfalls
 
-- Toolchain: Bun+Turbo (no pnpm), Node 22+ (CLI), stable Rust, nightly `cargo-llvm-cov`, Chromium (`packages/ui`).
+- Toolchain: Bun 1.5.0 native (`bun check` / `bun lint` / `bun fmt` / `bun test` / `bun build --library`, configured via `bunfig.toml`, no Turbo/Biome/Vitest/pnpm), Node 22+ (CLI), stable Rust, nightly `cargo-llvm-cov`, Chromium (`packages/ui`).
 - Bindings (`packages/worker/cloudflare.config.ts`): D1 `bat-db` (`89d4d080-3f18-4a40-a118-9f97c5cce2ae`), optional `BAT_KV`, Connect DO; secrets in `packages/worker/.dev.vars`, `packages/ui/.env.local`.
 - Cloudflare CLI (`cf@1.0.0`): in `packages/worker/`, run `cf workers types --mode production`, `cf build --mode production` (Build Output v1 in `.cloudflare/output`), `cf deploy --prebuilt --dry-run --mode production`, `cf dev --mode runtime -- --host 127.0.0.1 --port 0` (via `bun run dev`), and `cf d1 migrations apply 89d4d080-3f18-4a40-a118-9f97c5cce2ae --dir packages/worker/migrations`.
 - Dev: `bun run dev` (`bat.dev.hexly.ai`, `:7025` Demo; `--mode e2e` for E2E); stop launcher before `bun run demo:reset`.
 - Run `bun run build` before L2–L4 so Worker assets exist; unset `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, `CF_API_TOKEN`.
-- Rust & cov: `bun run test:unit:coverage`; `cargo {test,clippy --locked --all-features -- -D warnings,fmt --check} --manifest-path probe/Cargo.toml`.
-- L2/L3/P1: `bun turbo test:e2e --filter=@bat/worker`, `bun run test:environments`, `bun scripts/quality/{runtime-kv,probe-integration,verify-package}.mjs`.
+- Checks & cov: `bun run check` (`fmt --check` + `lint --max-warnings=0` + `typecheck`); `bun run test:unit:coverage`; `cargo {test,clippy --locked --all-features -- -D warnings,fmt --check} --manifest-path probe/Cargo.toml`.
+- L2/L3/P1: `bun run --cwd packages/worker test:e2e`, `bun run test:environments`, `bun scripts/quality/{runtime-kv,probe-integration,verify-package}.mjs`.
 - E2E & musl: `bun run test:e2e:pw` (`:smoke`), `bun run capture:environments`; `probe/Dockerfile.build` uses `apple/container` (`--dns <ip>`).
 
 ## Invariants
@@ -35,8 +35,9 @@ Docs: [README](README.md) · [Docs](docs/README.md) · [Arch](docs/02-architectu
 
 Follows `system1-quality` ([quality-slots.yml](.github/workflows/quality-slots.yml), `quality / Z1: Gate` required on `main`).
 
-- All 12 slots enforced (`N/A`: none); TS L1 >=80% (Views excluded); Rust `cargo-llvm-cov` omits branches (80% line/fn/region).
-- Native scheduler acceptance and probe upgrades are `manual`. Hooks (`.husky/` via `bun run prepare`) stay check-only.
+- All 12 slots enforced (`N/A`: none); TS L1 uses `bun test` + `base-ci` `lcov_gate.ts` (>=90% lines/functions, no `BRF/BRH` branch records in Bun LCOV; Views and 9 pure-type/const/re-export files excluded: `shared/src/{connect,identity,metrics,tier2}.ts`, `ui/src/lib/{access,version}.ts`, `worker/src/repos/{connect-products,connect,workstations}.ts`); Rust `cargo-llvm-cov` omits branches (80% line/fn/region).
+- `bun lint` gaps vs Biome: no CSS/HTML rules (`css/*`, `html/*`), no `performance/noDelete` rule (only `eslint/no-delete-var`), and no `security/noSecrets` rule (covered by G1 `gitleaks`).
+- Native scheduler acceptance and probe upgrades are `manual`. Hooks (`.githooks/` via `git config core.hooksPath .githooks`) stay check-only.
 
 ## Resources & Isolation
 

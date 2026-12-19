@@ -1,9 +1,9 @@
 import {
 	ANIMATION_PROPS,
+	cartesianAxisProps,
 	ChartFrame,
 	ChartLegend,
 	type ChartTooltipItem,
-	cartesianAxisProps,
 	chartTooltipProps,
 	getChartColor,
 	RESPONSIVE_CONTAINER_PROPS,

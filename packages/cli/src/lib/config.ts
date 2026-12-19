@@ -4,6 +4,7 @@
 import { randomUUID } from "node:crypto";
 import { homedir } from "node:os";
 import { join } from "node:path";
+
 import { ConfigManager } from "@nocoo/base-cli";
 
 /** CLI config shape stored on disk */
@@ -24,10 +25,18 @@ const CONFIG_DIR_NAME = "bat";
 const DEFAULT_HEARTBEAT_INTERVAL = 60;
 
 /**
+ * Resolve the user's home directory, preferring HOME / USERPROFILE so Bun and
+ * Node both honor per-process home isolation in tests and shell overrides.
+ */
+export function resolveHomeDir(): string {
+	return process.env.HOME || process.env.USERPROFILE || homedir();
+}
+
+/**
  * Get the default config directory path: ~/.config/bat
  */
 export function getConfigDir(): string {
-	return join(homedir(), ".config", CONFIG_DIR_NAME);
+	return join(resolveHomeDir(), ".config", CONFIG_DIR_NAME);
 }
 
 /**

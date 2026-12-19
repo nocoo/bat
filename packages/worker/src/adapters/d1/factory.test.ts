@@ -2,8 +2,10 @@
 // to a `Repositories` bundle and that the D1 factory returns the expected
 // shape. Per docs/20-d1-to-kv-migration.md v6 §4.
 
+import { describe, expect, test } from "bun:test";
+
 import { Hono } from "hono";
-import { describe, expect, test } from "vitest";
+
 import { reposMiddleware } from "../../middleware/repos.js";
 import type { AppEnv } from "../../types.js";
 import { createD1Repositories } from "./factory.js";

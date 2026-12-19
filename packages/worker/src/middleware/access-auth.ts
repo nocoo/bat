@@ -6,6 +6,7 @@
 
 import type { Context, Next } from "hono";
 import { createLocalJWKSet, createRemoteJWKSet, jwtVerify } from "jose";
+
 import type { AppEnv } from "../types.js";
 import { isLocalhost, isMachineEndpoint } from "./entry-control.js";
 

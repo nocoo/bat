@@ -1,8 +1,10 @@
 // L2 — PATCH /api/hosts/:id/billing → manual per-host billing inputs
 
+import { describe, expect, test } from "bun:test";
+
 import type { HostDetailItem, HostOverviewItem } from "@bat/shared";
 import { hashHostId } from "@bat/shared";
-import { describe, expect, test } from "vitest";
+
 import { BASE, makeIdentityPayload, readHeaders, writeHeaders } from "./helpers";
 
 const HID = "e2e-host-billing";

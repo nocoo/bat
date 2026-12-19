@@ -1,6 +1,8 @@
-import { Hono } from "hono";
 // Handler-level tests for /api/events (list + ingest).
-import { beforeEach, describe, expect, test } from "vitest";
+import { beforeEach, describe, expect, test } from "bun:test";
+
+import { Hono } from "hono";
+
 import { createD1Repositories } from "../adapters/d1/factory";
 import { D1WebhooksRepository } from "../adapters/d1/webhooks";
 import { createMockD1 } from "../test-helpers/mock-d1";

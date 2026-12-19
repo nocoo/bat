@@ -1,9 +1,11 @@
+import { describe, expect, test } from "bun:test";
+
 import type {
 	WorkstationConnectivityPoint,
 	WorkstationRecord,
 	WorkstationReportRecord,
 } from "@bat/shared";
-import { describe, expect, test } from "vitest";
+
 import {
 	connectivityHistoryLoss,
 	describeHistory,

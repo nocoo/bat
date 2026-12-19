@@ -1,7 +1,9 @@
 // L2 — Allowed-ports CRUD per host + global listing.
 
+import { beforeAll, describe, expect, test } from "bun:test";
+
 import type { AllowedPort } from "@bat/shared";
-import { beforeAll, describe, expect, test } from "vitest";
+
 import { assertStatus, BASE, makeIdentityPayload, readHeaders, writeHeaders } from "./helpers";
 
 const HID = "e2e-ports-host";

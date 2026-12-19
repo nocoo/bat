@@ -6,6 +6,7 @@
 
 import { isWorkstationToken, WORKSTATION_BODY_MAX_BYTES } from "@bat/shared";
 import type { Context, Next } from "hono";
+
 import { ConnectFault } from "../domain/connect.js";
 import { bearerToken, hashSecret } from "../domain/workstation-token.js";
 import { readBody } from "../lib/read-body.js";

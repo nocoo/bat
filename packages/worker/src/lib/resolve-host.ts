@@ -5,6 +5,7 @@
 // the real host_id so every route can work uniformly.
 
 import { hashHostId } from "@bat/shared";
+
 import type { HostsRepository } from "../repos/types.js";
 import { loadHidTarget, storeHidTarget } from "./host-meta-cache.js";
 

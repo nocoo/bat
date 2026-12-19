@@ -1,4 +1,5 @@
 import { Hono } from "hono";
+
 import { createD1Repositories } from "./adapters/d1/factory.js";
 import { isConnectPath, isVersionedPath } from "./domain/connect.js";
 import { errorCategory } from "./lib/error-category.js";

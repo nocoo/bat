@@ -2,8 +2,10 @@
 // These helpers were untested before — split into their own sibling test file
 // so the existing monitoring.test.ts (HTTP-level integration) stays focused.
 
+import { describe, expect, test } from "bun:test";
+
 import type { HostStatus } from "@bat/shared";
-import { describe, expect, test } from "vitest";
+
 import { type AlertRow, buildAlertsByHost, formatAlerts, worstTier } from "./monitoring";
 
 const alert = (over: Partial<AlertRow>): AlertRow => ({

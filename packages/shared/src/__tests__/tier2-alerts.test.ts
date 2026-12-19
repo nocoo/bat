@@ -1,5 +1,6 @@
 // @bat/shared — Tier 2 alert rules verification
-import { describe, expect, test } from "vitest";
+import { describe, expect, test } from "bun:test";
+
 import {
 	ALL_ALERT_RULES,
 	getAlertRule,

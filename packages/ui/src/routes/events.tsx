@@ -13,6 +13,7 @@ import {
 import { AlertTriangle, ChevronLeft, ChevronRight, ScrollText } from "@nocoo/basalt/icons";
 import { useState } from "react";
 import { Link } from "react-router";
+
 import { SkeletonSummary, SkeletonTable } from "@/components/layout/page-skeleton";
 import { PageSummary, type ReadingItem } from "@/components/layout/reading";
 import { EVENTS_PAGE_SIZE, useEvents, useHosts } from "@/hooks";

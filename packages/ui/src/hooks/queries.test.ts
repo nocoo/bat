@@ -1,5 +1,6 @@
+import { afterEach, beforeEach, describe, expect, test, vi } from "bun:test";
+
 import { renderHook } from "@testing-library/react";
-import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 
 // Capture the fetcher and config passed to useSWR so we can assert on them
 // without a real network round-trip.

@@ -3,8 +3,10 @@
 
 import { createHash, randomBytes } from "node:crypto";
 import { hostname as osHostname } from "node:os";
+
 import { WORKSTATION_LIMITS } from "@bat/shared";
 import { openBrowser, performLogin } from "@nocoo/base-cli";
+
 import { error, info, success } from "../lib/output.js";
 import { exchangeLogin } from "./api.js";
 import { performHeadlessLogin } from "./headless.js";

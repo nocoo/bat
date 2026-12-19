@@ -1,6 +1,7 @@
 // bat workstation — monitor this machine with an isolated profile.
 
 import { defineCommand } from "@nocoo/base-cli";
+
 import workstationDetail from "./detail.js";
 import workstationLogin from "./login.js";
 import workstationLogout from "./logout.js";

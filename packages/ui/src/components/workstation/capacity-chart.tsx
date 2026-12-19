@@ -3,8 +3,8 @@
 // without pretending days and percent are comparable.
 
 import {
-	ChartFrame,
 	cartesianAxisProps,
+	ChartFrame,
 	chartTooltipProps,
 	GRID_PROPS,
 	RESPONSIVE_CONTAINER_PROPS,
@@ -20,11 +20,13 @@ import {
 	XAxis,
 	YAxis,
 } from "recharts";
+
 import { ChartTooltip } from "@/components/charts/chart-tooltip";
 import { chart, chartAxis } from "@/lib/palette";
 import type { CapacityPoint } from "@/lib/workstation-detail";
 import { clockLabel, uptimeDaysLabel } from "@/lib/workstation-detail";
 import { formatPercent } from "@/lib/workstation-format";
+
 import { SeriesLegend } from "./series-legend";
 
 const CPU_COLOR = chart.pink;

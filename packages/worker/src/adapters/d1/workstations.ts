@@ -12,6 +12,7 @@ import type {
 	WorkstationReportRecord,
 } from "@bat/shared";
 import { isIpv4, isPublicIp } from "@bat/shared";
+
 import { rttSummary } from "../../domain/workstation-history.js";
 import type {
 	ExchangeResult,

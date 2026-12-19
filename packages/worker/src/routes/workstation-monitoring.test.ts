@@ -2,7 +2,8 @@
 // BAT_READ_KEY can read them; BAT_WRITE_KEY, asset tokens and access sessions
 // without a key cannot.
 
-import { describe, expect, test } from "vitest";
+import { describe, expect, test } from "bun:test";
+
 import { app } from "../index.js";
 import { connectFixture, WORKSTATION_A } from "../test-helpers/connect.js";
 

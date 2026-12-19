@@ -1,7 +1,9 @@
 // Unit tests for access-auth middleware
 
+import { describe, expect, test, vi } from "bun:test";
+
 import { Hono } from "hono";
-import { describe, expect, test, vi } from "vitest";
+
 import type { AppEnv } from "../types.js";
 import { accessAuth } from "./access-auth.js";
 import { apiKeyAuth } from "./api-key.js";

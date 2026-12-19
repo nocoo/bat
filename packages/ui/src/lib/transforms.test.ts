@@ -1,5 +1,7 @@
+import { describe, expect, test } from "bun:test";
+
 import type { MetricsDataPoint } from "@bat/shared";
-import { describe, expect, test } from "vitest";
+
 import {
 	formatBytes,
 	formatBytesRate,

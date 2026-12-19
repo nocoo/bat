@@ -4,6 +4,7 @@
 // the routes (which still own the wire-DTO shape) or in `services/`.
 
 import type { BillingFields, ContractFields } from "@bat/shared";
+
 import { loadHostMeta, storeHostMeta } from "../../lib/host-meta-cache.js";
 import { publicAddressLiteral, resolvePublicAddresses } from "../../lib/public-address.js";
 import type {
@@ -11,8 +12,8 @@ import type {
 	HostInventoryUpdate,
 	HostOverviewRow,
 	HostSparklineRow,
-	HostStatusRow,
 	HostsRepository,
+	HostStatusRow,
 	HostTier2Inventory,
 } from "../../repos/types.js";
 
@@ -48,11 +49,13 @@ export class D1HostsRepository implements HostsRepository {
 				)
 				.bind(hostId, nowSeconds),
 			this.db
-				.prepare(`UPDATE tags SET owner_host_id = NULL WHERE owner_host_id = ? AND (
+				.prepare(
+					`UPDATE tags SET owner_host_id = NULL WHERE owner_host_id = ? AND (
 				EXISTS (SELECT 1 FROM host_tags WHERE tag_id = tags.id AND host_id != tags.owner_host_id)
 				OR EXISTS (SELECT 1 FROM agent_tags JOIN agents ON agents.id = agent_tags.agent_id WHERE tag_id = tags.id AND (agents.host_id IS NULL OR agents.host_id != tags.owner_host_id))
 				OR EXISTS (SELECT 1 FROM asset_tags JOIN assets ON assets.id = asset_tags.asset_id WHERE tag_id = tags.id AND (assets.host_id IS NULL OR assets.host_id != tags.owner_host_id))
-			)`)
+			)`,
+				)
 				.bind(hostId),
 			...[
 				"metrics_raw",

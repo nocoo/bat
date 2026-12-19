@@ -1,11 +1,13 @@
 // Tests for the command wrappers: parsed args → run* function contract.
 // Each command runs with an isolated HOME so no real user config is read or written.
 
+import { afterEach, beforeEach, describe, expect, test, vi } from "bun:test";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+
 import type { CommandDef } from "@nocoo/base-cli";
-import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
+
 import type { BatCliConfig } from "../lib/config.js";
 import { createConfigManager } from "../lib/config.js";
 import agent from "./agent/index.js";
@@ -14,15 +16,6 @@ import binding from "./binding/index.js";
 import service from "./service/index.js";
 
 const mockFetch = vi.fn<typeof fetch>();
-
-vi.mock("consola", () => ({
-	consola: {
-		success: vi.fn(),
-		error: vi.fn(),
-		info: vi.fn(),
-		warn: vi.fn(),
-	},
-}));
 
 let homeDir: string;
 
@@ -70,11 +63,11 @@ beforeEach(() => {
 	vi.stubEnv("USERPROFILE", homeDir);
 	mockFetch.mockReset();
 	vi.stubGlobal("fetch", mockFetch);
-	process.exitCode = undefined;
+	process.exitCode = 0;
 });
 
 afterEach(() => {
-	process.exitCode = undefined;
+	process.exitCode = 0;
 	rmSync(homeDir, { recursive: true, force: true });
 	vi.unstubAllEnvs();
 	vi.unstubAllGlobals();

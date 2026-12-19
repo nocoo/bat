@@ -1,4 +1,5 @@
-import { describe, expect, test } from "vitest";
+import { describe, expect, test } from "bun:test";
+
 import { BAT_VERSION } from "../version";
 
 describe("BAT_VERSION", () => {

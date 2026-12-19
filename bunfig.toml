@@ -1,0 +1,55 @@
+[fmt]
+useTabs = true
+printWidth = 100
+singleQuote = false
+semi = true
+sortImports = true
+ignorePatterns = [
+	"**/*.md",
+	"**/*.toml",
+	"**/*.yml",
+	"**/*.yaml",
+	"bun.lock",
+	".github/workflows/**",
+	"**/node_modules/**",
+	"**/dist/**",
+	"**/.turbo/**",
+	"**/.cache/**",
+	"**/.next/**",
+	"**/coverage/**",
+	"artifacts/environments/**",
+	"**/test-results/**",
+	"**/playwright-report/**",
+	"**/blob-report/**",
+	"**/.cloudflare/**",
+	"**/.wrangler/**",
+	"**/probe/target/**",
+	"**/.agents/**",
+	"**/.claude/**",
+	"packages/worker/static/**",
+	"packages/worker/test/e2e/baseline/__snapshots__/**",
+]
+
+[lint]
+maxWarnings = 0
+
+[lint.rules]
+"bun:test/no-focused-tests" = "error"
+"bun:test/no-disabled-tests" = "error"
+"react/no-danger" = "error"
+"typescript/no-non-null-assertion" = "error"
+"eslint/no-console" = "off"
+
+[test]
+coverageSkipTestFiles = true
+coverageReporter = ["text", "lcov"]
+coverageDir = "./coverage"
+coveragePathIgnorePatterns = [
+	"**/node_modules/**",
+	"**/dist/**",
+	"**/*.d.ts",
+	"**/*.test.ts",
+	"**/*.test.mjs",
+	"**/index.ts",
+	"**/types.ts",
+]

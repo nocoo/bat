@@ -120,12 +120,12 @@ export const runCommand: CommandExecutor = (command, args, options) =>
 
 		child.stdout?.on("data", (chunk: Buffer) => {
 			if (stdout.length < MAX_CAPTURE_BYTES) {
-				stdout += chunk.toString("utf-8");
+				stdout += chunk.toString("utf-8").slice(0, MAX_CAPTURE_BYTES - stdout.length);
 			}
 		});
 		child.stderr?.on("data", (chunk: Buffer) => {
 			if (stderr.length < MAX_CAPTURE_BYTES) {
-				stderr += chunk.toString("utf-8");
+				stderr += chunk.toString("utf-8").slice(0, MAX_CAPTURE_BYTES - stderr.length);
 			}
 		});
 

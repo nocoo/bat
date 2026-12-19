@@ -1,0 +1,21 @@
+[test]
+preload = ["./tests/happy-dom-preload.ts"]
+coverageSkipTestFiles = true
+coverageReporter = ["text", "lcov"]
+coverageDir = "./coverage"
+coveragePathIgnorePatterns = [
+	"**/node_modules/**",
+	"**/dist/**",
+	"**/*.d.ts",
+	"**/*.test.ts",
+	"**/index.ts",
+	"**/types.ts",
+	"src/components/**",
+	"src/views/**",
+	"src/pages/**",
+	"src/routes/**",
+	"src/App.tsx",
+	"src/main.tsx",
+	"src/environment.ts",
+	"tests/**",
+]

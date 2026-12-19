@@ -2,6 +2,7 @@
 // `routes/allowed-ports.ts` (the inline statements + `hostExists` helper).
 
 import { type AllowedPort, MAX_ALLOWED_PORTS_PER_HOST } from "@bat/shared";
+
 import type { PortAllowlistRepository } from "../../repos/types.js";
 
 export class D1PortAllowlistRepository implements PortAllowlistRepository {

@@ -1,6 +1,8 @@
+import { describe, expect, test } from "bun:test";
+
 import { BAT_VERSION, type LiveResponse } from "@bat/shared";
 import { Hono } from "hono";
-import { describe, expect, test } from "vitest";
+
 import type { HostsRepository } from "../repos/types";
 import type { AppEnv } from "../types";
 import { liveRoute } from "./live";

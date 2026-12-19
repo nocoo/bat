@@ -2,8 +2,10 @@
 // These use scoped keys against the isolated native Worker. Validates full round-trip through
 // the worker including route registration, body parsing, and DB operations.
 
+import { beforeAll, describe, expect, test } from "bun:test";
+
 import type { AgentItem } from "@bat/shared";
-import { beforeAll, describe, expect, test } from "vitest";
+
 import { assertStatus, BASE, makeIdentityPayload, readHeaders, writeHeaders } from "./helpers";
 
 const HOST_ID = "e2e-agents-host";

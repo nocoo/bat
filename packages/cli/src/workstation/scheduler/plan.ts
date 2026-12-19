@@ -2,9 +2,11 @@
 // Every file and command is ours only; nothing else is touched.
 
 import { existsSync, realpathSync } from "node:fs";
-import { homedir } from "node:os";
 import { join } from "node:path";
+
 import { WORKSTATION_INTERVAL_SECONDS } from "@bat/shared";
+
+import { resolveHomeDir } from "../../lib/config.js";
 import { escapeXml } from "../../lib/xml.js";
 
 export type SchedulerBackend = "launchd" | "systemd" | "cron" | "windows";
@@ -86,7 +88,7 @@ function validateContext(context: ScheduleContext): ScheduleContext {
 }
 
 export function buildScheduleContext(deps: ScheduleContextDeps = {}): ScheduleContext {
-	const home = deps.home ?? homedir();
+	const home = deps.home ?? resolveHomeDir();
 	return {
 		home,
 		nodePath: deps.nodePath ?? process.execPath,

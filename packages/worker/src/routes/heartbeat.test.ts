@@ -1,6 +1,8 @@
+import { beforeEach, describe, expect, test } from "bun:test";
+
 // Tests for POST /api/agents/heartbeat route + service
 import type { AgentHeartbeatEntry, AgentHeartbeatResponse } from "@bat/shared";
-import { beforeEach, describe, expect, test } from "vitest";
+
 import { D1AgentsRepository } from "../adapters/d1/agents.js";
 import { createD1Repositories } from "../adapters/d1/factory.js";
 import { createMockD1 } from "../test-helpers/mock-d1.js";
@@ -44,7 +46,7 @@ function makeCtx(
 				headers: { "Content-Type": "application/json" },
 			}),
 		body: (_data: unknown, status?: number) => new Response(null, { status: status ?? 200 }),
-		// biome-ignore lint/suspicious/noExplicitAny: test helper
+		// eslint-disable-next-line @typescript-eslint/no-explicit-any
 	} as any;
 }
 
@@ -661,7 +663,7 @@ describe("agentsHeartbeatRoute KV throttle wiring (Task #15 T2)", () => {
 			json: (data: unknown, status?: number) =>
 				new Response(JSON.stringify(data), { status: status ?? 200 }),
 			body: (_d: unknown, status?: number) => new Response(null, { status: status ?? 200 }),
-			// biome-ignore lint/suspicious/noExplicitAny: test helper
+			// eslint-disable-next-line @typescript-eslint/no-explicit-any
 		} as any;
 
 		const res = await agentsHeartbeatRoute(ctx);
@@ -697,7 +699,7 @@ describe("agentsHeartbeatRoute KV throttle wiring (Task #15 T2)", () => {
 			json: (data: unknown, status?: number) =>
 				new Response(JSON.stringify(data), { status: status ?? 200 }),
 			body: (_d: unknown, status?: number) => new Response(null, { status: status ?? 200 }),
-			// biome-ignore lint/suspicious/noExplicitAny: test helper
+			// eslint-disable-next-line @typescript-eslint/no-explicit-any
 		} as any;
 
 		await agentsHeartbeatRoute(ctx);

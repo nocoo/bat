@@ -1,6 +1,7 @@
 // GET /api/live — public liveness check (no auth required)
 import { BAT_VERSION, type LiveResponse } from "@bat/shared";
 import type { Context } from "hono";
+
 import type { AppEnv } from "../types.js";
 
 const bootedAt = Date.now();
@@ -8,7 +9,7 @@ const bootedAt = Date.now();
 export async function liveRoute(c: Context<AppEnv>) {
 	const timestamp = new Date().toISOString();
 	const uptime = Math.round((Date.now() - bootedAt) / 1000);
-	let database: { connected: boolean; error?: string } = { connected: false };
+	let database: { connected: boolean; error?: string };
 
 	try {
 		await c.var.repos.hosts.probe();

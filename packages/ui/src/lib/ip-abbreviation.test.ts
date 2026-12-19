@@ -1,4 +1,5 @@
-import { describe, expect, test } from "vitest";
+import { describe, expect, test } from "bun:test";
+
 import { abbreviateAddress, IP_ADDRESS_BUDGET } from "./ip-abbreviation";
 
 describe("abbreviateAddress", () => {

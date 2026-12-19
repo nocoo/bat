@@ -9,11 +9,12 @@ import { PageHeader } from "@nocoo/basalt/components/page-header";
 import { ArrowLeft } from "@nocoo/basalt/icons";
 import type { ReactNode } from "react";
 import { Link } from "react-router";
+
 import { type ReadingItem, Readings } from "@/components/layout/reading";
 import { INLINE_SEGMENT } from "@/components/layout/segment";
+import { WorkstationStatusBadge } from "@/components/workstation-status-badge";
 import { CopyableAddress } from "@/components/workstation/copyable-address";
 import { WorkstationRenameDialog } from "@/components/workstation/workstation-rename-dialog";
-import { WorkstationStatusBadge } from "@/components/workstation-status-badge";
 import { chart } from "@/lib/palette";
 import {
 	answeringSeries,

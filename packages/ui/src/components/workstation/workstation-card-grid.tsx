@@ -13,6 +13,7 @@ import { computeWorkstationStatus } from "@bat/shared";
 import { LayerCard } from "@nocoo/basalt/components/layer-card";
 import type { ReactNode } from "react";
 import { Link } from "react-router";
+
 import { WorkstationStatusBadge } from "@/components/workstation-status-badge";
 import { filledSegments, formatMemoryUsage, getValueColor } from "@/lib/host-card-format";
 import { formatCoreCount } from "@/lib/host-spec-format";

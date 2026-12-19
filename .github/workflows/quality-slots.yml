@@ -23,13 +23,18 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Setup JavaScript
-        uses: nocoo/base-ci/.github/actions/setup-js@a8a318475855b73cf5bdb642ddacb6d5dad5670c # v2026.27
+      - name: Check TypeScript types
+        uses: nocoo/base-ci/.github/actions/bun-check@75d55d94f2e58d570dac29bcda444b4ffa7b6efd # v2026.28
         with:
-          package-manager: bun
+          bun-version: "1.5.0"
           install-policy: blocked
-      - name: Record installed dependency state
-        run: bun scripts/quality/install-state.mjs --write
+          pre-command: |
+            bun scripts/quality/install-state.mjs --write
+            bun run --cwd packages/worker cf:typegen
+            bun check --no-script -p packages/shared
+            bun check --no-script -p packages/cli
+            bun check --no-script -p packages/ui
+          tsconfig: packages/worker
       - name: Setup Rust
         uses: dtolnay/rust-toolchain@6c977a6ca4077a0ceb28ffbe03f59d46e9ac8772 # v1
         with:
@@ -39,10 +44,8 @@ jobs:
         uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
         with:
           workspaces: "probe"
-      - name: Check TypeScript and Rust types
-        run: |
-          bun turbo typecheck
-          cargo check --locked --all-features --manifest-path probe/Cargo.toml
+      - name: Check Rust types
+        run: cargo check --locked --all-features --manifest-path probe/Cargo.toml
       - name: Record tested SHA
         id: tested-sha
         if: always()
@@ -59,13 +62,12 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Setup JavaScript
-        uses: nocoo/base-ci/.github/actions/setup-js@a8a318475855b73cf5bdb642ddacb6d5dad5670c # v2026.27
+      - name: Lint and format TypeScript
+        uses: nocoo/base-ci/.github/actions/bun-lint-fmt@75d55d94f2e58d570dac29bcda444b4ffa7b6efd # v2026.28
         with:
-          package-manager: bun
-          install-policy: blocked
-      - name: Record installed dependency state
-        run: bun scripts/quality/install-state.mjs --write
+          bun-version: "1.5.0"
+          install-deps: "false"
+          max-warnings: "0"
       - name: Setup Rust
         uses: dtolnay/rust-toolchain@6c977a6ca4077a0ceb28ffbe03f59d46e9ac8772 # v1
         with:
@@ -75,8 +77,6 @@ jobs:
         uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
         with:
           workspaces: "probe"
-      - name: Lint TypeScript
-        run: bun run lint
       - name: Lint Rust
         run: |
           cargo fmt --check --manifest-path probe/Cargo.toml
@@ -98,7 +98,7 @@ jobs:
         with:
           persist-credentials: false
       - name: Lint workflows
-        uses: nocoo/base-ci/.github/actions/lint-workflows@a8a318475855b73cf5bdb642ddacb6d5dad5670c # v2026.27
+        uses: nocoo/base-ci/.github/actions/lint-workflows@75d55d94f2e58d570dac29bcda444b4ffa7b6efd # v2026.28
       - name: Record tested SHA
         id: tested-sha
         if: always()
@@ -117,7 +117,7 @@ jobs:
           persist-credentials: false
           fetch-depth: 1
       - name: Scan secrets
-        uses: nocoo/base-ci/.github/actions/scan-secrets@a8a318475855b73cf5bdb642ddacb6d5dad5670c # v2026.27
+        uses: nocoo/base-ci/.github/actions/scan-secrets@75d55d94f2e58d570dac29bcda444b4ffa7b6efd # v2026.28
       - name: Record tested SHA
         id: tested-sha
         if: always()
@@ -135,7 +135,7 @@ jobs:
         with:
           persist-credentials: false
       - name: Scan dependencies
-        uses: nocoo/base-ci/.github/actions/scan-dependencies@a8a318475855b73cf5bdb642ddacb6d5dad5670c # v2026.27
+        uses: nocoo/base-ci/.github/actions/scan-dependencies@75d55d94f2e58d570dac29bcda444b4ffa7b6efd # v2026.28
         with:
           lockfiles: |
             bun.lock
@@ -157,7 +157,7 @@ jobs:
         with:
           persist-credentials: false
       - name: Setup JavaScript
-        uses: nocoo/base-ci/.github/actions/setup-js@a8a318475855b73cf5bdb642ddacb6d5dad5670c # v2026.27
+        uses: nocoo/base-ci/.github/actions/setup-js@75d55d94f2e58d570dac29bcda444b4ffa7b6efd # v2026.28
         with:
           package-manager: bun
           install-policy: blocked
@@ -230,23 +230,45 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Setup JavaScript
-        uses: nocoo/base-ci/.github/actions/setup-js@a8a318475855b73cf5bdb642ddacb6d5dad5670c # v2026.27
+      - name: Run TypeScript unit tests and aggregate LCOV gate
+        uses: nocoo/base-ci/.github/actions/bun-test@75d55d94f2e58d570dac29bcda444b4ffa7b6efd # v2026.28
         with:
-          package-manager: bun
+          bun-version: "1.5.0"
           install-policy: blocked
-      - name: Record installed dependency state
-        run: bun scripts/quality/install-state.mjs --write
-      - name: Build shared package
-        run: bun turbo build --filter=@bat/shared
-      - name: TypeScript coverage
-        run: bash scripts/check-coverage.sh --ts
-      - name: Script and environment unit tests
-        run: |
-          bun test scripts/release.test.ts scripts/probe-manifest.test.ts \
-            scripts/quality/push-range.test.ts
-          bun run test:environments:unit
-          python3 -m unittest discover -s scripts -p 'test_prune_probe_releases.py'
+          min-lines: "90"
+          min-functions: "90"
+          coverage-dir: coverage
+          source-globs: |
+            packages/shared/src/**/*.ts
+            packages/cli/src/**/*.ts
+            packages/worker/src/**/*.ts
+            packages/ui/src/lib/**/*.ts
+            packages/ui/src/hooks/**/*.ts
+            packages/ui/src/api.ts
+          exclude-globs: |
+            **/*.test.ts
+            **/*.d.ts
+            **/index.ts
+            **/types.ts
+            packages/cli/src/bat.ts
+            packages/worker/src/test-helpers/**
+            packages/shared/src/connect.ts
+            packages/shared/src/identity.ts
+            packages/shared/src/metrics.ts
+            packages/shared/src/tier2.ts
+            packages/ui/src/lib/access.ts
+            packages/ui/src/lib/version.ts
+            packages/worker/src/repos/connect-products.ts
+            packages/worker/src/repos/connect.ts
+            packages/worker/src/repos/workstations.ts
+          pre-command: |
+            bun scripts/quality/install-state.mjs --write
+            bun run --cwd packages/shared build
+          command: |
+            bash scripts/check-coverage.sh --ts
+            bun test scripts/release.test.ts scripts/probe-manifest.test.ts scripts/quality/push-range.test.ts
+            bun run test:environments:unit
+            python3 -m unittest discover -s scripts -p 'test_prune_probe_releases.py'
       - name: Record tested SHA
         id: tested-sha
         if: always()
@@ -312,7 +334,7 @@ jobs:
         with:
           persist-credentials: false
       - name: Setup JavaScript
-        uses: nocoo/base-ci/.github/actions/setup-js@a8a318475855b73cf5bdb642ddacb6d5dad5670c # v2026.27
+        uses: nocoo/base-ci/.github/actions/setup-js@75d55d94f2e58d570dac29bcda444b4ffa7b6efd # v2026.28
         with:
           package-manager: bun
           install-policy: blocked
@@ -355,7 +377,7 @@ jobs:
         with:
           persist-credentials: false
       - name: Setup JavaScript
-        uses: nocoo/base-ci/.github/actions/setup-js@a8a318475855b73cf5bdb642ddacb6d5dad5670c # v2026.27
+        uses: nocoo/base-ci/.github/actions/setup-js@75d55d94f2e58d570dac29bcda444b4ffa7b6efd # v2026.28
         with:
           package-manager: bun
           install-policy: blocked
@@ -409,7 +431,7 @@ jobs:
         with:
           persist-credentials: false
       - name: Setup JavaScript
-        uses: nocoo/base-ci/.github/actions/setup-js@a8a318475855b73cf5bdb642ddacb6d5dad5670c # v2026.27
+        uses: nocoo/base-ci/.github/actions/setup-js@75d55d94f2e58d570dac29bcda444b4ffa7b6efd # v2026.28
         with:
           package-manager: bun
           install-policy: blocked
@@ -450,7 +472,7 @@ jobs:
         with:
           persist-credentials: false
       - name: Setup JavaScript
-        uses: nocoo/base-ci/.github/actions/setup-js@a8a318475855b73cf5bdb642ddacb6d5dad5670c # v2026.27
+        uses: nocoo/base-ci/.github/actions/setup-js@75d55d94f2e58d570dac29bcda444b4ffa7b6efd # v2026.28
         with:
           package-manager: bun
           install-policy: blocked
@@ -491,14 +513,14 @@ jobs:
         with:
           persist-credentials: false
       - name: Setup JavaScript
-        uses: nocoo/base-ci/.github/actions/setup-js@a8a318475855b73cf5bdb642ddacb6d5dad5670c # v2026.27
+        uses: nocoo/base-ci/.github/actions/setup-js@75d55d94f2e58d570dac29bcda444b4ffa7b6efd # v2026.28
         with:
           package-manager: bun
           install-policy: blocked
       - name: Record installed dependency state
         run: bun scripts/quality/install-state.mjs --write
       - name: Setup Playwright
-        uses: nocoo/base-ci/.github/actions/setup-playwright@a8a318475855b73cf5bdb642ddacb6d5dad5670c # v2026.27
+        uses: nocoo/base-ci/.github/actions/setup-playwright@75d55d94f2e58d570dac29bcda444b4ffa7b6efd # v2026.28
         with:
           working-directory: packages/ui
           package-manager: bun
@@ -558,7 +580,7 @@ jobs:
         with:
           persist-credentials: false
       - name: Setup JavaScript
-        uses: nocoo/base-ci/.github/actions/setup-js@a8a318475855b73cf5bdb642ddacb6d5dad5670c # v2026.27
+        uses: nocoo/base-ci/.github/actions/setup-js@75d55d94f2e58d570dac29bcda444b4ffa7b6efd # v2026.28
         with:
           package-manager: bun
           install-policy: blocked
@@ -610,7 +632,7 @@ jobs:
     steps:
       - name: Verify all slots
         id: verify
-        uses: nocoo/base-ci/.github/actions/z1-gate@a8a318475855b73cf5bdb642ddacb6d5dad5670c # v2026.27
+        uses: nocoo/base-ci/.github/actions/z1-gate@75d55d94f2e58d570dac29bcda444b4ffa7b6efd # v2026.28
         with:
           needs-json: ${{ toJSON(needs) }}
           expected-sha: ${{ github.sha }}

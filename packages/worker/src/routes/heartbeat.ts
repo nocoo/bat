@@ -18,6 +18,7 @@ import {
 const HEARTBEAT_ALLOWED_STATUSES: readonly AgentStatus[] = ["running", "stopped"] as const;
 
 import type { Context } from "hono";
+
 import type { AppEnv } from "../types.js";
 
 export async function agentsHeartbeatRoute(c: Context<AppEnv>) {

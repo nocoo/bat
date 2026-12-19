@@ -1,10 +1,12 @@
+import { describe, expect, test, vi } from "bun:test";
+
 import { hashHostId } from "@bat/shared";
-import { describe, expect, test, vi } from "vitest";
+
 import {
 	HOST_META_TTL_SECONDS,
-	type HostMetaProjection,
 	hostHidKey,
 	hostMetaKey,
+	type HostMetaProjection,
 	invalidateHostMeta,
 	loadHidTarget,
 	loadHostMeta,

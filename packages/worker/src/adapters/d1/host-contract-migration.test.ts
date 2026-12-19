@@ -2,11 +2,12 @@
 // trio. It is additive only: nothing is copied, nothing is rewritten, and a
 // database that already carries billing data keeps it untouched.
 
+import { describe, expect, test } from "bun:test";
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
+
 import BetterSqlite3 from "better-sqlite3";
-import { describe, expect, test } from "vitest";
 
 const MIGRATION = "0037_host_contract.sql";
 const migrationsDir = fileURLToPath(new URL("../../../migrations/", import.meta.url));

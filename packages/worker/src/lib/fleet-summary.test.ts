@@ -1,5 +1,7 @@
+import { describe, expect, test } from "bun:test";
+
 import type { HostStatus } from "@bat/shared";
-import { describe, expect, test } from "vitest";
+
 import { summarizeHostStatuses } from "./fleet-summary";
 
 describe("summarizeHostStatuses", () => {
@@ -46,7 +48,7 @@ describe("summarizeHostStatuses", () => {
 	});
 
 	test("ignores unknown statuses (defensive)", () => {
-		// biome-ignore lint/suspicious/noExplicitAny: intentional unknown case
+		// eslint-disable-next-line @typescript-eslint/no-explicit-any
 		const out = summarizeHostStatuses(["healthy", "bogus" as any, "warning"]);
 		expect(out.healthy).toBe(1);
 		expect(out.warning).toBe(1);

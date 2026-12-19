@@ -1,5 +1,6 @@
 import { Check, Copy, TriangleAlert } from "@nocoo/basalt/icons";
 import { Fragment, useEffect, useRef, useState } from "react";
+
 import { abbreviateAddress } from "../lib/ip-abbreviation";
 
 type CopyState = "idle" | "copied" | "failed";

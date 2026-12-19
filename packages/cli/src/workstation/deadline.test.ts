@@ -1,6 +1,7 @@
 // Tests for the absolute probe deadline.
 
-import { afterEach, describe, expect, test, vi } from "vitest";
+import { afterEach, describe, expect, test, vi } from "bun:test";
+
 import { createDeadline, monotonicNow } from "./deadline.js";
 
 afterEach(() => {

@@ -1,6 +1,7 @@
 // GET /api/events — list events with optional host_id filter and pagination
 import type { EventItem, EventsListResponse } from "@bat/shared";
 import type { Context } from "hono";
+
 import type { AppEnv } from "../types.js";
 
 const DEFAULT_LIMIT = 30;

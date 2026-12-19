@@ -41,6 +41,7 @@ import {
 } from "@nocoo/basalt/icons";
 import { useEffect, useRef, useState } from "react";
 import useSWR from "swr";
+
 import { INLINE_SEGMENT } from "@/components/layout/segment";
 import { useWorkstations } from "@/hooks";
 import {
@@ -230,6 +231,7 @@ export function ConnectPage() {
 		window.addEventListener("blur", hide);
 		document.addEventListener("visibilitychange", visibility);
 		return () => {
+			// eslint-disable-next-line react-hooks/exhaustive-deps
 			generation.current++;
 			window.removeEventListener("blur", hide);
 			document.removeEventListener("visibilitychange", visibility);

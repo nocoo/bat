@@ -1,8 +1,9 @@
 import { CONNECT_API_ORIGIN, CONNECT_LIMITS } from "@bat/shared";
 import type { Context, Next } from "hono";
+
 import {
-	ConnectFault,
 	configuredManager,
+	ConnectFault,
 	fingerprint,
 	isConnectPath,
 	isVersionedPath,

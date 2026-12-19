@@ -3,6 +3,7 @@
 // Lives in `lib/` (not in the component file) so the rules can be unit-tested
 // without rendering React, and so the View stays presentation-only (MVVM).
 import type { SparklinePoint } from "@bat/shared";
+
 import { chart } from "./palette";
 
 // ---------------------------------------------------------------------------

@@ -1,8 +1,10 @@
 // L2 — Agent Heartbeat E2E
 // Validates heartbeat flow: create, update, mark-missing, source_key isolation.
 
+import { afterAll, beforeAll, describe, expect, test } from "bun:test";
+
 import type { AgentHeartbeatResponse, AgentItem } from "@bat/shared";
-import { afterAll, beforeAll, describe, expect, test } from "vitest";
+
 import { assertStatus, BASE, readHeaders, writeHeaders } from "./helpers";
 
 const SUFFIX = Date.now().toString(36);

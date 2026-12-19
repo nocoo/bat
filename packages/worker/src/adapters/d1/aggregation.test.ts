@@ -1,4 +1,5 @@
-import { beforeEach, describe, expect, test, vi } from "vitest";
+import { beforeEach, describe, expect, test, vi } from "bun:test";
+
 import { createMockD1 } from "../../test-helpers/mock-d1";
 import { D1AggregationRepository } from "./aggregation";
 

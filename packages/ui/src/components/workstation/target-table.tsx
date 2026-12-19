@@ -13,6 +13,7 @@ import {
 	TableRow,
 } from "@nocoo/basalt/components/table";
 import { Link } from "react-router";
+
 import { LineChart } from "@/components/charts/line-chart";
 import type { TargetRow } from "@/lib/workstation-detail";
 import { statusColor, statusLabel } from "@/lib/workstation-detail";

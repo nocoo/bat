@@ -2,6 +2,7 @@
 // PID file lives at ~/.config/bat/bat.pid by default.
 
 import { existsSync, readFileSync, unlinkSync, writeFileSync } from "node:fs";
+
 import { getConfigDir } from "./config.js";
 
 const PID_FILENAME = "bat.pid";

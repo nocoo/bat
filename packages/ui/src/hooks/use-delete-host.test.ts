@@ -1,6 +1,7 @@
-import { type HostOverviewItem, hashHostId } from "@bat/shared";
+import { beforeEach, describe, expect, test, vi } from "bun:test";
+
+import { hashHostId, type HostOverviewItem } from "@bat/shared";
 import { act, renderHook } from "@testing-library/react";
-import { beforeEach, describe, expect, test, vi } from "vitest";
 
 const { deleteHostMock, mutateMock } = vi.hoisted(() => ({
 	deleteHostMock: vi.fn(),

@@ -1,7 +1,8 @@
 // Tests for native system collection.
 
+import { afterEach, describe, expect, test, vi } from "bun:test";
 import type { NetworkInterfaceInfo } from "node:os";
-import { afterEach, describe, expect, test, vi } from "vitest";
+
 import {
 	collectDisks,
 	collectIdentity,

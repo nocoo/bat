@@ -3,6 +3,7 @@
 // is kept private to the adapter.
 
 import type { AssetItem, AssetRow } from "@bat/shared";
+
 import type { AssetsRepository } from "../../repos/types.js";
 
 interface TagRef {

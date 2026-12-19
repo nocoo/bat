@@ -1,4 +1,5 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "bun:test";
+
 import { DEFAULT_RETENTION_DAYS, parseRetentionDays, RETENTION_OPTIONS } from "../settings.js";
 
 describe("settings", () => {

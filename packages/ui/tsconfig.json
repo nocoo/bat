@@ -17,7 +17,8 @@
 		"noFallthroughCasesInSwitch": true,
 		"paths": {
 			"@/*": ["./src/*"]
-		}
+		},
+		"types": ["bun", "react", "react-dom"]
 	},
 	"include": ["src"]
 }

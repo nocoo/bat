@@ -1,7 +1,8 @@
+import { afterEach, beforeEach, describe, expect, test, vi } from "bun:test";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
+
 import { describeLimit, runWorkstationDetail } from "./detail.js";
 import type { WorkstationCredential } from "./store.js";
 import { getWorkstationPaths, writeCredential } from "./store.js";
@@ -280,7 +281,7 @@ describe("runWorkstationDetail", () => {
 			command: "",
 		} as never);
 		expect(process.exitCode).toBe(1);
-		process.exitCode = previous;
+		process.exitCode = previous ?? 0;
 	});
 
 	test("rejects an out-of-range limit before any request", async () => {

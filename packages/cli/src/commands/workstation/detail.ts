@@ -1,6 +1,7 @@
 // bat workstation detail — read back this machine's newest probe results.
 
 import { defineCommand } from "@nocoo/base-cli";
+
 import { runWorkstationDetail } from "../../workstation/detail.js";
 import { getWorkstationPaths, type WorkstationPaths } from "../../workstation/store.js";
 

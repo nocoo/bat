@@ -1,7 +1,9 @@
+import { afterEach, describe, expect, test, vi } from "bun:test";
+
 import type { ConnectToken } from "@bat/shared";
-import { afterEach, describe, expect, test, vi } from "vitest";
-import { D1ConnectRepository } from "../adapters/d1/connect.js";
+
 import { D1ConnectProductsRepository } from "../adapters/d1/connect-products.js";
+import { D1ConnectRepository } from "../adapters/d1/connect.js";
 import { app } from "../index.js";
 import { connectFixture, SERVER_A, SERVER_B, WORKSTATION_A } from "../test-helpers/connect.js";
 

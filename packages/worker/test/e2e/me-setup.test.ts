@@ -1,6 +1,7 @@
 // L2 — /api/me + /api/setup (auxiliary read endpoints used by the UI shell).
 
-import { describe, expect, test } from "vitest";
+import { describe, expect, test } from "bun:test";
+
 import { BASE } from "./helpers";
 
 describe("L2: me + setup", () => {

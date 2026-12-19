@@ -11,6 +11,7 @@
 
 import { CLI_TOKEN_LABEL_MAX_LENGTH } from "@bat/shared";
 import type { Context } from "hono";
+
 import { generateCliToken, hashToken } from "../domain/cli-token.js";
 import type { AppEnv } from "../types.js";
 

@@ -1,8 +1,9 @@
+import { describe, expect, test } from "bun:test";
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
+
 import BetterSqlite3 from "better-sqlite3";
-import { describe, expect, test } from "vitest";
 
 const MIGRATION = "0039_slim_storage.sql";
 const migrationsDir = fileURLToPath(new URL("../../../migrations/", import.meta.url));

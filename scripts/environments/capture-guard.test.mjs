@@ -1,4 +1,5 @@
 import { describe, expect, test } from "bun:test";
+
 import { guardBrowserRequest, isProductionUrl, productionHostname } from "./capture-guard.mjs";
 
 function fakeRoute(url) {

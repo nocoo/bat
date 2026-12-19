@@ -11,6 +11,7 @@ import {
 } from "@nocoo/basalt/components/table";
 import { Activity } from "@nocoo/basalt/icons";
 import { useMemo, useState } from "react";
+
 import {
 	cpuColor,
 	filterProcesses,

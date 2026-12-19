@@ -1,6 +1,7 @@
 // L2 — Settings CRUD (GET / PUT /api/settings)
 
-import { afterEach, describe, expect, test } from "vitest";
+import { afterEach, describe, expect, test } from "bun:test";
+
 import { BASE, readHeaders, writeHeaders } from "./helpers";
 
 describe("L2: settings CRUD", () => {

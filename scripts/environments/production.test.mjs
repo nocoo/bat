@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+
 import { authenticateProd } from "./production.mjs";
 
 test("cached user token stays server-side and verifies the fixed production target", async () => {

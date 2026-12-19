@@ -1,6 +1,7 @@
 import type { WorkstationRecord } from "@bat/shared";
 import { useRef, useState } from "react";
 import { useSWRConfig } from "swr";
+
 import { deleteWorkstationAPI } from "../api";
 
 export function useDeleteWorkstation(id: string) {

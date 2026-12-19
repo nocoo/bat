@@ -1,8 +1,10 @@
 // L2 — Webhooks CRUD + Events ingest (kept together because event ingest tests
 // depend on the webhook token created in setup).
 
+import { beforeAll, describe, expect, test } from "bun:test";
+
 import type { EventsListResponse, WebhookConfig } from "@bat/shared";
-import { beforeAll, describe, expect, test } from "vitest";
+
 import { assertStatus, BASE, makeIdentityPayload, readHeaders, writeHeaders } from "./helpers";
 
 const HID = "e2e-wh-host";

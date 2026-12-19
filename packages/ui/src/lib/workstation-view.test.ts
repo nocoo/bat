@@ -1,4 +1,5 @@
-import { describe, expect, test } from "vitest";
+import { describe, expect, test } from "bun:test";
+
 import { isWorkstationsView, loadWorkstationsView, saveWorkstationsView } from "./workstation-view";
 
 function memoryStorage(initial: Record<string, string> = {}): Storage {

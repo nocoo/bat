@@ -3,21 +3,7 @@ import { CONNECT_LIMITS, type ConnectScope, type ConnectToken, isUuid } from "@b
 export class ConnectFault extends Error {
 	constructor(
 		public readonly status:
-			| 400
-			| 401
-			| 403
-			| 404
-			| 409
-			| 412
-			| 413
-			| 415
-			| 422
-			| 428
-			| 429
-			| 500
-			| 501
-			| 503
-			| 504,
+			400 | 401 | 403 | 404 | 409 | 412 | 413 | 415 | 422 | 428 | 429 | 500 | 501 | 503 | 504,
 		public readonly code: string,
 		message: string,
 	) {

@@ -16,8 +16,8 @@ import {
 	formatResetDayLong,
 	formatTrafficQuotaGb,
 	hashHostId,
-	type RenewalTone,
 	renewalBadgeLabel,
+	type RenewalTone,
 	renewalTone,
 } from "@bat/shared";
 import { Button } from "@nocoo/basalt/components/button";
@@ -46,6 +46,7 @@ import {
 } from "@nocoo/basalt/icons";
 import * as React from "react";
 import { Link } from "react-router";
+
 import { LineChart } from "@/components/charts/line-chart";
 import { FleetCostTotal } from "@/components/host/fleet-cost-total";
 import { hostStatusLabel, StatusBadge } from "@/components/status-badge";

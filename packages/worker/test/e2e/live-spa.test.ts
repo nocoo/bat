@@ -1,7 +1,8 @@
 // L2 — root SPA + /api/live
 // See test/e2e/global-setup.ts for boot semantics.
 
-import { describe, expect, test } from "vitest";
+import { describe, expect, test } from "bun:test";
+
 import { BASE } from "./helpers";
 
 describe("L2: SPA root + live", () => {

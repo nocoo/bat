@@ -12,48 +12,67 @@ case "$mode" in
 		;;
 esac
 
-ts_threshold="${TS_THRESHOLD:-80}"
+ts_threshold="${TS_THRESHOLD:-90}"
 rust_threshold="${RUST_THRESHOLD:-80}"
 failed=0
 
-check_ts_coverage() {
-	local pkg_dir="$1"
+run_ts_suite() {
+	local pkg="$1"
 	local label="$2"
+	local pkg_dir="packages/${pkg}"
 	local output
-	if ! command -v npx >/dev/null 2>&1; then
-		echo "npx is required for TypeScript coverage" >&2
-		return 1
-	fi
-	if ! command -v node >/dev/null 2>&1; then
-		echo "node is required to read the coverage summary" >&2
-		return 1
-	fi
-	if ! output=$(cd "$pkg_dir" && npx --no-install vitest run --coverage 2>&1); then
-		echo "✘ ${label}: unit tests or configured coverage thresholds failed"
+	rm -rf "${pkg_dir}/coverage"
+	if ! output=$(cd "$pkg_dir" && bun test --coverage --coverage-reporter=text --coverage-reporter=lcov --coverage-dir=coverage src 2>&1); then
+		echo "✘ ${label}: unit tests failed"
 		echo "$output"
 		return 1
 	fi
-	local summary="$pkg_dir/coverage/coverage-summary.json"
-	if [ ! -f "$summary" ]; then
-		echo "✘ ${label}: no coverage summary at $summary" >&2
+	if [ ! -f "${pkg_dir}/coverage/lcov.info" ]; then
+		echo "✘ ${label}: missing ${pkg_dir}/coverage/lcov.info" >&2
 		echo "$output"
 		return 1
 	fi
-	local coverage
-	coverage=$(node -e '
-		const fs = require("node:fs");
-		const summary = JSON.parse(fs.readFileSync(process.argv[1], "utf8"));
-		process.stdout.write(String(summary.total.lines.pct));
-	' "$summary")
-	if [ -z "$coverage" ]; then
-		echo "✘ ${label}: coverage summary has no line percentage" >&2
-		return 1
-	fi
-	if ! awk -v value="$coverage" -v threshold="$ts_threshold" 'BEGIN { exit !(value >= threshold) }'; then
-		echo "✘ ${label}: line coverage ${coverage}% < ${ts_threshold}%"
-		return 1
-	fi
-	echo "✔ ${label}: line coverage ${coverage}% ≥ ${ts_threshold}%"
+	echo "✔ ${label}: unit tests passed"
+}
+
+merge_and_check_ts_lcov() {
+	mkdir -p coverage
+	bun -e '
+		import { existsSync, readFileSync, writeFileSync } from "node:fs";
+		const threshold = Number(process.argv[1]);
+		const pkgs = ["shared", "cli", "ui", "worker"];
+		const out: string[] = [];
+		let lf = 0, lh = 0, fnf = 0, fnh = 0;
+		for (const pkg of pkgs) {
+			const file = `packages/${pkg}/coverage/lcov.info`;
+			if (!existsSync(file)) throw new Error(`missing ${file}`);
+			const text = readFileSync(file, "utf8");
+			let keep = false;
+			for (const raw of text.split(/\r?\n/)) {
+				if (raw.startsWith("SF:")) {
+					const sf = raw.slice(3).trim().replace(/^\.\//, "");
+					keep = !sf.startsWith("../") && !sf.startsWith("/");
+					if (keep) out.push(`SF:packages/${pkg}/${sf}`);
+					continue;
+				}
+				if (!keep) continue;
+				if (raw.startsWith("LF:")) lf += Number(raw.slice(3)) || 0;
+				else if (raw.startsWith("LH:")) lh += Number(raw.slice(3)) || 0;
+				else if (raw.startsWith("FNF:")) fnf += Number(raw.slice(4)) || 0;
+				else if (raw.startsWith("FNH:")) fnh += Number(raw.slice(4)) || 0;
+				if (raw.length > 0) out.push(raw);
+			}
+		}
+		writeFileSync("coverage/lcov.info", `${out.join("\n")}\n`, "utf8");
+		const linesPct = lf === 0 ? 0 : (lh / lf) * 100;
+		const funcsPct = fnf === 0 ? 0 : (fnh / fnf) * 100;
+		console.log(`TS aggregate LCOV: lines ${linesPct.toFixed(2)}% (${lh}/${lf}), functions ${funcsPct.toFixed(2)}% (${fnh}/${fnf})`);
+		if (lf === 0 || linesPct < threshold || fnf === 0 || funcsPct < threshold) {
+			console.error(`✘ TS aggregate coverage below ${threshold}%`);
+			process.exit(1);
+		}
+		console.log(`✔ TS aggregate coverage >= ${threshold}%`);
+	' "$ts_threshold"
 }
 
 check_rust_coverage() {
@@ -81,19 +100,22 @@ check_rust_coverage() {
 }
 
 if [ "$run_ts" = 1 ]; then
-	check_ts_coverage packages/shared "@bat/shared" || failed=1
+	run_ts_suite shared "@bat/shared" || failed=1
 	ts_logs=$(mktemp -d "${TMPDIR:-/tmp}/bat-ts-cov-XXXXXX")
-	check_ts_coverage packages/worker "@bat/worker" >"$ts_logs/worker.log" 2>&1 &
+	run_ts_suite worker "@bat/worker" >"$ts_logs/worker.log" 2>&1 &
 	pid_worker=$!
 	(
-		check_ts_coverage packages/ui "@bat/ui" || exit 1
-		check_ts_coverage packages/cli "@nocoo/bat" || exit 1
+		run_ts_suite ui "@bat/ui" || exit 1
+		run_ts_suite cli "@nocoo/bat" || exit 1
 	) >"$ts_logs/ui-cli.log" 2>&1 &
 	pid_ui_cli=$!
 	wait "$pid_worker" || failed=1
 	wait "$pid_ui_cli" || failed=1
 	cat "$ts_logs/worker.log" "$ts_logs/ui-cli.log"
 	rm -rf "$ts_logs"
+	if [ "$failed" = 0 ]; then
+		merge_and_check_ts_lcov || failed=1
+	fi
 fi
 
 if [ "$run_rust" = 1 ]; then

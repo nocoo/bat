@@ -2,6 +2,7 @@
 import type { HostDetailItem } from "@bat/shared";
 import { hashHostId } from "@bat/shared";
 import type { Context } from "hono";
+
 import { extractRootDiskPct, extractRootDiskTotalBytes, safeParse } from "../lib/json-helpers.js";
 import { resolveHostIdByHash } from "../lib/resolve-host.js";
 import { deriveHostStatus } from "../services/status.js";

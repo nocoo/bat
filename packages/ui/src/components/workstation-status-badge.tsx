@@ -1,5 +1,6 @@
 import type { WorkstationStatus } from "@bat/shared";
 import { TagBadge, type TagColor } from "@nocoo/basalt/components/tag-badge";
+
 import { workstationStatusLabel } from "@/lib/workstation-format";
 
 const TONE: Record<WorkstationStatus, TagColor> = {

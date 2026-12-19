@@ -5,6 +5,7 @@
 import type { AgentHeartbeatBody, AgentHeartbeatResponse } from "@bat/shared";
 import type { ConfigManager } from "@nocoo/base-cli";
 import { defineCommand } from "@nocoo/base-cli";
+
 import type { BatCliConfig } from "../../lib/config.js";
 import { createConfigManager, getHeartbeatInterval, validateConfig } from "../../lib/config.js";
 import { AuthError, HttpClient, NetworkError } from "../../lib/http.js";

@@ -1,6 +1,8 @@
+import { beforeEach, describe, expect, test } from "bun:test";
+
 // Tests for Binding CRUD + Map/Overview routes
 import { hashHostId } from "@bat/shared";
-import { beforeEach, describe, expect, test } from "vitest";
+
 import { createD1Repositories } from "../adapters/d1/factory.js";
 import { createMockD1 } from "../test-helpers/mock-d1.js";
 import {
@@ -40,7 +42,7 @@ function makeCtx(
 				headers: { "Content-Type": "application/json" },
 			}),
 		body: (_data: unknown, status?: number) => new Response(null, { status: status ?? 200 }),
-		// biome-ignore lint/suspicious/noExplicitAny: test helper
+		// eslint-disable-next-line @typescript-eslint/no-explicit-any
 	} as any;
 }
 

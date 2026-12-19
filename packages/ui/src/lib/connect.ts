@@ -1,4 +1,5 @@
 import type { ConnectScope, ConnectToken } from "@bat/shared";
+
 import { environmentUrl } from "../environment";
 
 export async function connectRequest<T>(

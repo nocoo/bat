@@ -6,6 +6,7 @@
 
 import type { WorkstationTargetsResponse } from "@bat/shared";
 import { isWorkstationToken } from "@bat/shared";
+
 import type { BatCliConfig } from "./lib/config.js";
 import { validateConfig } from "./lib/config.js";
 import { AuthError, NetworkError } from "./lib/http.js";

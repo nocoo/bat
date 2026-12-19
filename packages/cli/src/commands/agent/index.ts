@@ -2,6 +2,7 @@
 // Subcommands: list, create, update, delete, heartbeat, tags
 
 import { defineCommand } from "@nocoo/base-cli";
+
 import agentCreate from "./create.js";
 import agentDelete from "./delete.js";
 import agentHeartbeat from "./heartbeat.js";

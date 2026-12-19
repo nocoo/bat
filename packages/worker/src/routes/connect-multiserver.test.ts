@@ -1,6 +1,8 @@
+import { describe, expect, test, vi } from "bun:test";
+
 import type { ConnectToken } from "@bat/shared";
 import { Validator } from "@cfworker/json-schema";
-import { describe, expect, test, vi } from "vitest";
+
 import { CONNECT_SCHEMAS, connectManagementOpenApi } from "../domain/connect-contract.js";
 import { app } from "../index.js";
 import { connectFixture, SERVER_A, SERVER_B } from "../test-helpers/connect.js";

@@ -2,6 +2,7 @@
 // Subcommands: list, create, delete
 
 import { defineCommand } from "@nocoo/base-cli";
+
 import bindingCreate from "./create.js";
 import bindingDelete from "./delete.js";
 import bindingList from "./list.js";

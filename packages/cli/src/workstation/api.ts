@@ -19,6 +19,7 @@ import {
 	type WorkstationReportsResponse,
 	type WorkstationTargetsResponse,
 } from "@bat/shared";
+
 import { ApiError, HttpClient, NetworkError } from "../lib/http.js";
 import { isExpectedWorkerUrl, type WorkstationOrigins } from "./origins.js";
 import type { WorkstationCredential } from "./store.js";
@@ -144,7 +145,7 @@ export async function uploadReport(
 		} catch (err) {
 			lastError = err;
 			if (err instanceof ApiError && err.status === 409) {
-				throw new Error("report_id was already used with different content (409)");
+				throw new Error("report_id was already used with different content (409)", { cause: err });
 			}
 			if (!isRetryable(err) || attempt === attempts - 1) {
 				break;
@@ -178,7 +179,7 @@ export async function revokeWorkstationKey(
 		await client.post<unknown>("/api/workstation-probe/revoke");
 	} catch (err) {
 		if (err instanceof ApiError && err.status === 404) {
-			throw new Error("the server does not support key revocation (404)");
+			throw new Error("the server does not support key revocation (404)", { cause: err });
 		}
 		throw err;
 	}

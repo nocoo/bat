@@ -1,7 +1,8 @@
-import { describe, expect, test } from "vitest";
+import { describe, expect, test } from "bun:test";
+
 import {
-	ALL_ALERT_RULES,
 	type AlertSeverity,
+	ALL_ALERT_RULES,
 	getAlertRule,
 	getAlertRuleLabel,
 	TIER1_ALERT_RULES,

@@ -1,4 +1,5 @@
 import type { Context } from "hono";
+
 import { resolveHostRecord } from "../lib/resolve-host.js";
 import type { AppEnv } from "../types.js";
 

@@ -4,8 +4,10 @@
 // projection with named-as aliases, atomic host-upsert + metrics_raw
 // insert with idempotent `(host_id, ts)`.
 
+import { beforeEach, describe, expect, test } from "bun:test";
+
 import type { MetricsPayload } from "@bat/shared";
-import { beforeEach, describe, expect, test } from "vitest";
+
 import { createMockD1 } from "../../test-helpers/mock-d1";
 import { D1MetricsRepository } from "./metrics";
 

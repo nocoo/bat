@@ -1,4 +1,5 @@
 import { describe, expect, test } from "bun:test";
+
 import { buildProbeManifest, parseChecksum } from "./probe-manifest.mjs";
 
 const digest = "a".repeat(64);

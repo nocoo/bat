@@ -5,6 +5,7 @@
 // POST /api/webhooks/:id/regenerate — regenerate token
 import type { WebhookConfig, WebhookConfigRow } from "@bat/shared";
 import type { Context } from "hono";
+
 import type { AppEnv } from "../types.js";
 
 /**

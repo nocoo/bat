@@ -6,6 +6,7 @@
 import { LayerCard } from "@nocoo/basalt/components/layer-card";
 import { Skeleton as BasaltSkeleton } from "@nocoo/basalt/components/skeleton";
 import type * as React from "react";
+
 import { cn } from "@/lib/utils";
 
 function Skeleton({ className, style, ...props }: React.ComponentProps<"div">) {

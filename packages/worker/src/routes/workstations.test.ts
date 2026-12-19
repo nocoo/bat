@@ -1,6 +1,8 @@
+import { afterEach, describe, expect, test, vi } from "bun:test";
+
 import type { WorkstationReportInput } from "@bat/shared";
 import { Hono } from "hono";
-import { afterEach, describe, expect, test, vi } from "vitest";
+
 import { createD1Repositories } from "../adapters/d1/factory";
 import { hashSecret, pkceChallenge } from "../domain/workstation-token";
 import { app as publicApp } from "../index";

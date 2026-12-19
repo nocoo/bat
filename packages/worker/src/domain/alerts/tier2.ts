@@ -5,6 +5,7 @@
 // Removed: #12 security_updates, #15 reboot_required (updates collector deleted)
 
 import { DEFAULT_PUBLIC_PORT_ALLOWLIST, TIER2_THRESHOLDS, type Tier2Payload } from "@bat/shared";
+
 import type { AlertEvalResult } from "./types.js";
 
 export type { AlertEvalResult, AlertSeverity } from "./types.js";

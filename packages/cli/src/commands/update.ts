@@ -2,6 +2,7 @@
 
 import { BAT_VERSION } from "@bat/shared";
 import { defineCommand } from "@nocoo/base-cli";
+
 import { error, info, success, warn } from "../lib/output.js";
 import { installUpdate, planUpdate, type UpdateDeps } from "../update.js";
 

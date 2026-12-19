@@ -1,6 +1,7 @@
 // bat workstation login — PKCE browser authorization plus machine exchange.
 
 import { defineCommand } from "@nocoo/base-cli";
+
 import { error } from "../../lib/output.js";
 import { runWorkstationLogin } from "../../workstation/login.js";
 import { resolveOrigins } from "../../workstation/origins.js";

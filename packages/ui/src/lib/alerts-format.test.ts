@@ -1,5 +1,7 @@
+import { describe, expect, test } from "bun:test";
+
 import type { AlertItem } from "@bat/shared";
-import { describe, expect, test } from "vitest";
+
 import { formatRelativeTime, severityColorClass, sortAlertsBySeverity } from "./alerts-format";
 
 const a = (severity: AlertItem["severity"], triggered_at: number, rule_id = "r"): AlertItem => ({

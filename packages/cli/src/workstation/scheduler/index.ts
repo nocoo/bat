@@ -4,6 +4,7 @@
 
 import { existsSync, mkdirSync, readFileSync, rmSync, unlinkSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
+
 import { hasManagedCron, installCron, removeCron } from "./cron.js";
 import type { CommandExecutor } from "./exec.js";
 import {
@@ -295,6 +296,7 @@ export async function installSchedule(
 			} catch (restoreErr) {
 				throw new Error(
 					`${(err as Error).message}; restoring the previous task also failed: ${(restoreErr as Error).message}`,
+					{ cause: restoreErr },
 				);
 			}
 		} else if (previous.length > 0) {

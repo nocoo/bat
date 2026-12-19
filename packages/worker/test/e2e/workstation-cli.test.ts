@@ -6,11 +6,12 @@
 // conflict handling, and key revocation through logout. No browser is opened,
 // no system scheduler or ACL is touched, and no production credentials are used.
 
+import { describe, expect, test } from "bun:test";
 import { randomUUID } from "node:crypto";
 import { existsSync, mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { describe, expect, test } from "vitest";
+
 import { runLogoutCommand } from "../../../cli/src/commands/workstation/logout.js";
 import { fetchTargets } from "../../../cli/src/workstation/api.js";
 import { performWorkstationLogin } from "../../../cli/src/workstation/login.js";

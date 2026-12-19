@@ -1,7 +1,9 @@
 // L2 — Tags CRUD + host tag association.
 
+import { beforeAll, describe, expect, test } from "bun:test";
+
 import type { HostTag, TagItem } from "@bat/shared";
-import { beforeAll, describe, expect, test } from "vitest";
+
 import { assertStatus, BASE, makeIdentityPayload, readHeaders, writeHeaders } from "./helpers";
 
 const HID = "e2e-tags-host";

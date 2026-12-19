@@ -1,9 +1,10 @@
 // Tests for schedule installation, removal and inspection.
 
+import { afterEach, beforeEach, describe, expect, test, vi } from "bun:test";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
+
 import { CRON_BEGIN, CRON_END } from "./cron.js";
 import type { CommandExecutor, ExecOptions, ExecResult } from "./exec.js";
 import {

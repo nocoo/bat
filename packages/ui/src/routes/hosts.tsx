@@ -13,6 +13,7 @@ import { ToggleGroup, ToggleGroupItem } from "@nocoo/basalt/components/toggle-gr
 import { AlertTriangle, LayoutGrid, Server, Table2 } from "@nocoo/basalt/icons";
 import { useCallback, useMemo, useState } from "react";
 import { Link } from "react-router";
+
 import { FleetCostTotal } from "@/components/host/fleet-cost-total";
 import { HostCardGrid } from "@/components/host/host-card-grid";
 import { HostTable } from "@/components/host/host-table";

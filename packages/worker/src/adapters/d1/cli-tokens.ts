@@ -3,6 +3,7 @@
 // (`generateCliToken`, `hashToken`) live in `domain/cli-token.ts`.
 
 import type { CliTokenRow, CliTokenScope } from "@bat/shared";
+
 import type { CliTokensRepository } from "../../repos/types.js";
 
 export class D1CliTokensRepository implements CliTokensRepository {

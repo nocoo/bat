@@ -1,10 +1,12 @@
+import { describe, expect, it } from "bun:test";
+
 import type {
 	WorkstationConnectivity,
 	WorkstationConnectivityHistory,
 	WorkstationConnectivityPoint,
 	WorkstationMetricPoint,
 } from "@bat/shared";
-import { describe, expect, it } from "vitest";
+
 import {
 	answeringSeries,
 	buildTargetRows,

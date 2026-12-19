@@ -1,6 +1,7 @@
 // GET /api/fleet/status — fleet health overview (requires BAT_READ_KEY)
 import { BAT_VERSION, type HealthResponse, type HostStatus } from "@bat/shared";
 import type { Context } from "hono";
+
 import { summarizeHostStatuses } from "../lib/fleet-summary.js";
 import { deriveHostStatus } from "../services/status.js";
 import type { AppEnv } from "../types.js";

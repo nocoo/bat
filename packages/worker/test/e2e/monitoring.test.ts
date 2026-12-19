@@ -2,7 +2,8 @@
 // All four require BAT_READ_KEY; localhost still bypasses key auth so we
 // only assert shape, not auth chain (auth chain is in api-key.test.ts).
 
-import { describe, expect, test } from "vitest";
+import { describe, expect, test } from "bun:test";
+
 import { BASE, readHeaders } from "./helpers";
 
 describe("L2: monitoring endpoints", () => {

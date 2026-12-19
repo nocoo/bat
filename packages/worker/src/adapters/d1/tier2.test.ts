@@ -2,8 +2,10 @@
 // `services/tier2-metrics.ts`. The pure shaper `rowToTier2Snapshot`
 // continues to be exercised by `services/tier2-metrics.test.ts`.
 
+import { beforeEach, describe, expect, test } from "bun:test";
+
 import type { Tier2Payload } from "@bat/shared";
-import { beforeEach, describe, expect, test } from "vitest";
+
 import { createMockD1 } from "../../test-helpers/mock-d1";
 import { D1Tier2Repository } from "./tier2";
 

@@ -26,6 +26,7 @@ import type {
 } from "@bat/shared";
 import useSWR, { type SWRConfiguration } from "swr";
 import useSWRInfinite from "swr/infinite";
+
 import { getAPI } from "../api";
 import { mergeMetricPages } from "../lib/workstation-format";
 

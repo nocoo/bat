@@ -1,5 +1,7 @@
-import { type HostOverviewItem, hashHostId } from "@bat/shared";
-import { expect, test } from "vitest";
+import { expect, test } from "bun:test";
+
+import { hashHostId, type HostOverviewItem } from "@bat/shared";
+
 import {
 	BASE,
 	makeIdentityPayload,

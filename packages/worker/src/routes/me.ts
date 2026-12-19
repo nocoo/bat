@@ -3,6 +3,7 @@
 // Name + avatar are filled from the public author profile when the email hashes.
 
 import type { Context } from "hono";
+
 import { fetchAuthorProfile } from "../lib/author-profile.js";
 import type { AppEnv } from "../types.js";
 

@@ -2,6 +2,7 @@
 // Subcommands: list, create, update, delete, tags
 
 import { defineCommand } from "@nocoo/base-cli";
+
 import assetCreate from "./create.js";
 import assetDelete from "./delete.js";
 import assetList from "./list.js";

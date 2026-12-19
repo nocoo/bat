@@ -1,6 +1,7 @@
 // Tests for HTTP client
 
-import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, test, vi } from "bun:test";
+
 import { ApiError, AuthError, HttpClient, NetworkError } from "./http.js";
 
 // Mock fetch globally

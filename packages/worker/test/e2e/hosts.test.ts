@@ -1,8 +1,10 @@
 // L2 — GET /api/alerts, GET /api/hosts/:id, host inventory merge
 
+import { describe, expect, test } from "bun:test";
+
 import type { AlertItem, HostDetailItem, HostOverviewItem } from "@bat/shared";
 import { hashHostId } from "@bat/shared";
-import { describe, expect, test } from "vitest";
+
 import { BASE, makeIdentityPayload, readHeaders, writeHeaders } from "./helpers";
 
 const HID = "e2e-hosts-inv";

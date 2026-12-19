@@ -15,6 +15,7 @@ import {
 } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+
 import workerConfig from "../../packages/worker/cloudflare.config.ts";
 import {
 	exportJWK,
@@ -149,7 +150,9 @@ export function heldStore(path, selfPid = process.pid) {
 			try {
 				process.kill(pid, 0);
 				alive = true;
-			} catch {}
+			} catch {
+				/* process does not exist or is inaccessible */
+			}
 			const command = alive ? processCommand(pid) : "";
 			if (batProcessPattern.test(command)) return `pid ${pid} (${command})`;
 		}
@@ -468,7 +471,7 @@ export async function createRuntime({
 			healthy = false;
 		for (let i = 0; i < 120; i++) {
 			if (child.exitCode !== null) throw new Error(`Worker exited; see ${log}`);
-			// biome-ignore lint/suspicious/noControlCharactersInRegex: strip ANSI color codes from Vite dev output
+			// eslint-disable-next-line no-control-regex
 			const cleanLog = readFileSync(log, "utf8").replace(/\x1b\[[0-9;]*m/g, "");
 			const ready = cleanLog.matchAll(/Local:\s+http:\/\/(?:localhost|127\.0\.0\.1):(\d+)/g);
 			const last = [...ready].at(-1);
@@ -479,7 +482,9 @@ export async function createRuntime({
 						healthy = true;
 						break;
 					}
-				} catch {}
+				} catch {
+					/* worker not yet listening */
+				}
 			}
 			await Bun.sleep(250);
 		}
@@ -487,9 +492,8 @@ export async function createRuntime({
 			child.kill();
 			throw new Error(`Local Worker readiness timeout: ${log}`);
 		}
-		const { importJWK } = await import(
-			"../../packages/worker/node_modules/jose/dist/webapi/index.js"
-		);
+		const { importJWK } =
+			await import("../../packages/worker/node_modules/jose/dist/webapi/index.js");
 		const key = await importJWK(identity.privateKey, "RS256");
 		const token = async (email = "operator@example.test", options = {}) =>
 			new SignJWT({ email, name: "Morgan Chen", ...options })
@@ -528,14 +532,18 @@ export async function createRuntime({
 				closed = true;
 				try {
 					provider.stop(true);
-				} catch {}
+				} catch {
+					/* ignore shutdown errors */
+				}
 				for (const name of ["SIGTERM", "SIGKILL"]) {
 					try {
 						process.kill(-child.pid, name);
 					} catch {
 						try {
 							child.kill(name);
-						} catch {}
+						} catch {
+							/* process already exited */
+						}
 					}
 				}
 				rmSync(lock, { force: true });

@@ -1,5 +1,6 @@
 // Unit tests for pure scalar aggregation helpers: aggregateNetwork + aggregateDiskIo.
-import { describe, expect, test } from "vitest";
+import { describe, expect, test } from "bun:test";
+
 import { aggregateDiskIo, aggregateNetwork, type RawRow } from "./aggregation.js";
 
 const row = (overrides: Partial<RawRow>): RawRow =>

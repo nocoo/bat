@@ -5,11 +5,13 @@
 // read instead (see `lib/public-address.ts`). A legacy row therefore keeps its
 // `public_ip` and has no family value until the probe reports one.
 
+import { describe, expect, test } from "bun:test";
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
+
 import BetterSqlite3 from "better-sqlite3";
-import { describe, expect, test } from "vitest";
+
 import { resolvePublicAddresses } from "../../lib/public-address.js";
 
 const MIGRATION = "0034_public_ip_families.sql";

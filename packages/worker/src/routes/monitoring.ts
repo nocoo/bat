@@ -3,6 +3,7 @@
 
 import type { HostStatus } from "@bat/shared";
 import type { Context } from "hono";
+
 import { tryReadCache, writeCache } from "../lib/dashboard-cache.js";
 import { resolveHostIdByHash } from "../lib/resolve-host.js";
 import type { AlertReadRow } from "../repos/types.js";

@@ -1,9 +1,11 @@
 import { CONNECT_LIMITS, type ConnectSensitiveAction } from "@bat/shared";
 import type { Context } from "hono";
+
+import { connectManagementOpenApi } from "../domain/connect-contract.js";
 import {
+	configuredManager,
 	ConnectFault,
 	type ConnectTokenRow,
-	configuredManager,
 	fingerprint,
 	randomSecret,
 	seal,
@@ -14,7 +16,6 @@ import {
 	validateTokenInput,
 	validateWorkstationIds,
 } from "../domain/connect.js";
-import { connectManagementOpenApi } from "../domain/connect-contract.js";
 import {
 	auditEntry,
 	connectApiBaseUrl,

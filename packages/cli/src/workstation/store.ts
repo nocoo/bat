@@ -12,9 +12,11 @@ import {
 	unlinkSync,
 	writeFileSync,
 } from "node:fs";
-import { homedir } from "node:os";
 import { join } from "node:path";
+
 import { isUuid, isWorkstationToken } from "@bat/shared";
+
+import { resolveHomeDir } from "../lib/config.js";
 import type { CommandExecutor } from "./scheduler/exec.js";
 import { SCHEDULER_BACKENDS, type SchedulerBackend } from "./scheduler/plan.js";
 
@@ -39,7 +41,7 @@ export interface ScheduleRecord {
 }
 
 /** Resolve every workstation-owned path below a home directory. */
-export function getWorkstationPaths(home = homedir()): WorkstationPaths {
+export function getWorkstationPaths(home = resolveHomeDir()): WorkstationPaths {
 	const dir = join(home, ".config", "bat", "workstation");
 	return {
 		dir,

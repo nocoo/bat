@@ -1,5 +1,7 @@
+import { describe, expect, test } from "bun:test";
+
 import type { ListeningPort } from "@bat/shared";
-import { describe, expect, test } from "vitest";
+
 import { categorizeListening, formatProcess, isPublicBind } from "./listening-ports";
 
 describe("isPublicBind", () => {
