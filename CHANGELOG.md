@@ -1,5 +1,15 @@
 # Changelog
 
+## v4.2.3
+
+### Changed
+
+- Upgrade @nocoo/basalt to 3.7.0 and adopt structured SidebarItem
+
+### Performance
+
+- Collapse monitoring host query and expand TTL caching
+
 ## v4.2.2
 
 ### Changed

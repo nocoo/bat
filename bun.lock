@@ -11,7 +11,7 @@
     },
     "packages/cli": {
       "name": "@nocoo/bat",
-      "version": "4.2.2",
+      "version": "4.2.3",
       "bin": {
         "bat": "./dist/bat.js",
       },
@@ -25,11 +25,11 @@
     },
     "packages/shared": {
       "name": "@bat/shared",
-      "version": "4.2.2",
+      "version": "4.2.3",
     },
     "packages/ui": {
       "name": "@bat/ui",
-      "version": "4.2.2",
+      "version": "4.2.3",
       "dependencies": {
         "@bat/shared": "workspace:*",
         "@nocoo/basalt": "^3.7.0",
@@ -58,7 +58,7 @@
     },
     "packages/worker": {
       "name": "@bat/worker",
-      "version": "4.2.2",
+      "version": "4.2.3",
       "dependencies": {
         "@bat/shared": "workspace:*",
         "@cfworker/json-schema": "4.1.8",
