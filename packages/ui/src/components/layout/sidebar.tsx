@@ -7,20 +7,12 @@ import {
 	SidebarFooter,
 	SidebarGroup,
 	SidebarHeader,
-	SidebarIconItem,
 	SidebarItem,
 	SidebarNav,
 	SidebarProvider,
 	SidebarToggle,
 	SidebarUser,
 } from "@nocoo/basalt";
-import { useSidebar } from "@nocoo/basalt/components/sidebar";
-import {
-	Tooltip,
-	TooltipContent,
-	TooltipProvider,
-	TooltipTrigger,
-} from "@nocoo/basalt/components/tooltip";
 import {
 	Bell,
 	Database,
@@ -61,10 +53,6 @@ const NAV_GROUPS = [
 	},
 ];
 
-type NavItem = { href: string; label: string; icon: typeof Server };
-
-const ALL_NAV_ITEMS: NavItem[] = NAV_GROUPS.flatMap((group) => group.items);
-
 function isItemActive(href: string, pathname: string) {
 	return pathname === href || pathname.startsWith(`${href}/`);
 }
@@ -77,8 +65,6 @@ interface SidebarBodyProps {
 
 function SidebarBody({ variant = "desktop", onNavigate, onDismiss }: SidebarBodyProps) {
 	const { pathname } = useLocation();
-	const { collapsed, peek, peeking } = useSidebar();
-	const railCollapsed = collapsed && !(peek && peeking);
 	const { data: user } = useMe();
 	const { name, initial, email, avatar } = getDisplayName(user);
 
@@ -110,47 +96,24 @@ function SidebarBody({ variant = "desktop", onNavigate, onDismiss }: SidebarBody
 				/>
 			</SidebarHeader>
 			<SidebarNav>
-				{railCollapsed
-					? ALL_NAV_ITEMS.map((item) => {
+				{NAV_GROUPS.map((group) => (
+					<SidebarGroup key={group.label} label={group.label}>
+						{group.items.map((item) => {
 							const Icon = item.icon;
 							const active = isItemActive(item.href, pathname);
 							return (
-								<Tooltip key={item.href} delayDuration={0}>
-									<TooltipTrigger asChild>
-										<SidebarIconItem
-											href={item.href}
-											active={active}
-											aria-label={item.label}
-											onClick={onNavigate}
-										>
-											<Icon className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
-										</SidebarIconItem>
-									</TooltipTrigger>
-									<TooltipContent side="right" sideOffset={8}>
-										{item.label}
-									</TooltipContent>
-								</Tooltip>
+								<SidebarItem
+									key={item.href}
+									href={item.href}
+									active={active}
+									icon={<Icon className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />}
+									label={item.label}
+									onClick={onNavigate}
+								/>
 							);
-						})
-					: NAV_GROUPS.map((group) => (
-							<SidebarGroup key={group.label} label={group.label}>
-								{group.items.map((item) => {
-									const Icon = item.icon;
-									const active = isItemActive(item.href, pathname);
-									return (
-										<SidebarItem
-											key={item.href}
-											href={item.href}
-											active={active}
-											onClick={onNavigate}
-										>
-											<Icon className="h-4 w-4 shrink-0" strokeWidth={1.5} aria-hidden="true" />
-											<span className="flex-1 truncate text-left">{item.label}</span>
-										</SidebarItem>
-									);
-								})}
-							</SidebarGroup>
-						))}
+						})}
+					</SidebarGroup>
+				))}
 			</SidebarNav>
 			<SidebarFooter>
 				<SidebarUser
@@ -176,15 +139,13 @@ export interface SidebarProps {
 
 export function Sidebar({ ariaLabel, variant = "desktop", onNavigate, onDismiss }: SidebarProps) {
 	return (
-		<TooltipProvider delayDuration={0}>
-			<BasaltSidebar aria-label={ariaLabel} resizable={variant === "mobile" ? false : undefined}>
-				<SidebarBody
-					variant={variant}
-					{...(onNavigate ? { onNavigate } : {})}
-					{...(onDismiss ? { onDismiss } : {})}
-				/>
-			</BasaltSidebar>
-		</TooltipProvider>
+		<BasaltSidebar aria-label={ariaLabel} resizable={variant === "mobile" ? false : undefined}>
+			<SidebarBody
+				variant={variant}
+				{...(onNavigate ? { onNavigate } : {})}
+				{...(onDismiss ? { onDismiss } : {})}
+			/>
+		</BasaltSidebar>
 	);
 }
 
