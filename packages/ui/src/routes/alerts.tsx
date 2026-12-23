@@ -63,7 +63,7 @@ function AlertTable({ alerts }: { alerts: AlertItem[] }) {
 								<TableCell className="whitespace-nowrap font-mono text-basalt-sm">
 									{alert.rule_id}
 								</TableCell>
-								<TableCell className="max-w-md truncate text-basalt-sm text-basalt-muted-foreground">
+								<TableCell className="max-w-md whitespace-normal wrap-anywhere text-basalt-sm text-basalt-muted-foreground">
 									{alert.message ?? "—"}
 								</TableCell>
 								<TableCell

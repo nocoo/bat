@@ -81,4 +81,40 @@ test.describe("Host detail page", () => {
 			timeout: 15_000,
 		});
 	});
+
+	test("Active Alerts card wraps long alert messages without truncation", async ({ page }) => {
+		const longMessage =
+			"1 systemd unit(s) failed: le-internal-cert-renewal-long-service-name.service";
+		await page.route("**/api/alerts", async (route) => {
+			const response = await route.fetch();
+			const alerts = (await response.json()) as Array<Record<string, unknown>>;
+			const patched = alerts.map((alert, index) =>
+				index === 0 ? { ...alert, rule_id: "systemd_failed", message: longMessage } : alert,
+			);
+			await route.fulfill({ response, json: patched });
+		});
+
+		await page.goto(`/hosts/${alphaHid}`);
+		await expect(page.getByRole("heading", { name: /Active Alerts/ })).toBeVisible({
+			timeout: 15_000,
+		});
+
+		const messageEl = page.getByText(longMessage, { exact: true });
+		await expect(messageEl).toBeVisible();
+		const box = await messageEl.evaluate((el) => {
+			const style = getComputedStyle(el);
+			return {
+				scrollWidth: el.scrollWidth,
+				clientWidth: el.clientWidth,
+				height: el.getBoundingClientRect().height,
+				lineHeight: Number.parseFloat(style.lineHeight) || 20,
+				textOverflow: style.textOverflow,
+				whiteSpace: style.whiteSpace,
+			};
+		});
+		expect(box.textOverflow).not.toBe("ellipsis");
+		expect(box.whiteSpace).not.toBe("nowrap");
+		expect(box.scrollWidth).toBeLessThanOrEqual(box.clientWidth);
+		expect(box.height).toBeGreaterThan(box.lineHeight * 1.5);
+	});
 });

@@ -28,26 +28,31 @@ export function HostAlertsCard({ alerts, nowSeconds }: HostAlertsCardProps) {
 				</h2>
 			</LayerCard.Header>
 			<LayerCard.Body>
-				<ul className="space-y-2">
+				<ul className="space-y-3">
 					{sorted.map((alert) => (
 						<li
 							key={`${alert.rule_id}-${alert.triggered_at}`}
-							className="flex items-start gap-2 text-basalt-base min-w-0"
+							className="space-y-1 text-basalt-base min-w-0"
 						>
-							<span
-								className={`text-basalt-sm font-medium uppercase shrink-0 w-16 ${severityColorClass(alert.severity)}`}
-							>
-								{alert.severity}
-							</span>
-							<div className="flex-1 min-w-0">
-								<div className="font-mono text-basalt-sm text-basalt-muted-foreground truncate">
+							<div className="flex items-baseline gap-2 min-w-0">
+								<span
+									className={`text-basalt-sm font-medium uppercase shrink-0 w-16 ${severityColorClass(alert.severity)}`}
+								>
+									{alert.severity}
+								</span>
+								<div
+									className="flex-1 min-w-0 font-mono text-basalt-sm text-basalt-muted-foreground truncate"
+									title={alert.rule_id}
+								>
 									{alert.rule_id}
 								</div>
-								{alert.message && <div className="truncate">{alert.message}</div>}
+								<span className="text-basalt-sm text-basalt-muted-foreground shrink-0 tabular-nums">
+									{formatRelativeTime(alert.triggered_at, now)}
+								</span>
 							</div>
-							<span className="text-basalt-sm text-basalt-muted-foreground shrink-0 tabular-nums">
-								{formatRelativeTime(alert.triggered_at, now)}
-							</span>
+							{alert.message && (
+								<div className="wrap-anywhere text-basalt-foreground">{alert.message}</div>
+							)}
 						</li>
 					))}
 				</ul>
