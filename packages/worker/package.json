@@ -18,7 +18,7 @@
 	},
 	"dependencies": {
 		"@bat/shared": "workspace:*",
-		"@cfworker/json-schema": "4.1.8",
+		"@cfworker/json-schema": "4.1.9",
 		"hono": "4.13.26",
 		"jose": "6.3.1"
 	},
