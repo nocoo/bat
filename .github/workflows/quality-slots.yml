@@ -24,7 +24,7 @@ jobs:
         with:
           persist-credentials: false
       - name: Check TypeScript types
-        uses: nocoo/base-ci/.github/actions/bun-check@75d55d94f2e58d570dac29bcda444b4ffa7b6efd # v2026.28
+        uses: nocoo/base-ci/.github/actions/bun-check@38ddab065c72a86abb85ebf9d88404fc95e257aa # v2026.29
         with:
           bun-version: "1.5.0"
           install-policy: blocked
@@ -64,7 +64,7 @@ jobs:
         with:
           persist-credentials: false
       - name: Lint and format TypeScript
-        uses: nocoo/base-ci/.github/actions/bun-lint-fmt@75d55d94f2e58d570dac29bcda444b4ffa7b6efd # v2026.28
+        uses: nocoo/base-ci/.github/actions/bun-lint-fmt@38ddab065c72a86abb85ebf9d88404fc95e257aa # v2026.29
         with:
           bun-version: "1.5.0"
           install-deps: "false"
@@ -99,7 +99,7 @@ jobs:
         with:
           persist-credentials: false
       - name: Lint workflows
-        uses: nocoo/base-ci/.github/actions/lint-workflows@75d55d94f2e58d570dac29bcda444b4ffa7b6efd # v2026.28
+        uses: nocoo/base-ci/.github/actions/lint-workflows@38ddab065c72a86abb85ebf9d88404fc95e257aa # v2026.29
       - name: Record tested SHA
         id: tested-sha
         if: always()
@@ -118,7 +118,7 @@ jobs:
           persist-credentials: false
           fetch-depth: 1
       - name: Scan secrets
-        uses: nocoo/base-ci/.github/actions/scan-secrets@75d55d94f2e58d570dac29bcda444b4ffa7b6efd # v2026.28
+        uses: nocoo/base-ci/.github/actions/scan-secrets@38ddab065c72a86abb85ebf9d88404fc95e257aa # v2026.29
       - name: Record tested SHA
         id: tested-sha
         if: always()
@@ -136,7 +136,7 @@ jobs:
         with:
           persist-credentials: false
       - name: Scan dependencies
-        uses: nocoo/base-ci/.github/actions/scan-dependencies@75d55d94f2e58d570dac29bcda444b4ffa7b6efd # v2026.28
+        uses: nocoo/base-ci/.github/actions/scan-dependencies@38ddab065c72a86abb85ebf9d88404fc95e257aa # v2026.29
         with:
           lockfiles: |
             bun.lock
@@ -158,7 +158,7 @@ jobs:
         with:
           persist-credentials: false
       - name: Setup JavaScript
-        uses: nocoo/base-ci/.github/actions/setup-js@75d55d94f2e58d570dac29bcda444b4ffa7b6efd # v2026.28
+        uses: nocoo/base-ci/.github/actions/setup-js@38ddab065c72a86abb85ebf9d88404fc95e257aa # v2026.29
         with:
           package-manager: bun
           install-policy: blocked
@@ -232,7 +232,7 @@ jobs:
         with:
           persist-credentials: false
       - name: Run TypeScript unit tests and aggregate LCOV gate
-        uses: nocoo/base-ci/.github/actions/bun-test@75d55d94f2e58d570dac29bcda444b4ffa7b6efd # v2026.28
+        uses: nocoo/base-ci/.github/actions/bun-test@38ddab065c72a86abb85ebf9d88404fc95e257aa # v2026.29
         with:
           bun-version: "1.5.0"
           install-policy: blocked
@@ -335,7 +335,7 @@ jobs:
         with:
           persist-credentials: false
       - name: Setup JavaScript
-        uses: nocoo/base-ci/.github/actions/setup-js@75d55d94f2e58d570dac29bcda444b4ffa7b6efd # v2026.28
+        uses: nocoo/base-ci/.github/actions/setup-js@38ddab065c72a86abb85ebf9d88404fc95e257aa # v2026.29
         with:
           package-manager: bun
           install-policy: blocked
@@ -378,7 +378,7 @@ jobs:
         with:
           persist-credentials: false
       - name: Setup JavaScript
-        uses: nocoo/base-ci/.github/actions/setup-js@75d55d94f2e58d570dac29bcda444b4ffa7b6efd # v2026.28
+        uses: nocoo/base-ci/.github/actions/setup-js@38ddab065c72a86abb85ebf9d88404fc95e257aa # v2026.29
         with:
           package-manager: bun
           install-policy: blocked
@@ -432,7 +432,7 @@ jobs:
         with:
           persist-credentials: false
       - name: Setup JavaScript
-        uses: nocoo/base-ci/.github/actions/setup-js@75d55d94f2e58d570dac29bcda444b4ffa7b6efd # v2026.28
+        uses: nocoo/base-ci/.github/actions/setup-js@38ddab065c72a86abb85ebf9d88404fc95e257aa # v2026.29
         with:
           package-manager: bun
           install-policy: blocked
@@ -473,7 +473,7 @@ jobs:
         with:
           persist-credentials: false
       - name: Setup JavaScript
-        uses: nocoo/base-ci/.github/actions/setup-js@75d55d94f2e58d570dac29bcda444b4ffa7b6efd # v2026.28
+        uses: nocoo/base-ci/.github/actions/setup-js@38ddab065c72a86abb85ebf9d88404fc95e257aa # v2026.29
         with:
           package-manager: bun
           install-policy: blocked
@@ -514,14 +514,14 @@ jobs:
         with:
           persist-credentials: false
       - name: Setup JavaScript
-        uses: nocoo/base-ci/.github/actions/setup-js@75d55d94f2e58d570dac29bcda444b4ffa7b6efd # v2026.28
+        uses: nocoo/base-ci/.github/actions/setup-js@38ddab065c72a86abb85ebf9d88404fc95e257aa # v2026.29
         with:
           package-manager: bun
           install-policy: blocked
       - name: Record installed dependency state
         run: bun scripts/quality/install-state.mjs --write
       - name: Setup Playwright
-        uses: nocoo/base-ci/.github/actions/setup-playwright@75d55d94f2e58d570dac29bcda444b4ffa7b6efd # v2026.28
+        uses: nocoo/base-ci/.github/actions/setup-playwright@38ddab065c72a86abb85ebf9d88404fc95e257aa # v2026.29
         with:
           working-directory: packages/ui
           package-manager: bun
@@ -581,7 +581,7 @@ jobs:
         with:
           persist-credentials: false
       - name: Setup JavaScript
-        uses: nocoo/base-ci/.github/actions/setup-js@75d55d94f2e58d570dac29bcda444b4ffa7b6efd # v2026.28
+        uses: nocoo/base-ci/.github/actions/setup-js@38ddab065c72a86abb85ebf9d88404fc95e257aa # v2026.29
         with:
           package-manager: bun
           install-policy: blocked
@@ -633,7 +633,7 @@ jobs:
     steps:
       - name: Verify all slots
         id: verify
-        uses: nocoo/base-ci/.github/actions/z1-gate@75d55d94f2e58d570dac29bcda444b4ffa7b6efd # v2026.28
+        uses: nocoo/base-ci/.github/actions/z1-gate@38ddab065c72a86abb85ebf9d88404fc95e257aa # v2026.29
         with:
           needs-json: ${{ toJSON(needs) }}
           expected-sha: ${{ github.sha }}
