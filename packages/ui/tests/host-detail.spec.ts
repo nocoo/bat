@@ -117,4 +117,43 @@ test.describe("Host detail page", () => {
 		expect(box.scrollWidth).toBeLessThanOrEqual(box.clientWidth);
 		expect(box.height).toBeGreaterThan(box.lineHeight * 1.5);
 	});
+
+	test("header keeps back button, title, status, tags, and add button aligned on one row", async ({
+		page,
+	}) => {
+		await page.setViewportSize({ width: 1440, height: 900 });
+		await page.goto(`/hosts/${alphaHid}`);
+		await expect(page.getByRole("heading", { name: "alpha.test.local" })).toBeVisible({
+			timeout: 15_000,
+		});
+
+		const tagsManager = page.getByTestId("host-tags-manager");
+		const tagChip = tagsManager.locator('[role="group"] > span').first();
+		const addButton = tagsManager.getByRole("button", { name: "Host tags" });
+		await expect(tagChip).toBeVisible();
+		await expect(addButton).toBeVisible();
+
+		const backBox = await page.getByRole("link", { name: "Back to hosts" }).boundingBox();
+		const headingBox = await page.getByRole("heading", { name: "alpha.test.local" }).boundingBox();
+		const statusBox = await page.getByTestId("status-badge").boundingBox();
+		const chipBox = await tagChip.boundingBox();
+		const addBox = await addButton.boundingBox();
+
+		expect(backBox).not.toBeNull();
+		expect(headingBox).not.toBeNull();
+		expect(statusBox).not.toBeNull();
+		expect(chipBox).not.toBeNull();
+		expect(addBox).not.toBeNull();
+
+		if (backBox && headingBox && statusBox && chipBox && addBox) {
+			const centerY = (b: { y: number; height: number }) => b.y + b.height / 2;
+			const h1Center = centerY(headingBox);
+			expect(Math.abs(centerY(backBox) - h1Center)).toBeLessThanOrEqual(3);
+			expect(Math.abs(centerY(statusBox) - h1Center)).toBeLessThanOrEqual(3);
+			expect(Math.abs(centerY(chipBox) - h1Center)).toBeLessThanOrEqual(3);
+			expect(Math.abs(centerY(addBox) - h1Center)).toBeLessThanOrEqual(3);
+			expect(addBox.x).toBeGreaterThan(chipBox.x + chipBox.width - 1);
+			expect(Math.abs(addBox.height - chipBox.height)).toBeLessThanOrEqual(1);
+		}
+	});
 });

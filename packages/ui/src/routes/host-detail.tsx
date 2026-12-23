@@ -193,48 +193,45 @@ export function HostDetailPage() {
 	return (
 		<div className="space-y-basalt-layout">
 			<LayerCard data-testid="host-detail-header" padding="none">
-				<div className="flex items-start gap-basalt-space-md px-basalt-card py-basalt-layout">
-					<Button
-						asChild={true}
-						variant="ghost"
-						size="icon"
-						className="h-basalt-control-sm min-h-0 w-basalt-control-sm min-w-0"
-					>
-						<Link to="/hosts" aria-label="Back to hosts">
-							<ArrowLeft aria-hidden="true" strokeWidth={1.5} />
-						</Link>
-					</Button>
-					<div className="min-w-0 flex-1 space-y-basalt-space-md">
-						<div className="flex flex-wrap items-center justify-between gap-x-basalt-layout gap-y-basalt-space-lg">
-							<div className="flex min-w-0 flex-wrap items-center gap-basalt-space-lg [&>[data-testid=status-badge]]:h-basalt-control-sm">
-								<h1 className="truncate text-basalt-3xl font-semibold text-basalt-foreground">
+				<div className="space-y-basalt-space-sm px-basalt-card py-basalt-layout">
+					<div className="flex flex-wrap items-center justify-between gap-x-basalt-layout gap-y-basalt-space-md">
+						<div className="flex min-w-0 flex-wrap items-center gap-x-basalt-space-lg gap-y-basalt-space-md [&>[data-testid=status-badge]]:h-basalt-control-sm">
+							<div className="flex min-w-0 items-center gap-basalt-space-md">
+								<Button asChild={true} variant="ghost" size="icon-sm">
+									<Link to="/hosts" aria-label="Back to hosts">
+										<ArrowLeft aria-hidden="true" strokeWidth={1.5} />
+									</Link>
+								</Button>
+								<h1 className="truncate text-basalt-3xl leading-basalt-tight font-semibold text-basalt-foreground">
 									{host?.hostname ?? hid}
 								</h1>
-								{host && <StatusBadge status={host.status} />}
-								{host && <HostTagsPanel key={host.host_id} hostId={host.host_id} />}
 							</div>
-							<div className="flex min-w-0 max-w-full items-center gap-basalt-space-lg">
-								<SegmentControl
-									legend="Time range"
-									className={INLINE_SEGMENT}
-									value={String(rangeSeconds)}
-									onValueChange={(value) => setRangeSeconds(Number(value))}
-									options={TIME_RANGES.map(({ label, seconds }) => ({
-										label,
-										value: String(seconds),
-									}))}
-								/>
-								{host && <HostDeleteDialog key={host.host_id} host={host} routeId={hid} />}
-							</div>
+							{host && <StatusBadge status={host.status} />}
+							{host && <HostTagsPanel key={host.host_id} hostId={host.host_id} />}
 						</div>
-						{detail && (
+						<div className="flex min-w-0 max-w-full items-center gap-basalt-space-md">
+							<SegmentControl
+								legend="Time range"
+								className={INLINE_SEGMENT}
+								value={String(rangeSeconds)}
+								onValueChange={(value) => setRangeSeconds(Number(value))}
+								options={TIME_RANGES.map(({ label, seconds }) => ({
+									label,
+									value: String(seconds),
+								}))}
+							/>
+							{host && <HostDeleteDialog key={host.host_id} host={host} routeId={hid} />}
+						</div>
+					</div>
+					{detail && (
+						<div className="pl-[calc(var(--basalt-size-control-sm)+var(--basalt-space-md)-var(--basalt-space-sm))]">
 							<DescriptionEditor
 								hid={hid}
 								value={detail.description}
 								onSaved={handleDescriptionSaved}
 							/>
-						)}
-					</div>
+						</div>
+					)}
 				</div>
 
 				<Readings

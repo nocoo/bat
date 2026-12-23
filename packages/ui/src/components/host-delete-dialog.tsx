@@ -39,12 +39,7 @@ export function HostDeleteDialog({ host, routeId }: { host: HostOverviewItem; ro
 	return (
 		<AlertDialog open={open} onOpenChange={changeOpen}>
 			<AlertDialogTrigger asChild>
-				<Button
-					variant="destructive"
-					size="icon"
-					className="h-basalt-control-sm min-h-0 w-basalt-control-sm min-w-0"
-					aria-label="Delete host"
-				>
+				<Button variant="destructive" size="icon-sm" aria-label="Delete host">
 					<Trash2 aria-hidden="true" />
 				</Button>
 			</AlertDialogTrigger>
