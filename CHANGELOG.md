@@ -1,5 +1,20 @@
 # Changelog
 
+## v4.2.4
+
+### Changed
+
+- Compact allowlist port rows and form
+- Normalize host detail rail typography
+- Preserve configVersion 1 in bun.lock
+- Bump vulnerable dependencies for G2 gate
+- Bump base-ci to v2026.29
+
+### Fixed
+
+- Align host detail header and tags row
+- Wrap active alerts message text
+
 ## v4.2.3
 
 ### Changed
