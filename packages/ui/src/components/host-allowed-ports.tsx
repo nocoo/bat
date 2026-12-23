@@ -140,11 +140,11 @@ export function AllowedPortsPanel({ hostId, hashedHostId, hostAlerts }: AllowedP
 				</h2>
 			</LayerCard.Header>
 			<LayerCard.Body>
-				<div className="space-y-4">
+				<div className="space-y-basalt-layout-sm">
 					{(listening.publicUnallowed.length > 0 ||
 						listening.publicAllowed.length > 0 ||
 						listening.local.length > 0) && (
-						<div className="space-y-2">
+						<div className="space-y-basalt-space-md">
 							<p className="text-basalt-sm font-medium text-basalt-muted-foreground uppercase tracking-wider flex items-center gap-1.5">
 								<Radio className="h-3 w-3" />
 								Listening
@@ -202,7 +202,7 @@ export function AllowedPortsPanel({ hostId, hashedHostId, hostAlerts }: AllowedP
 															setQuickAllowPort(null);
 															setQuickAllowReason("");
 														}}
-														size="icon"
+														size="icon-sm"
 														variant="ghost"
 														aria-label="Cancel allow port"
 														disabled={adding}
@@ -317,7 +317,7 @@ export function AllowedPortsPanel({ hostId, hashedHostId, hostAlerts }: AllowedP
 														setQuickAllowPort(null);
 														setQuickAllowReason("");
 													}}
-													size="icon"
+													size="icon-sm"
 													variant="ghost"
 													aria-label="Cancel allow port"
 													disabled={adding}
@@ -346,32 +346,37 @@ export function AllowedPortsPanel({ hostId, hashedHostId, hostAlerts }: AllowedP
 					)}
 
 					{allowedPorts && allowedPorts.length > 0 && (
-						<div className="space-y-2">
+						<div className="space-y-basalt-space-md">
 							<p className="text-basalt-sm font-medium text-basalt-muted-foreground uppercase tracking-wider">
 								Allowlist
 							</p>
-							<div className="grid gap-1.5">
+							<div className="grid gap-y-basalt-space-xs">
 								{allowedPorts.map((entry) => (
 									<div
 										key={entry.port}
-										className="flex items-center justify-between gap-2 rounded-md bg-basalt-secondary/50 px-2.5 py-1.5 text-basalt-md"
+										className="flex items-center justify-between gap-basalt-space-lg text-basalt-md"
 									>
-										<div className="flex items-center gap-2 min-w-0">
-											<span className="font-mono font-medium shrink-0">{entry.port}</span>
+										<div className="flex min-w-0 items-center gap-basalt-space-lg">
+											<span className="w-12 shrink-0 font-mono font-medium tabular-nums">
+												{entry.port}
+											</span>
 											{entry.reason && (
-												<span className="text-basalt-muted-foreground truncate">
+												<span
+													className="truncate text-basalt-muted-foreground"
+													title={entry.reason}
+												>
 													{entry.reason}
 												</span>
 											)}
 										</div>
-										<div className="flex items-center gap-2 shrink-0">
-											<span className="text-basalt-sm text-basalt-muted-foreground">
+										<div className="flex shrink-0 items-center gap-basalt-space-sm">
+											<span className="text-basalt-sm text-basalt-muted-foreground tabular-nums">
 												{relativeTime(entry.created_at)}
 											</span>
 											<Button
 												type="button"
 												onClick={() => removePort(entry.port)}
-												size="icon"
+												size="icon-sm"
 												variant="ghost"
 												aria-label={`Remove port ${entry.port} from allowlist`}
 												title="Remove from allowlist"
@@ -385,20 +390,22 @@ export function AllowedPortsPanel({ hostId, hashedHostId, hostAlerts }: AllowedP
 						</div>
 					)}
 
-					<div className="flex items-center gap-2">
+					<div className="flex items-center gap-basalt-space-md">
 						<Input
 							type="number"
+							size="sm"
 							placeholder="Port"
 							value={portInput}
 							onChange={(e) => setPortInput(e.target.value)}
 							disabled={adding}
-							className="w-24 font-mono"
+							className="w-20 font-mono"
 							aria-label="Port"
 							min={1}
 							max={65535}
 						/>
 						<Input
 							type="text"
+							size="sm"
 							placeholder="Reason…"
 							value={reasonInput}
 							onChange={(e) => setReasonInput(e.target.value)}
@@ -413,7 +420,12 @@ export function AllowedPortsPanel({ hostId, hashedHostId, hostAlerts }: AllowedP
 							aria-label="Port reason"
 							maxLength={200}
 						/>
-						<Button type="button" onClick={handleManualAdd} disabled={adding || !portInput.trim()}>
+						<Button
+							type="button"
+							size="sm"
+							onClick={handleManualAdd}
+							disabled={adding || !portInput.trim()}
+						>
 							Add
 						</Button>
 					</div>
