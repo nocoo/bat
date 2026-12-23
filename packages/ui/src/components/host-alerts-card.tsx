@@ -32,7 +32,7 @@ export function HostAlertsCard({ alerts, nowSeconds }: HostAlertsCardProps) {
 					{sorted.map((alert) => (
 						<li
 							key={`${alert.rule_id}-${alert.triggered_at}`}
-							className="space-y-1 text-basalt-base min-w-0"
+							className="space-y-1 text-basalt-md min-w-0"
 						>
 							<div className="flex items-baseline gap-2 min-w-0">
 								<span

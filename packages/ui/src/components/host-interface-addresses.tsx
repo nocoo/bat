@@ -53,7 +53,7 @@ export function HostInterfaceAddresses({
 							data-testid={`host-interface-${entry.iface}`}
 							className="min-w-0"
 						>
-							<p className="flex items-center gap-basalt-space-xs font-mono text-basalt-xs text-basalt-foreground">
+							<p className="flex items-center gap-basalt-space-xs font-mono text-basalt-sm text-basalt-foreground">
 								<InterfaceIcon
 									aria-hidden="true"
 									className="size-basalt-icon shrink-0"

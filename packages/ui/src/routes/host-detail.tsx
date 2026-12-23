@@ -49,9 +49,11 @@ const TIME_RANGES = [
 
 function InfoRow({ label, value }: { label: string; value: string | null | undefined }) {
 	return (
-		<div className="flex justify-between gap-basalt-space-sm text-basalt-base">
-			<span className="shrink-0 text-basalt-muted-foreground">{label}</span>
-			<span className="min-w-0 text-right font-mono tabular-nums">{value ?? "—"}</span>
+		<div className="flex justify-between gap-basalt-space-sm">
+			<span className="shrink-0 text-basalt-sm text-basalt-muted-foreground">{label}</span>
+			<span className="min-w-0 text-right font-mono text-basalt-md tabular-nums">
+				{value ?? "—"}
+			</span>
 		</div>
 	);
 }
@@ -288,7 +290,7 @@ export function HostDetailPage() {
 									</h2>
 								</LayerCard.Header>
 								<LayerCard.Body>
-									<div className="grid gap-3">
+									<div className="grid gap-y-basalt-space-lg">
 										<InfoRow label="OS" value={host.os} />
 										<InfoRow label="Kernel" value={host.kernel} />
 										<InfoRow label="Architecture" value={host.arch} />
@@ -316,7 +318,7 @@ export function HostDetailPage() {
 										{detail?.probe_version && (
 											<InfoRow label="Probe Version" value={`v${detail.probe_version}`} />
 										)}
-										<div className="grid gap-y-basalt-space-sm">
+										<div className="grid gap-y-basalt-space-lg">
 											<IpAddressRow
 												label="Public IPv4"
 												value={detail?.public_ip_v4}

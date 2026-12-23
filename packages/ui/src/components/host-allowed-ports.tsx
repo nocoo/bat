@@ -154,7 +154,7 @@ export function AllowedPortsPanel({ hostId, hashedHostId, hostAlerts }: AllowedP
 									{listening.publicUnallowed.map((p) => (
 										<div
 											key={`pu-${p.port}-${p.bind}-${p.protocol}`}
-											className="flex flex-wrap items-center gap-2 text-basalt-base"
+											className="flex flex-wrap items-center gap-2 text-basalt-md"
 										>
 											<span className="font-mono font-medium text-amber-500 w-12 shrink-0">
 												{p.port}
@@ -233,7 +233,7 @@ export function AllowedPortsPanel({ hostId, hashedHostId, hostAlerts }: AllowedP
 									{listening.publicAllowed.map((p) => (
 										<div
 											key={`pa-${p.port}-${p.bind}-${p.protocol}`}
-											className="flex items-center gap-2 text-basalt-base text-basalt-muted-foreground"
+											className="flex items-center gap-2 text-basalt-md text-basalt-muted-foreground"
 										>
 											<Check className="h-3 w-3 text-emerald-500 shrink-0" />
 											<span className="font-mono w-10 shrink-0">{p.port}</span>
@@ -278,7 +278,7 @@ export function AllowedPortsPanel({ hostId, hashedHostId, hostAlerts }: AllowedP
 							</p>
 							{alertingFallback.map((port) => (
 								<div key={port}>
-									<div className="flex flex-wrap items-center gap-2 text-basalt-base">
+									<div className="flex flex-wrap items-center gap-2 text-basalt-md">
 										<span className="font-mono font-medium text-amber-500">{port}</span>
 										{quickAllowPort === port ? (
 											<div className="flex basis-full items-center gap-2 sm:basis-auto sm:flex-1">
@@ -354,7 +354,7 @@ export function AllowedPortsPanel({ hostId, hashedHostId, hostAlerts }: AllowedP
 								{allowedPorts.map((entry) => (
 									<div
 										key={entry.port}
-										className="flex items-center justify-between gap-2 rounded-md bg-basalt-secondary/50 px-2.5 py-1.5 text-basalt-base"
+										className="flex items-center justify-between gap-2 rounded-md bg-basalt-secondary/50 px-2.5 py-1.5 text-basalt-md"
 									>
 										<div className="flex items-center gap-2 min-w-0">
 											<span className="font-mono font-medium shrink-0">{entry.port}</span>

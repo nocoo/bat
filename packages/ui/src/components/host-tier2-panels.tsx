@@ -33,7 +33,7 @@ export function WebsitesPanel({ tier2 }: Tier2PanelsProps) {
 			<LayerCard.Body>
 				<ul className="space-y-1.5">
 					{sites.map((s) => (
-						<li key={s.domain} className="flex items-center gap-2 text-basalt-base min-w-0">
+						<li key={s.domain} className="flex items-center gap-2 text-basalt-md min-w-0">
 							{s.ssl ? (
 								<Lock className="h-3 w-3 text-emerald-500 shrink-0" />
 							) : (
@@ -86,7 +86,7 @@ export function SoftwarePanel({ tier2 }: Tier2PanelsProps) {
 							</p>
 							<div className="grid gap-1">
 								{items.map((sw) => (
-									<div key={sw.id} className="flex items-center gap-2 text-basalt-base min-w-0">
+									<div key={sw.id} className="flex items-center gap-2 text-basalt-md min-w-0">
 										<span
 											className={`h-1.5 w-1.5 rounded-full shrink-0 ${
 												sw.running ? "bg-emerald-500" : "bg-basalt-muted-foreground/40"

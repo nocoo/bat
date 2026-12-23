@@ -33,10 +33,10 @@ function ContractRow({
 	valueTestId?: string;
 }) {
 	return (
-		<div className="flex justify-between gap-basalt-space-sm text-basalt-base">
-			<span className="shrink-0 text-basalt-muted-foreground">{label}</span>
+		<div className="flex justify-between gap-basalt-space-sm">
+			<span className="shrink-0 text-basalt-sm text-basalt-muted-foreground">{label}</span>
 			<span
-				className="min-w-0 truncate text-right font-mono tabular-nums"
+				className="min-w-0 truncate text-right font-mono text-basalt-md tabular-nums"
 				data-testid={valueTestId}
 			>
 				{value}
@@ -221,11 +221,11 @@ export function HostContractCard({
 						</div>
 					</form>
 				) : hasBilling || hasContract ? (
-					<div className="grid gap-basalt-space-sm">
+					<div className="grid gap-basalt-layout-sm">
 						{hasBilling && (
 							<>
 								<p
-									className={`text-basalt-2xl font-semibold tabular-nums ${
+									className={`text-basalt-xl font-semibold tabular-nums ${
 										view.tone === "overdue"
 											? "text-basalt-danger"
 											: view.tone === "warning"
@@ -236,7 +236,7 @@ export function HostContractCard({
 								>
 									{view.label}
 								</p>
-								<div className="grid gap-y-basalt-space-sm">
+								<div className="grid gap-y-basalt-space-lg">
 									<ContractRow label="Amount" value={formatCny(billing.cost_amount_cny)} />
 									<ContractRow
 										label="Daily cost"
@@ -251,7 +251,7 @@ export function HostContractCard({
 								</div>
 							</>
 						)}
-						<div className="grid gap-y-basalt-space-sm">
+						<div className="grid gap-y-basalt-space-lg">
 							<ContractRow
 								label="Bandwidth"
 								value={formatBandwidthMbps(billing.bandwidth_mbps) ?? "—"}
