@@ -1,3 +1,4 @@
+import { Button } from "@nocoo/basalt/components/button";
 import { Check, Copy, TriangleAlert } from "@nocoo/basalt/icons";
 import { Fragment, useEffect, useRef, useState } from "react";
 
@@ -101,14 +102,16 @@ export function IpAddressRow({
 				>
 					{abbreviateAddress(address)}
 				</span>
-				<button
+				<Button
 					type="button"
+					variant="ghost"
+					size="icon-sm"
 					onClick={() => void copy()}
 					title={address}
 					aria-label={`Copy address ${address}`}
 					data-testid="ip-address-row-copy"
 					data-state={state}
-					className={`absolute right-0 top-1/2 flex size-basalt-control-sm -translate-y-1/2 items-center justify-center rounded-basalt-sm text-basalt-muted-foreground transition-opacity duration-basalt-normal ease-basalt group-hover:opacity-100 group-focus-within:opacity-100 focus-visible:opacity-100 motion-reduce:transition-none ${
+					className={`absolute right-0 top-1/2 -translate-y-1/2 text-basalt-muted-foreground transition-opacity duration-basalt-normal ease-basalt group-hover:opacity-100 group-focus-within:opacity-100 focus-visible:opacity-100 motion-reduce:transition-none ${
 						state === "idle" ? "opacity-0" : "opacity-100"
 					}`}
 				>
@@ -127,7 +130,7 @@ export function IpAddressRow({
 					) : (
 						<Copy aria-hidden="true" className="size-basalt-icon" strokeWidth={1.5} />
 					)}
-				</button>
+				</Button>
 			</div>
 			<span role="status" aria-live="polite" aria-atomic="true" className="sr-only">
 				{announcement}

@@ -1,6 +1,8 @@
 // Shared legend row for the workstation charts: a colour identity, a name and
 // the current reading, optionally acting as a focus control.
 
+import { Button } from "@nocoo/basalt/components/button";
+
 export interface LegendItem {
 	label: string;
 	color: string;
@@ -18,11 +20,12 @@ export function SeriesLegend({ items, label }: { items: readonly LegendItem[]; l
 			{items.map((item) => (
 				<li key={item.label}>
 					{item.onSelect ? (
-						<button
+						<Button
 							type="button"
+							variant={item.active ? "secondary" : "ghost"}
+							size="sm"
 							onClick={item.onSelect}
 							aria-pressed={item.active ?? false}
-							className="flex items-center gap-basalt-space-lg rounded-basalt-sm px-basalt-space-sm py-basalt-space-sm text-basalt-sm transition-colors duration-150 hover:bg-basalt-hover focus-visible:bg-basalt-hover"
 						>
 							<span
 								aria-hidden="true"
@@ -33,7 +36,7 @@ export function SeriesLegend({ items, label }: { items: readonly LegendItem[]; l
 							<span className="font-mono tabular-nums text-basalt-muted-foreground">
 								{item.value}
 							</span>
-						</button>
+						</Button>
 					) : (
 						<span className="flex items-center gap-basalt-space-lg px-basalt-space-sm text-basalt-sm">
 							<span

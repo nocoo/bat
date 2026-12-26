@@ -2,6 +2,7 @@
 // the same unit; uptime rides a second axis in days, so a reboot is visible
 // without pretending days and percent are comparable.
 
+import { Button } from "@nocoo/basalt/components/button";
 import {
 	cartesianAxisProps,
 	ChartFrame,
@@ -56,13 +57,9 @@ export function CapacityChart({
 		return (
 			<div className="flex h-60 flex-col items-center justify-center gap-basalt-space-lg text-basalt-sm text-basalt-muted-foreground">
 				<span>Could not load machine samples for this window.</span>
-				<button
-					type="button"
-					onClick={onRetry}
-					className="text-basalt-foreground underline underline-offset-4"
-				>
+				<Button type="button" variant="link" size="sm" onClick={onRetry}>
 					Try again
-				</button>
+				</Button>
 			</div>
 		);
 	}

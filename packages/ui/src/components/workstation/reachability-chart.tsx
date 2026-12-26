@@ -3,6 +3,7 @@
 // Selecting a legend entry is the focus control; nothing is fabricated for a
 // target that never answered.
 
+import { Button } from "@nocoo/basalt/components/button";
 import {
 	cartesianAxisProps,
 	ChartFrame,
@@ -120,13 +121,9 @@ export function ReachabilityChart({
 		return (
 			<div className="flex h-56 flex-col items-center justify-center gap-basalt-space-lg text-basalt-sm text-basalt-muted-foreground">
 				<span>Could not load connectivity samples for this window.</span>
-				<button
-					type="button"
-					onClick={onRetry}
-					className="text-basalt-foreground underline underline-offset-4"
-				>
+				<Button type="button" variant="link" size="sm" onClick={onRetry}>
 					Try again
-				</button>
+				</Button>
 			</div>
 		);
 	}
