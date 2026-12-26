@@ -47,18 +47,6 @@
 	}
 }
 
-.bat-workspace [data-basalt-table] {
-	font-variant-numeric: tabular-nums;
-}
-
-.bat-workspace [data-basalt-table] tbody tr:hover :is(th, td) {
-	background: color-mix(in srgb, var(--color-basalt-foreground) 3%, transparent);
-}
-
-.bat-workspace [data-basalt-table] tbody tr[aria-selected="true"] :is(th, td) {
-	background: color-mix(in srgb, var(--color-basalt-primary) 10%, var(--basalt-control-fill));
-}
-
 ::selection {
 	background: color-mix(in srgb, var(--color-basalt-primary) 22%, transparent);
 }

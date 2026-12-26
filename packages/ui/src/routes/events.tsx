@@ -148,7 +148,7 @@ export function EventsPage() {
 							<EventTable events={events} />
 						)}
 						{totalPages > 1 && (
-							<div className="flex items-center justify-between border-t border-basalt-border px-basalt-card py-basalt-space-card-sm">
+							<LayerCard.Footer className="justify-between">
 								<p className="text-basalt-sm text-basalt-muted-foreground">
 									{total} events · page {page} of {totalPages}
 								</p>
@@ -172,7 +172,7 @@ export function EventsPage() {
 										<ChevronRight aria-hidden="true" />
 									</Button>
 								</div>
-							</div>
+							</LayerCard.Footer>
 						)}
 					</LayerCard>
 				</>

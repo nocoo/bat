@@ -1,4 +1,5 @@
 import { Button, Field, Input } from "@nocoo/basalt";
+import { LayerCard } from "@nocoo/basalt/components/layer-card";
 import {
 	Activity,
 	AlertTriangle,
@@ -35,12 +36,9 @@ const ICON = "shrink-0";
 function ConsentShell({ children }: { children: React.ReactNode }) {
 	return (
 		<main className="basalt-ui flex min-h-dvh items-center justify-center bg-basalt-background p-basalt-space-lg">
-			<div
-				data-basalt-surface-root=""
-				className="flex w-full max-w-lg flex-col overflow-hidden rounded-basalt-lg bg-basalt-card ring-1 ring-basalt-border/80 shadow-basalt-card"
-			>
+			<LayerCard padding="none" className="flex w-full max-w-lg flex-col">
 				<div className="flex items-center justify-between gap-basalt-layout bg-basalt-primary px-basalt-card py-basalt-space-lg">
-					<span className="flex items-center gap-basalt-space-md text-basalt-base font-semibold text-basalt-primary-foreground">
+					<span className="flex items-center gap-basalt-space-lg text-basalt-base font-semibold text-basalt-primary-foreground">
 						<Laptop aria-hidden="true" className="size-4" strokeWidth={1.5} />
 						bat
 					</span>
@@ -49,7 +47,7 @@ function ConsentShell({ children }: { children: React.ReactNode }) {
 					</span>
 				</div>
 				{children}
-			</div>
+			</LayerCard>
 		</main>
 	);
 }

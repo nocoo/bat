@@ -36,12 +36,7 @@ export function WorkstationDeleteDialog({ workstation }: { workstation: Workstat
 	return (
 		<AlertDialog open={open} onOpenChange={changeOpen}>
 			<AlertDialogTrigger asChild={true}>
-				<Button
-					variant="destructive"
-					size="icon"
-					className="h-basalt-control-sm min-h-0 w-basalt-control-sm min-w-0"
-					aria-label="Delete workstation"
-				>
+				<Button variant="destructive" size="icon-sm" aria-label="Delete workstation">
 					<Trash2 aria-hidden="true" />
 				</Button>
 			</AlertDialogTrigger>
@@ -61,7 +56,7 @@ export function WorkstationDeleteDialog({ workstation }: { workstation: Workstat
 							: "Step 1 of 2 — review what will be permanently removed."}
 					</AlertDialogDescription>
 				</AlertDialogHeader>
-				<div className="mt-basalt-layout space-y-basalt-layout text-basalt-base">
+				<div className="space-y-basalt-layout text-basalt-base">
 					<p>
 						This permanently deletes <strong>{workstation.name}</strong>, its report history and
 						connectivity samples. The machine's <code>batw_</code> key stops working immediately.

@@ -29,26 +29,19 @@ import {
 
 function EmptyWorkstations() {
 	return (
-		<LayerCard.Body>
-			<div className="flex flex-col items-center gap-basalt-space-sm py-basalt-layout-lg text-center">
-				<Laptop
-					aria-hidden="true"
-					className="size-8 text-basalt-muted-foreground"
-					strokeWidth={1}
-				/>
-				<p className="font-medium">No workstations enrolled</p>
-				<p className="max-w-prose text-basalt-sm text-basalt-muted-foreground">
-					Run the bat CLI on your laptop or desktop. The browser consent page links it to your
-					account and delivers a dedicated workstation key to that machine.
-				</p>
-				<Button asChild={true} variant="outline" size="sm" className="mt-basalt-space-sm">
+		<LayerCard.Empty
+			icon={<Laptop aria-hidden="true" />}
+			title="No workstations enrolled"
+			description="Run the bat CLI on your laptop or desktop. The browser consent page links it to your account and delivers a dedicated workstation key to that machine."
+			action={
+				<Button asChild={true} variant="outline" size="sm">
 					<Link to="/setup#workstations">
 						<Terminal aria-hidden="true" />
 						Workstation setup
 					</Link>
 				</Button>
-			</div>
-		</LayerCard.Body>
+			}
+		/>
 	);
 }
 

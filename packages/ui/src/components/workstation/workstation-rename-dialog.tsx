@@ -76,7 +76,7 @@ export function WorkstationRenameDialog({ workstation }: { workstation: Workstat
 					</DialogDescription>
 				</DialogHeader>
 				<form
-					className="mt-basalt-layout space-y-basalt-layout"
+					className="space-y-basalt-layout"
 					onSubmit={(event) => {
 						event.preventDefault();
 						void save();

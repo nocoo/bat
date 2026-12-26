@@ -11,7 +11,6 @@ import type { ReactNode } from "react";
 import { Link } from "react-router";
 
 import { type ReadingItem, Readings } from "@/components/layout/reading";
-import { INLINE_SEGMENT } from "@/components/layout/segment";
 import { WorkstationStatusBadge } from "@/components/workstation-status-badge";
 import { CopyableAddress } from "@/components/workstation/copyable-address";
 import { WorkstationRenameDialog } from "@/components/workstation/workstation-rename-dialog";
@@ -112,12 +111,7 @@ export function DetailHeader({
 	return (
 		<LayerCard padding="none">
 			<div className="flex items-start gap-basalt-space-md px-basalt-card py-basalt-layout">
-				<Button
-					asChild={true}
-					variant="ghost"
-					size="icon"
-					className="h-basalt-control-sm min-h-0 w-basalt-control-sm min-w-0"
-				>
+				<Button asChild={true} variant="ghost" size="icon-sm">
 					<Link to="/workstations" aria-label="Back to workstations">
 						<ArrowLeft aria-hidden="true" strokeWidth={1.5} />
 					</Link>
@@ -131,8 +125,7 @@ export function DetailHeader({
 								<WorkstationStatusBadge status={status} size="md" />
 								<WorkstationRenameDialog workstation={record} />
 								<SegmentControl
-									legend="History window"
-									className={INLINE_SEGMENT}
+									aria-label="History window"
 									value={String(rangeSeconds)}
 									onValueChange={(value) => onRangeChange(Number(value))}
 									options={RANGES.map(({ label, seconds }) => ({ label, value: String(seconds) }))}

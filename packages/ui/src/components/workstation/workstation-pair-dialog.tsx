@@ -87,7 +87,7 @@ export function WorkstationPairDialog() {
 
 				{approved === null ? (
 					<form
-						className="mt-basalt-layout space-y-basalt-layout"
+						className="space-y-basalt-layout"
 						onSubmit={(event) => {
 							event.preventDefault();
 							void approve();
@@ -115,9 +115,9 @@ export function WorkstationPairDialog() {
 						</p>
 					</form>
 				) : (
-					<div className="mt-basalt-layout flex items-start gap-basalt-space-md">
-						<Check aria-hidden="true" className="mt-basalt-space-xs size-4 text-basalt-success" />
-						<div className="space-y-basalt-space-xs">
+					<div className="flex items-start gap-basalt-space-lg">
+						<Check aria-hidden="true" className="size-4 shrink-0 text-basalt-success" />
+						<div className="space-y-basalt-space-sm">
 							<p className="font-medium">Approved {approved}</p>
 							<p className="text-basalt-sm text-basalt-muted-foreground">
 								Return to the terminal: it exchanges the code, stores the key and exits.

@@ -42,7 +42,6 @@ import {
 import { useEffect, useRef, useState } from "react";
 import useSWR from "swr";
 
-import { INLINE_SEGMENT } from "@/components/layout/segment";
 import { useWorkstations } from "@/hooks";
 import {
 	connectDate,
@@ -508,17 +507,11 @@ export function ConnectPage() {
 							</LayerCard>
 						) : !tokens.data?.data.length ? (
 							<LayerCard>
-								<LayerCard.Body className="flex flex-col items-center py-12 text-center">
-									<KeyRound
-										className="mb-4 size-8 text-basalt-muted-foreground"
-										strokeWidth={1.5}
-										aria-hidden="true"
-									/>
-									<h3 className="font-medium">No tokens yet</h3>
-									<p className="mt-2 max-w-xs text-basalt-base text-basalt-muted-foreground">
-										Create a token and select its authorized servers and workstations.
-									</p>
-								</LayerCard.Body>
+								<LayerCard.Empty
+									icon={<KeyRound aria-hidden="true" />}
+									title="No tokens yet"
+									description="Create a token and select its authorized servers and workstations."
+								/>
 							</LayerCard>
 						) : (
 							tokens.data.data.map((token) => {
@@ -718,8 +711,9 @@ export function ConnectPage() {
 									</div>
 								</div>
 								<SegmentControl
-									legend="Example format"
-									className={INLINE_SEGMENT}
+									aria-label="Example format"
+									appearance="surface"
+									fullWidth
 									value={example}
 									onValueChange={(value) => setExample(value as "curl" | "agent")}
 									options={[
@@ -756,7 +750,6 @@ export function ConnectPage() {
 			>
 				<DialogContent
 					size="lg"
-					className="max-h-[90dvh] overflow-y-auto"
 					onCloseAutoFocus={(event) => {
 						event.preventDefault();
 						opener.current?.focus();
@@ -767,7 +760,7 @@ export function ConnectPage() {
 							event.preventDefault();
 							void create();
 						}}
-						className="space-y-5"
+						className="space-y-4"
 					>
 						<DialogHeader>
 							<DialogTitle>Create access token</DialogTitle>
@@ -822,7 +815,6 @@ export function ConnectPage() {
 			>
 				<DialogContent
 					size="lg"
-					className="max-h-[90dvh] overflow-y-auto"
 					onCloseAutoFocus={(event) => {
 						event.preventDefault();
 						opener.current?.focus();
@@ -833,7 +825,7 @@ export function ConnectPage() {
 							event.preventDefault();
 							void confirmAction();
 						}}
-						className="space-y-5"
+						className="space-y-4"
 					>
 						<DialogHeader>
 							<DialogTitle>{action ? actionLabels[action.kind] : "Confirm action"}</DialogTitle>

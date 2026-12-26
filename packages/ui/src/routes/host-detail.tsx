@@ -30,7 +30,6 @@ import { SoftwarePanel, WebsitesPanel } from "@/components/host-tier2-panels";
 import { IpAddressRow } from "@/components/ip-address-row";
 import { SkeletonChartCard, SkeletonRail } from "@/components/layout/page-skeleton";
 import { type ReadingItem, Readings } from "@/components/layout/reading";
-import { INLINE_SEGMENT } from "@/components/layout/segment";
 import { StatusBadge } from "@/components/status-badge";
 import { useAlerts, useHostDetail, useHostMetrics, useHosts, useHostTier2 } from "@/hooks";
 import { formatLastSeen, formatMemory, formatUptime } from "@/lib/host-card-format";
@@ -211,8 +210,7 @@ export function HostDetailPage() {
 						</div>
 						<div className="flex min-w-0 max-w-full items-center gap-basalt-space-md">
 							<SegmentControl
-								legend="Time range"
-								className={INLINE_SEGMENT}
+								aria-label="Time range"
 								value={String(rangeSeconds)}
 								onValueChange={(value) => setRangeSeconds(Number(value))}
 								options={TIME_RANGES.map(({ label, seconds }) => ({

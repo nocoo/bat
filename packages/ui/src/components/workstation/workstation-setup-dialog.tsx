@@ -66,7 +66,7 @@ export function WorkstationSetupDialog() {
 					CLI setup
 				</Button>
 			</DialogTrigger>
-			<DialogContent size="xl" className="max-h-[85vh] overflow-y-auto">
+			<DialogContent size="xl">
 				<DialogHeader>
 					<DialogTitle>Add a workstation</DialogTitle>
 					<DialogDescription>
@@ -76,17 +76,17 @@ export function WorkstationSetupDialog() {
 					</DialogDescription>
 				</DialogHeader>
 
-				<ol className="mt-basalt-card space-y-basalt-layout-lg">
+				<ol className="space-y-basalt-layout-lg">
 					{STEPS.map((step, index) => (
 						<li
 							key={step.title}
-							className="grid grid-cols-[1.75rem_minmax(0,1fr)] gap-x-basalt-space-md"
+							className="grid grid-cols-[1.75rem_minmax(0,1fr)] gap-x-basalt-space-lg"
 						>
 							<span className="flex size-basalt-control-sm items-center justify-center rounded-basalt-full bg-basalt-secondary text-basalt-sm font-medium tabular-nums">
 								{index + 1}
 							</span>
-							<div className="min-w-0 space-y-basalt-space-md">
-								<div className="space-y-basalt-space-xs">
+							<div className="min-w-0 space-y-basalt-space-lg">
+								<div className="space-y-basalt-space-sm">
 									<p className="font-medium">{step.title}</p>
 									<p className="text-basalt-sm text-basalt-muted-foreground">{step.detail}</p>
 								</div>
@@ -96,7 +96,7 @@ export function WorkstationSetupDialog() {
 					))}
 				</ol>
 
-				<div className="mt-basalt-layout space-y-basalt-space-md border-t border-basalt-border pt-basalt-layout">
+				<div className="space-y-basalt-space-lg border-t border-basalt-border pt-basalt-layout">
 					<p className="text-basalt-sm text-basalt-muted-foreground">
 						Removing the schedule keeps the enrollment; logging out revokes the key first and
 						refuses to delete it locally if the server cannot confirm.

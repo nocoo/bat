@@ -419,7 +419,7 @@ export function HostTable({
 						</TableHead>
 					</TableRow>
 				</TableHeader>
-				<TableBody className="[&_tr:not(:last-child)>td]:border-b [&_tr:not(:last-child)>td]:border-basalt-border">
+				<TableBody>
 					{hosts.map((host) => {
 						const tags = tagsFor(host.host_id) ?? [];
 						const daysLeft = daysUntilRenewal(host.renews_at, today);

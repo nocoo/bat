@@ -132,7 +132,7 @@ export function AllowedPortsPanel({ hostId, hashedHostId, hostAlerts }: AllowedP
 			: [];
 
 	return (
-		<LayerCard className="overflow-visible">
+		<LayerCard>
 			<LayerCard.Header>
 				<h2 className="flex items-center gap-2">
 					<Shield className="h-4 w-4" />

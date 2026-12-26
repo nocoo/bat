@@ -7,7 +7,6 @@ import { useCallback, useState } from "react";
 
 import { putAPI } from "@/api";
 import { SkeletonCard } from "@/components/layout/page-skeleton";
-import { INLINE_SEGMENT } from "@/components/layout/segment";
 import { useSettings } from "@/hooks";
 
 function retentionLabel(days: RetentionDays): string {
@@ -90,8 +89,7 @@ export function DataRetentionPage() {
 				</LayerCard.Header>
 				<LayerCard.Body>
 					<SegmentControl
-						legend="Retention window"
-						className={INLINE_SEGMENT}
+						aria-label="Retention window"
 						value={String(settings?.retention_days ?? "")}
 						onValueChange={(value) => handleChange(Number(value) as RetentionDays)}
 						disabled={saving}
