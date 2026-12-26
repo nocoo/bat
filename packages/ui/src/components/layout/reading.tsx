@@ -21,7 +21,7 @@ export function Trend({ points, color }: { points: readonly TrendPoint[]; color:
 			data={points as TrendPoint[]}
 			series={[{ key: "value", color }]}
 			ariaLabel="Trend"
-			className="hidden h-6 w-14 xl:block"
+			className="hidden h-6 w-14 xl:flex"
 			showAxes={false}
 			showLegend={false}
 			accessibilityLayer={false}

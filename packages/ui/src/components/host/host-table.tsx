@@ -64,7 +64,7 @@ const CELL_VALUE = "whitespace-nowrap text-basalt-base font-medium tabular-nums"
 const MAX_VISIBLE_TAGS = 3;
 /** Hover rows reuse the chart tooltip's type: a label and an already
  *  formatted value, so a size never gets run through the numeric formatter. */
-const SPARK_SLOT = "hidden h-5 w-12 xl:block";
+const SPARK_SLOT = "hidden h-5 w-12 xl:flex";
 /** The visible reading: one fixed slot, so the number keeps one right edge
  *  inside a centred cell while the graph beside it keeps one left edge. */
 const METRIC_VALUE = "w-12 shrink-0 text-right text-basalt-base font-medium tabular-nums";
