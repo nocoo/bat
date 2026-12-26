@@ -126,7 +126,7 @@ export function WorkstationsPage() {
 					description="Your laptops and desktops, reporting capacity and reachability from outside the fleet."
 				/>
 				<LayerCard>
-					<LayerCard.Body className="space-y-basalt-space-md">
+					<LayerCard.Body className="space-y-basalt-space-lg">
 						<p className="text-basalt-sm text-basalt-muted-foreground">
 							Could not load workstations.
 						</p>
@@ -162,7 +162,7 @@ export function WorkstationsPage() {
 				title="Workstations"
 				description="Your laptops and desktops, reporting capacity and reachability from outside the fleet."
 				actions={
-					<div className="flex items-center justify-end gap-basalt-space-md whitespace-nowrap">
+					<div className="flex items-center justify-end gap-basalt-space-lg whitespace-nowrap">
 						<WorkstationPairDialog />
 						<WorkstationSetupDialog />
 						<WorkstationsViewSwitch view={view} onChange={handleViewChange} />
@@ -178,7 +178,7 @@ export function WorkstationsPage() {
 				<>
 					<PageSummary items={summaryItems(records, now)} />
 					{view === "cards" ? (
-						<div className="flex flex-col gap-basalt-space-md" data-testid="workstation-card-view">
+						<div className="flex flex-col gap-basalt-space-lg" data-testid="workstation-card-view">
 							<WorkstationCardGrid records={records} now={now} />
 						</div>
 					) : (

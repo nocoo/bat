@@ -69,12 +69,8 @@ export function DataRetentionPage() {
 
 			{actionError && (
 				<LayerCard>
-					<LayerCard.Body className="flex items-start gap-basalt-space-md text-basalt-sm text-basalt-danger">
-						<AlertTriangle
-							aria-hidden="true"
-							className="mt-basalt-space-xs size-4 shrink-0"
-							strokeWidth={1.5}
-						/>
+					<LayerCard.Body className="flex items-start gap-basalt-space-lg text-basalt-sm text-basalt-danger">
+						<AlertTriangle aria-hidden="true" className="size-4 shrink-0" strokeWidth={1.5} />
 						{actionError}
 					</LayerCard.Body>
 				</LayerCard>

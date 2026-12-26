@@ -103,12 +103,8 @@ export function WebhooksPage() {
 
 			{actionError && (
 				<LayerCard>
-					<LayerCard.Body className="flex items-start gap-basalt-space-md text-basalt-sm text-basalt-danger">
-						<AlertTriangle
-							aria-hidden="true"
-							className="mt-basalt-space-xs size-4 shrink-0"
-							strokeWidth={1.5}
-						/>
+					<LayerCard.Body className="flex items-start gap-basalt-space-lg text-basalt-sm text-basalt-danger">
+						<AlertTriangle aria-hidden="true" className="size-4 shrink-0" strokeWidth={1.5} />
 						{actionError}
 					</LayerCard.Body>
 				</LayerCard>
@@ -158,7 +154,7 @@ export function WebhooksPage() {
 						<span className="text-basalt-sm text-basalt-muted-foreground">none configured</span>
 					</LayerCard.Header>
 					<LayerCard.Body>
-						<div className="flex items-center gap-basalt-space-md text-basalt-sm text-basalt-muted-foreground">
+						<div className="flex items-center gap-basalt-space-lg text-basalt-sm text-basalt-muted-foreground">
 							<Webhook aria-hidden="true" className="size-4" strokeWidth={1.5} />
 							Select a host above to generate a webhook token.
 						</div>

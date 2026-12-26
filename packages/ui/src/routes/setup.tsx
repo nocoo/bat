@@ -110,10 +110,10 @@ export function SetupPage() {
 					</span>
 				</LayerCard.Header>
 				<LayerCard.Body>
-					<div className="flex items-start gap-basalt-space-md text-basalt-base text-basalt-muted-foreground">
-						<Terminal className="mt-basalt-space-xs size-4 shrink-0" strokeWidth={1.5} />
+					<div className="flex items-start gap-basalt-space-lg text-basalt-base text-basalt-muted-foreground">
+						<Terminal className="size-4 shrink-0" strokeWidth={1.5} />
 						<div>
-							<ul className="list-inside list-disc space-y-basalt-space-xs">
+							<ul className="list-inside list-disc space-y-basalt-space-sm">
 								<li>Linux server (x86_64 or aarch64)</li>
 								<li>Root access (sudo)</li>
 								<li>systemd-based init system</li>

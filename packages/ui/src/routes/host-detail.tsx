@@ -193,9 +193,9 @@ export function HostDetailPage() {
 		<div className="space-y-basalt-layout">
 			<LayerCard data-testid="host-detail-header" padding="none">
 				<div className="space-y-basalt-space-sm px-basalt-card py-basalt-layout">
-					<div className="flex flex-wrap items-center justify-between gap-x-basalt-layout gap-y-basalt-space-md">
-						<div className="flex min-w-0 flex-wrap items-center gap-x-basalt-space-lg gap-y-basalt-space-md [&>[data-testid=status-badge]]:h-basalt-control-sm">
-							<div className="flex min-w-0 items-center gap-basalt-space-md">
+					<div className="flex flex-wrap items-center justify-between gap-x-basalt-layout gap-y-basalt-space-lg">
+						<div className="flex min-w-0 flex-wrap items-center gap-basalt-space-lg [&>[data-testid=status-badge]]:h-basalt-control-sm">
+							<div className="flex min-w-0 items-center gap-basalt-space-lg">
 								<Button asChild={true} variant="ghost" size="icon-sm">
 									<Link to="/hosts" aria-label="Back to hosts">
 										<ArrowLeft aria-hidden="true" strokeWidth={1.5} />
@@ -208,7 +208,7 @@ export function HostDetailPage() {
 							{host && <StatusBadge status={host.status} />}
 							{host && <HostTagsPanel key={host.host_id} hostId={host.host_id} />}
 						</div>
-						<div className="flex min-w-0 max-w-full items-center gap-basalt-space-md">
+						<div className="flex min-w-0 max-w-full items-center gap-basalt-space-lg">
 							<SegmentControl
 								aria-label="Time range"
 								value={String(rangeSeconds)}
@@ -222,7 +222,7 @@ export function HostDetailPage() {
 						</div>
 					</div>
 					{detail && (
-						<div className="pl-[calc(var(--basalt-size-control-sm)+var(--basalt-space-md)-var(--basalt-space-sm))]">
+						<div className="pl-8">
 							<DescriptionEditor
 								hid={hid}
 								value={detail.description}
@@ -237,7 +237,7 @@ export function HostDetailPage() {
 						<>
 							<p className="text-basalt-sm text-basalt-muted-foreground">Public address</p>
 							<HostPublicAddress detail={detail} />
-							<p className="mt-basalt-space-xs text-basalt-sm text-basalt-muted-foreground">
+							<p className="mt-basalt-space-sm text-basalt-sm text-basalt-muted-foreground">
 								{host ? `Last seen ${formatLastSeen(host.last_seen, now)}` : "No report yet"}
 							</p>
 						</>

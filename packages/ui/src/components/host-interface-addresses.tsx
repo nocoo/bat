@@ -44,7 +44,7 @@ export function HostInterfaceAddresses({
 	return (
 		<div className="min-w-0">
 			<p className="mb-basalt-space-sm text-basalt-sm text-basalt-muted-foreground">Interfaces</p>
-			<div className="space-y-basalt-space-card">
+			<div className="space-y-basalt-card">
 				{rows.map((entry) => {
 					const InterfaceIcon = interfaceIcon(entry.iface);
 					return (
@@ -53,7 +53,7 @@ export function HostInterfaceAddresses({
 							data-testid={`host-interface-${entry.iface}`}
 							className="min-w-0"
 						>
-							<p className="flex items-center gap-basalt-space-xs font-mono text-basalt-sm text-basalt-foreground">
+							<p className="flex items-center gap-basalt-space-sm font-mono text-basalt-sm text-basalt-foreground">
 								<InterfaceIcon
 									aria-hidden="true"
 									className="size-basalt-icon shrink-0"
@@ -66,7 +66,7 @@ export function HostInterfaceAddresses({
 								className="ml-8 border-l border-basalt-border/70 pl-basalt-space-sm"
 							>
 								{entry.ipv4.map((address) => (
-									<div key={address} className="flex min-w-0 items-center gap-basalt-space-xs">
+									<div key={address} className="flex min-w-0 items-center gap-basalt-space-sm">
 										<span className="shrink-0 font-mono text-basalt-xs text-basalt-muted-foreground">
 											v4
 										</span>
@@ -76,7 +76,7 @@ export function HostInterfaceAddresses({
 									</div>
 								))}
 								{entry.ipv6.map((address) => (
-									<div key={address} className="flex min-w-0 items-center gap-basalt-space-xs">
+									<div key={address} className="flex min-w-0 items-center gap-basalt-space-sm">
 										<span className="shrink-0 font-mono text-basalt-xs text-basalt-muted-foreground">
 											v6
 										</span>

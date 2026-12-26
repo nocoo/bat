@@ -105,11 +105,11 @@ function SegmentedResourceBar({
 	const litCount = filledSegments(pct, SEGMENT_INDICES.length);
 	const fill = segmentFill(pct, seriesColor);
 	return (
-		<div className="flex min-w-0 flex-col gap-basalt-space-xs">
+		<div className="flex min-w-0 flex-col gap-basalt-space-sm">
 			<div className="flex min-w-0 items-center justify-between gap-1">
 				<span className="inline-flex min-w-0 items-center gap-1 text-basalt-sm font-medium text-basalt-muted-foreground">
 					<span
-						className="size-1.5 shrink-0 rounded-[1px]"
+						className="size-1.5 shrink-0 rounded-basalt-xs"
 						style={{ backgroundColor: seriesColor }}
 						aria-hidden="true"
 					/>
@@ -123,7 +123,7 @@ function SegmentedResourceBar({
 				</span>
 			</div>
 			<div
-				className="flex gap-[2px]"
+				className="flex gap-px"
 				role="progressbar"
 				aria-label={ariaLabel}
 				aria-valuemin={0}
@@ -133,7 +133,7 @@ function SegmentedResourceBar({
 				{SEGMENT_INDICES.map((idx) => (
 					<span
 						key={idx}
-						className="h-1.5 flex-1 rounded-[1px] bg-basalt-muted"
+						className="h-1.5 flex-1 rounded-basalt-xs bg-basalt-muted"
 						style={idx < litCount ? { backgroundColor: fill } : undefined}
 					/>
 				))}
@@ -159,10 +159,10 @@ function ConnectivitySubCard({ entry }: { entry: WorkstationConnectivity }) {
 	const avg = averageRtt(entry);
 	const loss = connectivityLoss(entry);
 	return (
-		<div className="flex min-w-0 flex-col gap-basalt-space-xs rounded-basalt-md border border-basalt-border/70 bg-basalt-muted/30 px-basalt-space-lg py-basalt-space-md">
-			<span className="inline-flex min-w-0 items-center gap-1.5 text-basalt-sm font-medium text-basalt-muted-foreground">
+		<div className="flex min-w-0 flex-col gap-basalt-space-sm rounded-basalt-md border border-basalt-border/70 bg-basalt-muted/30 p-basalt-space-lg">
+			<span className="inline-flex min-w-0 items-center gap-1 text-basalt-sm font-medium text-basalt-muted-foreground">
 				<span
-					className={cn("size-1.5 shrink-0 rounded-[1px]", connectivityDotColor(entry.status))}
+					className={cn("size-1.5 shrink-0 rounded-basalt-xs", connectivityDotColor(entry.status))}
 					aria-hidden="true"
 				/>
 				<span className="truncate" title={entry.server_id}>
@@ -226,7 +226,7 @@ export function WorkstationCardGrid({
 							{/* Header: status square + workstation name | status badge */}
 							<div className="flex min-w-0 items-center gap-basalt-space-lg">
 								<span
-									className={cn("size-2.5 shrink-0 rounded-[2px]", workstationDotColor(status))}
+									className={cn("size-2.5 shrink-0 rounded-basalt-xs", workstationDotColor(status))}
 									aria-hidden="true"
 								/>
 								<span
@@ -263,7 +263,7 @@ export function WorkstationCardGrid({
 							</div>
 
 							{/* 2x3 machine telemetry matrix */}
-							<div className="grid grid-cols-3 gap-x-basalt-space-lg gap-y-basalt-space-md">
+							<div className="grid grid-cols-3 gap-basalt-space-lg">
 								<TelemetryCell label="PUBLIC IP" value={record.public_ip ?? "—"} />
 								<TelemetryCell label="UPTIME" value={formatUptime(report?.uptime_seconds)} />
 								<TelemetryCell label="PROBES" value={reachabilitySummary(connectivity)} />
@@ -277,19 +277,19 @@ export function WorkstationCardGrid({
 
 							{/* 3-column server connectivity sub-cards */}
 							{topTargets.length > 0 ? (
-								<div className="grid grid-cols-3 gap-basalt-space-md">
+								<div className="grid grid-cols-3 gap-basalt-space-lg">
 									{topTargets.map((entry) => (
 										<ConnectivitySubCard key={entry.server_id} entry={entry} />
 									))}
 								</div>
 							) : (
-								<div className="rounded-basalt-md border border-basalt-border/70 bg-basalt-muted/30 px-basalt-space-lg py-basalt-space-md text-basalt-sm text-basalt-muted-foreground">
+								<div className="rounded-basalt-md border border-basalt-border/70 bg-basalt-muted/30 p-basalt-space-lg text-basalt-sm text-basalt-muted-foreground">
 									No connectivity probes reported yet
 								</div>
 							)}
 
 							{/* Footer: reported hostname on left, last-seen age on right */}
-							<div className="mt-auto flex min-w-0 items-center justify-between gap-basalt-space-sm border-t border-basalt-border/70 pt-basalt-space-md">
+							<div className="mt-auto flex min-w-0 items-center justify-between gap-basalt-space-sm border-t border-basalt-border/70 pt-basalt-space-lg">
 								<span
 									className={cn("min-w-0 truncate text-basalt-muted-foreground", NUMERIC)}
 									title={report?.hostname}

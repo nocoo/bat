@@ -19,7 +19,7 @@ export function ReachabilityMixCard({
 			<LayerCard.Header>
 				<h2>Latest result</h2>
 			</LayerCard.Header>
-			<LayerCard.Body className="space-y-basalt-space-md">
+			<LayerCard.Body className="space-y-basalt-space-lg">
 				{slices.length === 0 ? (
 					<p className="text-basalt-sm text-basalt-muted-foreground">
 						No connectivity targets in the latest report.
@@ -38,13 +38,13 @@ export function ReachabilityMixCard({
 							showLegend={false}
 							summary={`${targets} authorized servers in the newest report.`}
 						/>
-						<ul className="space-y-basalt-space-xs">
+						<ul className="space-y-basalt-space-sm">
 							{slices.map((slice) => (
 								<li
 									key={slice.name}
-									className="flex items-center justify-between gap-basalt-space-md text-basalt-sm"
+									className="flex items-center justify-between gap-basalt-space-lg text-basalt-sm"
 								>
-									<span className="flex items-center gap-basalt-space-md">
+									<span className="flex items-center gap-basalt-space-lg">
 										<span
 											aria-hidden="true"
 											className="size-2 shrink-0 rounded-basalt-full"

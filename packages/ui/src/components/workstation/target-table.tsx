@@ -30,7 +30,7 @@ function lossClass(loss: number | null): string {
 
 function StatusDot({ status }: { status: WorkstationConnectivityStatus }) {
 	return (
-		<span className="flex items-center gap-basalt-space-md whitespace-nowrap">
+		<span className="flex items-center gap-basalt-space-lg whitespace-nowrap">
 			<span
 				aria-hidden="true"
 				className="size-2 shrink-0 rounded-basalt-full"
@@ -84,10 +84,10 @@ export function TargetTable({ rows }: { rows: readonly TargetRow[] }) {
 					{rows.map((row) => (
 						<TableRow key={row.serverId}>
 							<TableCell>
-								<div className="flex min-w-0 items-start gap-basalt-space-md">
+								<div className="flex min-w-0 items-start gap-basalt-space-lg">
 									<span
 										aria-hidden="true"
-										className="mt-basalt-space-md size-2 shrink-0 rounded-basalt-full"
+										className="mt-basalt-space-sm size-2 shrink-0 rounded-basalt-full"
 										style={{ backgroundColor: row.color }}
 									/>
 									<div className="min-w-0">

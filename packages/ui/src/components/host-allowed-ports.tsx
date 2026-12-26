@@ -144,8 +144,8 @@ export function AllowedPortsPanel({ hostId, hashedHostId, hostAlerts }: AllowedP
 					{(listening.publicUnallowed.length > 0 ||
 						listening.publicAllowed.length > 0 ||
 						listening.local.length > 0) && (
-						<div className="space-y-basalt-space-md">
-							<p className="text-basalt-sm font-medium text-basalt-muted-foreground uppercase tracking-wider flex items-center gap-1.5">
+						<div className="space-y-basalt-space-lg">
+							<p className="text-basalt-sm font-medium text-basalt-muted-foreground uppercase tracking-wider flex items-center gap-1">
 								<Radio className="h-3 w-3" />
 								Listening
 							</p>
@@ -156,7 +156,7 @@ export function AllowedPortsPanel({ hostId, hashedHostId, hostAlerts }: AllowedP
 											key={`pu-${p.port}-${p.bind}-${p.protocol}`}
 											className="flex flex-wrap items-center gap-2 text-basalt-md"
 										>
-											<span className="font-mono font-medium text-amber-500 w-12 shrink-0">
+											<span className="font-mono font-medium text-basalt-warning w-12 shrink-0">
 												{p.port}
 											</span>
 											<span className="text-basalt-sm text-basalt-muted-foreground font-mono shrink-0">
@@ -235,7 +235,7 @@ export function AllowedPortsPanel({ hostId, hashedHostId, hostAlerts }: AllowedP
 											key={`pa-${p.port}-${p.bind}-${p.protocol}`}
 											className="flex items-center gap-2 text-basalt-md text-basalt-muted-foreground"
 										>
-											<Check className="h-3 w-3 text-emerald-500 shrink-0" />
+											<Check className="h-3 w-3 text-basalt-success shrink-0" />
 											<span className="font-mono w-10 shrink-0">{p.port}</span>
 											<span className="text-basalt-sm font-mono shrink-0">
 												{p.bind} {p.protocol}
@@ -251,7 +251,7 @@ export function AllowedPortsPanel({ hostId, hashedHostId, hostAlerts }: AllowedP
 								<Collapsible>
 									<CollapsibleTrigger>Local-only ({listening.local.length})</CollapsibleTrigger>
 									<CollapsibleContent unstyled>
-										<div className="mt-1.5 grid gap-1 pl-4">
+										<div className="mt-2 grid gap-1 pl-4">
 											{listening.local.map((p) => (
 												<div
 													key={`lo-${p.port}-${p.bind}-${p.protocol}`}
@@ -272,14 +272,14 @@ export function AllowedPortsPanel({ hostId, hashedHostId, hostAlerts }: AllowedP
 					)}
 
 					{alertingFallback.length > 0 && (
-						<div className="space-y-1.5">
+						<div className="space-y-2">
 							<p className="text-basalt-sm font-medium text-basalt-muted-foreground uppercase tracking-wider">
 								Unexpected Ports
 							</p>
 							{alertingFallback.map((port) => (
 								<div key={port}>
 									<div className="flex flex-wrap items-center gap-2 text-basalt-md">
-										<span className="font-mono font-medium text-amber-500">{port}</span>
+										<span className="font-mono font-medium text-basalt-warning">{port}</span>
 										{quickAllowPort === port ? (
 											<div className="flex basis-full items-center gap-2 sm:basis-auto sm:flex-1">
 												<Input
@@ -346,11 +346,11 @@ export function AllowedPortsPanel({ hostId, hashedHostId, hostAlerts }: AllowedP
 					)}
 
 					{allowedPorts && allowedPorts.length > 0 && (
-						<div className="space-y-basalt-space-md">
+						<div className="space-y-basalt-space-lg">
 							<p className="text-basalt-sm font-medium text-basalt-muted-foreground uppercase tracking-wider">
 								Allowlist
 							</p>
-							<div className="grid gap-y-basalt-space-xs">
+							<div className="grid gap-y-basalt-space-sm">
 								{allowedPorts.map((entry) => (
 									<div
 										key={entry.port}
@@ -390,7 +390,7 @@ export function AllowedPortsPanel({ hostId, hashedHostId, hostAlerts }: AllowedP
 						</div>
 					)}
 
-					<div className="flex items-center gap-basalt-space-md">
+					<div className="flex items-center gap-basalt-space-lg">
 						<Input
 							type="number"
 							size="sm"

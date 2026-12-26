@@ -15,8 +15,8 @@ export function TagFilterBar({ tags, selected, onToggle }: TagFilterBarProps) {
 	}
 
 	return (
-		<div className="flex items-center gap-1.5 flex-wrap" data-testid="tag-filter-bar">
-			<span className="text-basalt-sm text-basalt-muted-foreground mr-0.5">Filter</span>
+		<div className="flex items-center gap-2 flex-wrap" data-testid="tag-filter-bar">
+			<span className="text-basalt-sm text-basalt-muted-foreground mr-1">Filter</span>
 			{tags.map((tag) => (
 				<Button
 					key={tag.id}

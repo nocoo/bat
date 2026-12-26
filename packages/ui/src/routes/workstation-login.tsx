@@ -54,7 +54,7 @@ function ConsentShell({ children }: { children: React.ReactNode }) {
 
 function Gutter({
 	icon: Icon,
-	iconClassName = "mt-basalt-space-xs size-3.5 text-basalt-muted-foreground",
+	iconClassName = "mt-basalt-space-sm size-3.5 text-basalt-muted-foreground",
 	children,
 }: {
 	icon: LucideIcon;
@@ -62,7 +62,7 @@ function Gutter({
 	children: React.ReactNode;
 }) {
 	return (
-		<div className="flex gap-basalt-space-md">
+		<div className="flex gap-basalt-space-lg">
 			<Icon aria-hidden="true" className={`${ICON} ${iconClassName}`} strokeWidth={1.5} />
 			<div className="min-w-0 flex-1">{children}</div>
 		</div>
@@ -77,7 +77,7 @@ function ConsentProblem({ message }: { message: string }) {
 	return (
 		<ConsentShell>
 			<div className="flex flex-col gap-basalt-layout p-basalt-card">
-				<Gutter icon={AlertTriangle} iconClassName="mt-basalt-space-md size-5 text-basalt-danger">
+				<Gutter icon={AlertTriangle} iconClassName="mt-basalt-space-sm size-5 text-basalt-danger">
 					<div className="space-y-basalt-space-lg">
 						<h1 className="text-basalt-3xl font-semibold text-basalt-foreground">
 							Authorization request rejected
@@ -89,7 +89,7 @@ function ConsentProblem({ message }: { message: string }) {
 				</Gutter>
 				<div className="border-t border-basalt-border pt-basalt-layout">
 					<Gutter icon={Terminal}>
-						<div className="space-y-basalt-space-md">
+						<div className="space-y-basalt-space-lg">
 							<RowLabel>Request a fresh link</RowLabel>
 							<p className="text-basalt-base text-basalt-muted-foreground">
 								Run <code className="font-mono text-basalt-foreground">bat workstation login</code>{" "}
@@ -145,7 +145,7 @@ function ConsentForm({ params }: { params: WorkstationLoginParams }) {
 		return (
 			<ConsentShell>
 				<div className="flex flex-col gap-basalt-layout p-basalt-card">
-					<Gutter icon={CircleSlash} iconClassName="mt-basalt-space-md size-5">
+					<Gutter icon={CircleSlash} iconClassName="mt-basalt-space-sm size-5">
 						<div className="space-y-basalt-space-lg">
 							<h1 className="text-basalt-3xl font-semibold text-basalt-foreground">
 								Authorization cancelled
@@ -194,9 +194,9 @@ function ConsentForm({ params }: { params: WorkstationLoginParams }) {
 				<div className="divide-y divide-basalt-border border-t border-basalt-border">
 					<div className="py-basalt-layout">
 						<Gutter icon={Activity}>
-							<div className="space-y-basalt-space-md">
+							<div className="space-y-basalt-space-lg">
 								<RowLabel>Reports</RowLabel>
-								<ul className="space-y-basalt-space-md text-basalt-base text-basalt-muted-foreground">
+								<ul className="space-y-basalt-space-lg text-basalt-base text-basalt-muted-foreground">
 									{REPORTS.map((item) => (
 										<li key={item}>{item}</li>
 									))}
@@ -206,9 +206,9 @@ function ConsentForm({ params }: { params: WorkstationLoginParams }) {
 					</div>
 					<div className="py-basalt-layout">
 						<Gutter icon={EyeOff}>
-							<div className="space-y-basalt-space-md">
+							<div className="space-y-basalt-space-lg">
 								<RowLabel>Not collected</RowLabel>
-								<ul className="space-y-basalt-space-md text-basalt-base text-basalt-muted-foreground">
+								<ul className="space-y-basalt-space-lg text-basalt-base text-basalt-muted-foreground">
 									{NOT_COLLECTED.map((item) => (
 										<li key={item}>{item}</li>
 									))}

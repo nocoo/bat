@@ -16,7 +16,7 @@ export function MachinePanel({ record }: { record: WorkstationRecord }) {
 	return (
 		<LayerCard>
 			<LayerCard.Header>
-				<h2 className="flex items-center gap-basalt-space-md">
+				<h2 className="flex items-center gap-basalt-space-lg">
 					<Laptop aria-hidden="true" className="size-4" strokeWidth={1.5} />
 					Machine
 				</h2>
@@ -65,7 +65,7 @@ export function NetworkPanel({ record }: { record: WorkstationRecord }) {
 	return (
 		<LayerCard>
 			<LayerCard.Header>
-				<h2 className="flex items-center gap-basalt-space-md">
+				<h2 className="flex items-center gap-basalt-space-lg">
 					<Network aria-hidden="true" className="size-4" strokeWidth={1.5} />
 					Interfaces
 					<span className="text-basalt-sm font-normal text-basalt-muted-foreground">
@@ -79,20 +79,20 @@ export function NetworkPanel({ record }: { record: WorkstationRecord }) {
 						No interface addresses reported.
 					</p>
 				) : (
-					<ul className="max-h-52 space-y-basalt-space-md overflow-y-auto pe-basalt-space-md">
+					<ul className="max-h-52 space-y-basalt-space-lg overflow-y-auto pe-basalt-space-lg">
 						{interfaces.map((iface) => (
-							<li key={iface.name} className="space-y-basalt-space-xs">
-								<p className="flex items-baseline gap-basalt-space-md font-mono text-basalt-sm font-medium">
+							<li key={iface.name} className="space-y-basalt-space-sm">
+								<p className="flex items-baseline gap-basalt-space-lg font-mono text-basalt-sm font-medium">
 									{iface.name}
 									{iface.addresses.length === 0 && (
 										<span className="font-sans text-basalt-muted-foreground">no address</span>
 									)}
 								</p>
-								<ul className="space-y-basalt-space-xs">
+								<ul className="space-y-basalt-space-sm">
 									{iface.addresses.map((address) => (
 										<li
 											key={`${iface.name}-${address.address}`}
-											className="flex items-baseline gap-basalt-space-md font-mono text-basalt-sm text-basalt-muted-foreground"
+											className="flex items-baseline gap-basalt-space-lg font-mono text-basalt-sm text-basalt-muted-foreground"
 										>
 											<span className="truncate">{address.address}</span>
 											<span className="shrink-0 text-basalt-sm">

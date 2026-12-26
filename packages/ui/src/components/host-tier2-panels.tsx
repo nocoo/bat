@@ -31,13 +31,13 @@ export function WebsitesPanel({ tier2 }: Tier2PanelsProps) {
 				</h2>
 			</LayerCard.Header>
 			<LayerCard.Body>
-				<ul className="space-y-1.5">
+				<ul className="space-y-2">
 					{sites.map((s) => (
 						<li key={s.domain} className="flex items-center gap-2 text-basalt-md min-w-0">
 							{s.ssl ? (
-								<Lock className="h-3 w-3 text-emerald-500 shrink-0" />
+								<Lock className="h-3 w-3 text-basalt-success shrink-0" />
 							) : (
-								<Unlock className="h-3 w-3 text-amber-500 shrink-0" />
+								<Unlock className="h-3 w-3 text-basalt-warning shrink-0" />
 							)}
 							<a
 								href={websiteUrl(s)}
@@ -89,7 +89,7 @@ export function SoftwarePanel({ tier2 }: Tier2PanelsProps) {
 									<div key={sw.id} className="flex items-center gap-2 text-basalt-md min-w-0">
 										<span
 											className={`h-1.5 w-1.5 rounded-full shrink-0 ${
-												sw.running ? "bg-emerald-500" : "bg-basalt-muted-foreground/40"
+												sw.running ? "bg-basalt-success-solid" : "bg-basalt-muted-foreground/40"
 											}`}
 											title={sw.running ? "running" : "not running"}
 										/>

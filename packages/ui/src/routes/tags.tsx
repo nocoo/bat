@@ -152,7 +152,7 @@ export function TagsPage() {
 						<span className="text-basalt-sm text-basalt-muted-foreground">none defined</span>
 					</LayerCard.Header>
 					<LayerCard.Body>
-						<div className="flex items-center gap-basalt-space-md text-basalt-sm text-basalt-muted-foreground">
+						<div className="flex items-center gap-basalt-space-lg text-basalt-sm text-basalt-muted-foreground">
 							<Tag aria-hidden="true" className="size-4" strokeWidth={1.5} />
 							No tags yet. Create one above to group hosts.
 						</div>
@@ -222,7 +222,7 @@ function TagRow({
 	onDelete,
 }: TagRowProps) {
 	return (
-		<div className="flex flex-wrap items-center gap-3 py-2.5 px-1">
+		<div className="flex flex-wrap items-center gap-3 py-3 px-1">
 			{/* Tag chip / inline edit */}
 			<div className="flex-1 min-w-40">
 				{editing ? (

@@ -171,7 +171,7 @@ function SnapshotTooltip({
 	return (
 		<TooltipContent side="top" sideOffset={6} className="text-basalt-sm">
 			<div
-				className="flex flex-col gap-basalt-space-xs tabular-nums"
+				className="flex flex-col gap-basalt-space-sm tabular-nums"
 				data-testid="snapshot-tooltip"
 			>
 				<span data-testid="snapshot-time">{localDateTime(at)}</span>
@@ -202,7 +202,7 @@ const MetricCell = React.forwardRef<HTMLDivElement, React.ComponentProps<"div">>
 	({ className, ...props }, ref) => (
 		<div
 			ref={ref}
-			className={cn("flex items-center justify-center gap-basalt-space-md", className)}
+			className={cn("flex items-center justify-center gap-basalt-space-lg", className)}
 			{...props}
 		/>
 	),
@@ -246,8 +246,8 @@ function DescriptionHint({ hostname, description }: { hostname: string; descript
 			<TooltipTrigger asChild>
 				<Button
 					variant="ghost"
-					size="sm"
-					className="size-4 shrink-0 rounded-basalt-full p-0 text-basalt-muted-foreground hover:text-basalt-foreground"
+					size="icon-sm"
+					className="-my-basalt-space-sm shrink-0 text-basalt-muted-foreground hover:text-basalt-foreground"
 					aria-label={`Description of ${hostname}`}
 					data-testid="host-description"
 				>
@@ -280,8 +280,8 @@ function TagTrail({ tags }: { tags: readonly HostTag[] }) {
 					key={tag.id}
 					className={
 						index > 0
-							? "hidden items-center gap-basalt-space-xs xl:flex"
-							: "flex items-center gap-basalt-space-xs"
+							? "hidden items-center gap-basalt-space-sm xl:flex"
+							: "flex items-center gap-basalt-space-sm"
 					}
 				>
 					<span
@@ -393,7 +393,7 @@ export function HostTable({
 					<TableRow>
 						{/* The identity column absorbs the spare width, so it needs a
 						    floor to keep a hostname and one tag word readable. */}
-						<TableHead className="min-w-[11.5rem]">
+						<TableHead className="min-w-48">
 							<HeadLabel icon={Server}>Server</HeadLabel>
 						</TableHead>
 						<TableHead className="hidden w-px xl:table-cell">
@@ -442,7 +442,7 @@ export function HostTable({
 						return (
 							<TableRow key={host.host_id} data-testid="host-row">
 								<TableCell>
-									<div className="flex min-w-0 flex-col gap-basalt-space-xs">
+									<div className="flex min-w-0 flex-col gap-basalt-space-sm">
 										<div className="flex min-w-0 items-center gap-basalt-space-sm">
 											<span
 												role="img"
@@ -606,7 +606,7 @@ export function HostTable({
 									{daysLeft === null ? (
 										<Dash />
 									) : (
-										<div className="flex items-center justify-end gap-basalt-space-md">
+										<div className="flex items-center justify-end gap-basalt-space-lg">
 											<span
 												data-testid="host-countdown"
 												className={`whitespace-nowrap text-basalt-xs tabular-nums ${renewalToneClass(renewalTone(daysLeft))}`}

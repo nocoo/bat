@@ -69,8 +69,8 @@ function DescriptionHint({ hostname, description }: { hostname: string; descript
 				<TooltipTrigger asChild>
 					<Button
 						variant="ghost"
-						size="sm"
-						className="size-5 shrink-0 rounded-basalt-full p-0 text-basalt-muted-foreground hover:text-basalt-foreground"
+						size="icon-sm"
+						className="shrink-0 text-basalt-muted-foreground hover:text-basalt-foreground"
 						aria-label={`Description of ${hostname}`}
 						data-testid="host-description"
 					>
@@ -104,11 +104,11 @@ function SegmentedResourceBar({
 	const litCount = filledSegments(pct, SEGMENT_INDICES.length);
 	const fill = segmentFill(pct, seriesColor);
 	return (
-		<div className="flex min-w-0 flex-col gap-basalt-space-xs">
+		<div className="flex min-w-0 flex-col gap-basalt-space-sm">
 			<div className="flex min-w-0 items-center justify-between gap-1">
 				<span className="inline-flex min-w-0 items-center gap-1 text-basalt-sm font-medium text-basalt-muted-foreground">
 					<span
-						className="size-1.5 shrink-0 rounded-[1px]"
+						className="size-1.5 shrink-0 rounded-basalt-xs"
 						style={{ backgroundColor: seriesColor }}
 						aria-hidden="true"
 					/>
@@ -122,7 +122,7 @@ function SegmentedResourceBar({
 				</span>
 			</div>
 			<div
-				className="flex gap-[2px]"
+				className="flex gap-px"
 				role="progressbar"
 				aria-label={ariaLabel}
 				aria-valuemin={0}
@@ -132,7 +132,7 @@ function SegmentedResourceBar({
 				{SEGMENT_INDICES.map((idx) => (
 					<span
 						key={idx}
-						className="h-1.5 flex-1 rounded-[1px] bg-basalt-muted"
+						className="h-1.5 flex-1 rounded-basalt-xs bg-basalt-muted"
 						style={idx < litCount ? { backgroundColor: fill } : undefined}
 					/>
 				))}
@@ -168,10 +168,10 @@ function SpecSubCard({
 	accentColor: string;
 }) {
 	return (
-		<div className="flex min-w-0 flex-col gap-basalt-space-xs rounded-basalt-md border border-basalt-border/70 bg-basalt-muted/30 px-basalt-space-lg py-basalt-space-md">
-			<span className="inline-flex min-w-0 items-center gap-1.5 text-basalt-sm font-medium text-basalt-muted-foreground">
+		<div className="flex min-w-0 flex-col gap-basalt-space-sm rounded-basalt-md border border-basalt-border/70 bg-basalt-muted/30 p-basalt-space-lg">
+			<span className="inline-flex min-w-0 items-center gap-1 text-basalt-sm font-medium text-basalt-muted-foreground">
 				<span
-					className="size-1.5 shrink-0 rounded-[1px]"
+					className="size-1.5 shrink-0 rounded-basalt-xs"
 					style={{ backgroundColor: accentColor }}
 					aria-hidden="true"
 				/>
@@ -226,7 +226,7 @@ export function HostCardGrid({
 							{/* Header: status square + hostname + description hint | status badge */}
 							<div className="flex min-w-0 items-center gap-basalt-space-lg">
 								<span
-									className={cn("size-2.5 shrink-0 rounded-[2px]", statusDotColor(host.status))}
+									className={cn("size-2.5 shrink-0 rounded-basalt-xs", statusDotColor(host.status))}
 									aria-hidden="true"
 								/>
 								<span
@@ -244,7 +244,7 @@ export function HostCardGrid({
 							</div>
 
 							{/* 4-column segmented resource bars */}
-							<div className="grid grid-cols-2 gap-x-basalt-space-md gap-y-basalt-space-sm sm:grid-cols-4">
+							<div className="grid grid-cols-2 gap-x-basalt-space-lg gap-y-basalt-space-sm sm:grid-cols-4">
 								<SegmentedResourceBar
 									label="CPU"
 									ariaLabel="CPU usage"
@@ -272,14 +272,14 @@ export function HostCardGrid({
 							</div>
 
 							{/* 2x3 telemetry & contract matrix */}
-							<div className="grid grid-cols-3 gap-x-basalt-space-lg gap-y-basalt-space-md">
+							<div className="grid grid-cols-3 gap-basalt-space-lg">
 								<TelemetryCell
 									label="NET"
 									value={
 										host.net_rx_rate === null && host.net_tx_rate === null ? (
 											<span className="text-basalt-muted-foreground">—</span>
 										) : (
-											<span className="inline-flex items-center gap-1.5">
+											<span className="inline-flex items-center gap-1">
 												<span style={{ color: chart.green }}>
 													↑{formatNetRate(host.net_tx_rate)}
 												</span>
@@ -314,7 +314,7 @@ export function HostCardGrid({
 							</div>
 
 							{/* 3-column framed capacity sub-cards */}
-							<div className="grid grid-cols-3 gap-basalt-space-md">
+							<div className="grid grid-cols-3 gap-basalt-space-lg">
 								<SpecSubCard
 									label="CPU"
 									primary={formatCoreCount(host.cpu_logical) || "—"}
@@ -354,7 +354,7 @@ export function HostCardGrid({
 							)}
 
 							{/* Footer: billing + countdown + active alerts on left, last-seen age on right */}
-							<div className="mt-auto flex min-w-0 items-center justify-between gap-basalt-space-sm border-t border-basalt-border/70 pt-basalt-space-md">
+							<div className="mt-auto flex min-w-0 items-center justify-between gap-basalt-space-sm border-t border-basalt-border/70 pt-basalt-space-lg">
 								<div className="flex min-w-0 flex-wrap items-center gap-basalt-space-sm">
 									{dailyCost !== null && (
 										<Badge tone="neutral" className={NUMERIC}>

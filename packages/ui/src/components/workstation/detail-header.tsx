@@ -110,7 +110,7 @@ export function DetailHeader({
 
 	return (
 		<LayerCard padding="none">
-			<div className="flex items-start gap-basalt-space-md px-basalt-card py-basalt-layout">
+			<div className="flex items-start gap-basalt-space-lg px-basalt-card py-basalt-layout">
 				<Button asChild={true} variant="ghost" size="icon-sm">
 					<Link to="/workstations" aria-label="Back to workstations">
 						<ArrowLeft aria-hidden="true" strokeWidth={1.5} />
@@ -141,10 +141,10 @@ export function DetailHeader({
 				lead={
 					<>
 						<p className="text-basalt-sm text-basalt-muted-foreground">Public address</p>
-						<div className="mt-basalt-space-xs">
+						<div className="mt-basalt-space-sm">
 							<CopyableAddress value={record.public_ip} />
 						</div>
-						<p className="mt-basalt-space-xs text-basalt-sm text-basalt-muted-foreground">
+						<p className="mt-basalt-space-sm text-basalt-sm text-basalt-muted-foreground">
 							Last seen {workstationLastSeen(record.last_seen_at, now)}
 						</p>
 					</>

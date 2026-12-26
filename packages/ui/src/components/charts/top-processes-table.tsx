@@ -129,17 +129,17 @@ export function TopProcessesTable({
 				<Table>
 					<TableHeader>
 						<TableRow>
-							<TableHead className="text-left font-medium w-[60px]">PID</TableHead>
-							<TableHead className="text-left font-medium w-[120px]">Name</TableHead>
-							<TableHead className="text-left font-medium w-[80px]">User</TableHead>
-							<TableHead className="text-center font-medium w-[50px]">State</TableHead>
+							<TableHead className="text-left font-medium w-16">PID</TableHead>
+							<TableHead className="text-left font-medium w-32">Name</TableHead>
+							<TableHead className="text-left font-medium w-20">User</TableHead>
+							<TableHead className="text-center font-medium w-14">State</TableHead>
 							<SortTh
 								label="CPU%"
 								sortKey="cpu_pct"
 								activeSortKey={sortKey}
 								sortDir={sortDir}
 								onSort={handleSort}
-								className={`${thBase} w-[70px]`}
+								className={`${thBase} w-18`}
 							/>
 							<SortTh
 								label="Memory"
@@ -147,7 +147,7 @@ export function TopProcessesTable({
 								activeSortKey={sortKey}
 								sortDir={sortDir}
 								onSort={handleSort}
-								className={`${thBase} w-[80px]`}
+								className={`${thBase} w-20`}
 							/>
 							<SortTh
 								label="Mem%"
@@ -155,7 +155,7 @@ export function TopProcessesTable({
 								activeSortKey={sortKey}
 								sortDir={sortDir}
 								onSort={handleSort}
-								className={`${thBase} w-[60px]`}
+								className={`${thBase} w-16`}
 							/>
 							<SortTh
 								label="Thr"
@@ -163,7 +163,7 @@ export function TopProcessesTable({
 								activeSortKey={sortKey}
 								sortDir={sortDir}
 								onSort={handleSort}
-								className={`${thBase} w-[60px]`}
+								className={`${thBase} w-16`}
 							/>
 							<SortTh
 								label="I/O R"
@@ -171,7 +171,7 @@ export function TopProcessesTable({
 								activeSortKey={sortKey}
 								sortDir={sortDir}
 								onSort={handleSort}
-								className={`${thBase} w-[70px]`}
+								className={`${thBase} w-18`}
 							/>
 							<SortTh
 								label="I/O W"
@@ -179,7 +179,7 @@ export function TopProcessesTable({
 								activeSortKey={sortKey}
 								sortDir={sortDir}
 								onSort={handleSort}
-								className={`${thBase} w-[70px]`}
+								className={`${thBase} w-18`}
 							/>
 							<SortTh
 								label="Uptime"
@@ -187,7 +187,7 @@ export function TopProcessesTable({
 								activeSortKey={sortKey}
 								sortDir={sortDir}
 								onSort={handleSort}
-								className={`${thBase} w-[80px]`}
+								className={`${thBase} w-20`}
 							/>
 						</TableRow>
 					</TableHeader>
@@ -197,10 +197,10 @@ export function TopProcessesTable({
 								<TableCell className="font-mono tabular-nums text-basalt-muted-foreground">
 									{p.pid}
 								</TableCell>
-								<TableCell className="truncate max-w-[120px]" title={p.cmd}>
+								<TableCell className="truncate max-w-32" title={p.cmd}>
 									{p.name}
 								</TableCell>
-								<TableCell className="truncate max-w-[80px] text-basalt-muted-foreground">
+								<TableCell className="truncate max-w-20 text-basalt-muted-foreground">
 									{p.user}
 								</TableCell>
 								<TableCell className={`text-center font-mono font-semibold ${stateColor(p.state)}`}>

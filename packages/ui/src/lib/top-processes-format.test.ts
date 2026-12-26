@@ -33,7 +33,7 @@ const proc = (over: Partial<TopProcessEntry>): TopProcessEntry => ({
 
 describe("stateColor", () => {
 	test.each([
-		["R", "text-emerald-500"],
+		["R", "text-basalt-success"],
 		["D", "text-basalt-warning"],
 		["Z", "text-basalt-danger"],
 		["S", "text-basalt-muted-foreground"],

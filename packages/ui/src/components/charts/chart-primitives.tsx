@@ -57,7 +57,7 @@ export function ChartHeader({
 					{series?.map((s) => (
 						<span
 							key={s.key}
-							className="flex items-center gap-1.5 text-basalt-sm text-basalt-muted-foreground"
+							className="flex items-center gap-1 text-basalt-sm text-basalt-muted-foreground"
 						>
 							<span
 								className="inline-block h-2 w-2 rounded-full"

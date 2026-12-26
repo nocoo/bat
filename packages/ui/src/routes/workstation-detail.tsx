@@ -96,7 +96,7 @@ function WorkstationDetailBody({ record }: { record: WorkstationRecord }) {
 			{report !== null && (report.targets_error !== null || errors.length > 0) && (
 				<LayerCard data-testid="workstation-report-errors">
 					<LayerCard.Header>
-						<h2 className="flex items-center gap-basalt-space-md text-basalt-warning">
+						<h2 className="flex items-center gap-basalt-space-lg text-basalt-warning">
 							<AlertTriangle aria-hidden="true" className="size-4" strokeWidth={1.5} />
 							Collection problems
 						</h2>

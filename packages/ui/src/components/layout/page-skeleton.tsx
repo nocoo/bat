@@ -21,13 +21,14 @@ function Skeleton({ className, style, ...props }: React.ComponentProps<"div">) {
 
 /** Bars sit in the same text tiers as `Reading`, so line boxes match exactly. */
 function Line({ size, width }: { size: "sm" | "base" | "xl"; width: string }) {
+	const height = size === "sm" ? "h-4" : size === "base" ? "h-5" : "h-6";
 	return (
 		<div
 			className={
 				size === "sm" ? "text-basalt-sm" : size === "base" ? "text-basalt-base" : "text-basalt-xl"
 			}
 		>
-			<Skeleton className={`h-[1lh] ${width}`} />
+			<Skeleton className={`${height} ${width}`} />
 		</div>
 	);
 }
@@ -110,9 +111,9 @@ export function SkeletonTable({
 				{Array.from({ length: rows }, (_, row) => (
 					<div
 						key={`row-${row.toString()}`}
-						className="flex min-h-[3.75rem] items-center gap-basalt-layout border-t border-basalt-border py-3 ps-basalt-table-x pe-basalt-table-x"
+						className="flex min-h-15 items-center gap-basalt-layout border-t border-basalt-border py-3 ps-basalt-table-x pe-basalt-table-x"
 					>
-						<div className="flex flex-1 flex-col justify-center gap-1.5">
+						<div className="flex flex-1 flex-col justify-center gap-1">
 							<Skeleton className="h-4 w-32" />
 							<Skeleton className="h-3 w-24" />
 						</div>
@@ -136,7 +137,7 @@ export function SkeletonCardGrid({ cards = 6, bars = 4 }: { cards?: number; bars
 						{/* Header */}
 						<div className="flex items-center justify-between gap-basalt-space-lg">
 							<div className="flex items-center gap-basalt-space-lg">
-								<Skeleton className="size-2.5 shrink-0 rounded-[2px]" />
+								<Skeleton className="size-2.5 shrink-0 rounded-basalt-xs" />
 								<Skeleton className="h-4 w-36" />
 							</div>
 							<Skeleton className="h-6 w-16 rounded-basalt-full" />
@@ -146,26 +147,26 @@ export function SkeletonCardGrid({ cards = 6, bars = 4 }: { cards?: number; bars
 						<div
 							className={
 								bars === 4
-									? "grid grid-cols-2 gap-x-basalt-space-md gap-y-basalt-space-sm sm:grid-cols-4"
+									? "grid grid-cols-2 gap-x-basalt-space-lg gap-y-basalt-space-sm sm:grid-cols-4"
 									: "grid grid-cols-3 gap-x-basalt-space-lg gap-y-basalt-space-sm"
 							}
 						>
 							{Array.from({ length: bars }, (_, barIdx) => (
 								<div
 									key={`bar-skeleton-${index.toString()}-${barIdx.toString()}`}
-									className="space-y-1.5"
+									className="space-y-1"
 								>
 									<div className="flex items-center justify-between gap-1">
 										<Skeleton className="h-3 w-8" />
 										<Skeleton className="h-3 w-7" />
 									</div>
-									<Skeleton className="h-1.5 w-full rounded-[1px]" />
+									<Skeleton className="h-1.5 w-full rounded-basalt-xs" />
 								</div>
 							))}
 						</div>
 
 						{/* 2x3 telemetry matrix */}
-						<div className="grid grid-cols-3 gap-x-basalt-space-lg gap-y-basalt-space-md">
+						<div className="grid grid-cols-3 gap-basalt-space-lg">
 							{Array.from({ length: 6 }, (_, cellIdx) => (
 								<div
 									key={`matrix-skeleton-${index.toString()}-${cellIdx.toString()}`}
@@ -178,11 +179,11 @@ export function SkeletonCardGrid({ cards = 6, bars = 4 }: { cards?: number; bars
 						</div>
 
 						{/* 3-column framed sub-cards */}
-						<div className="grid grid-cols-3 gap-basalt-space-md">
+						<div className="grid grid-cols-3 gap-basalt-space-lg">
 							{Array.from({ length: 3 }, (_, subIdx) => (
 								<div
 									key={`sub-skeleton-${index.toString()}-${subIdx.toString()}`}
-									className="space-y-1.5 rounded-basalt-md border border-basalt-border/70 bg-basalt-muted/30 px-basalt-space-lg py-basalt-space-md"
+									className="space-y-1 rounded-basalt-md border border-basalt-border/70 bg-basalt-muted/30 p-basalt-space-lg"
 								>
 									<Skeleton className="h-3 w-10" />
 									<Skeleton className="h-4 w-16" />
@@ -192,7 +193,7 @@ export function SkeletonCardGrid({ cards = 6, bars = 4 }: { cards?: number; bars
 						</div>
 
 						{/* Footer */}
-						<div className="mt-auto flex items-center justify-between border-t border-basalt-border/70 pt-basalt-space-md">
+						<div className="mt-auto flex items-center justify-between border-t border-basalt-border/70 pt-basalt-space-lg">
 							<Skeleton className="h-4 w-24" />
 							<Skeleton className="h-3.5 w-14" />
 						</div>

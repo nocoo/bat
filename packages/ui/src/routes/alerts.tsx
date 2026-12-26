@@ -128,11 +128,8 @@ export function AlertsPage() {
 
 			{error && alerts === undefined ? (
 				<LayerCard>
-					<LayerCard.Body className="flex items-start gap-basalt-space-md">
-						<AlertTriangle
-							aria-hidden="true"
-							className="mt-basalt-space-xs size-4 shrink-0 text-basalt-danger"
-						/>
+					<LayerCard.Body className="flex items-start gap-basalt-space-lg">
+						<AlertTriangle aria-hidden="true" className="size-4 shrink-0 text-basalt-danger" />
 						<p className="text-basalt-sm text-basalt-muted-foreground">{error.message}</p>
 					</LayerCard.Body>
 				</LayerCard>
@@ -153,7 +150,7 @@ export function AlertsPage() {
 						</LayerCard.Header>
 						{records.length === 0 ? (
 							<LayerCard.Body>
-								<div className="flex items-center gap-basalt-space-md text-basalt-sm text-basalt-muted-foreground">
+								<div className="flex items-center gap-basalt-space-lg text-basalt-sm text-basalt-muted-foreground">
 									<Bell aria-hidden="true" className="size-4" strokeWidth={1.5} />
 									No active alerts. All systems are running normally.
 								</div>

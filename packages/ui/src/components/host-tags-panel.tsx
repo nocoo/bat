@@ -101,7 +101,7 @@ export function HostTagsPanel({ hostId }: HostTagsPanelProps) {
 	return (
 		<div className="min-w-0 max-w-full" data-testid="host-tags-manager">
 			<MultiSelect
-				className="flex-row max-w-full flex-wrap items-center gap-basalt-space-md space-y-0 [&>button]:h-basalt-control-sm [&>button]:min-h-0 [&>button]:w-auto [&>button]:px-basalt-space-lg [&>button]:py-0 [&>button]:text-basalt-md [&>[role=group]]:min-w-0 [&>[role=group]]:max-w-full [&>[role=group]>span]:h-basalt-control-sm [&>[role=group]>span]:py-0 [&>[role=group]>span>span]:truncate"
+				className="flex-row max-w-full flex-wrap items-center gap-basalt-space-lg space-y-0 [&>button]:h-basalt-control-sm [&>button]:min-h-0 [&>button]:w-auto [&>button]:px-basalt-space-lg [&>button]:py-0 [&>button]:text-basalt-md [&>[role=group]]:min-w-0 [&>[role=group]]:max-w-full [&>[role=group]>span]:h-basalt-control-sm [&>[role=group]>span]:py-0 [&>[role=group]>span>span]:truncate"
 				label="Host tags"
 				placeholder="+ Add"
 				formatSelectionCount={(count) =>

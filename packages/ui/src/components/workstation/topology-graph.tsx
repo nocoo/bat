@@ -58,8 +58,8 @@ type WorkstationNode = Node<WorkstationNodeData, "workstation">;
 
 function WorkstationNodeView({ data }: NodeProps<WorkstationNode>) {
 	return (
-		<div className="w-56 rounded-basalt-lg bg-basalt-card p-basalt-space-md shadow-basalt-card ring-1 ring-basalt-border">
-			<div className="flex items-center gap-basalt-space-md">
+		<div className="w-56 rounded-basalt-lg bg-basalt-card p-basalt-space-lg shadow-basalt-card ring-1 ring-basalt-border">
+			<div className="flex items-center gap-basalt-space-lg">
 				<span className="flex size-7 items-center justify-center rounded-basalt-md bg-basalt-primary/10 text-basalt-primary">
 					<Laptop aria-hidden="true" className="size-4" strokeWidth={1.5} />
 				</span>
@@ -68,7 +68,7 @@ function WorkstationNodeView({ data }: NodeProps<WorkstationNode>) {
 					<p className="truncate text-basalt-sm text-basalt-muted-foreground">{data.detail}</p>
 				</div>
 			</div>
-			<p className="mt-basalt-space-md flex items-baseline justify-between border-t border-basalt-border pt-basalt-space-sm text-basalt-sm">
+			<p className="mt-basalt-space-lg flex items-baseline justify-between border-t border-basalt-border pt-basalt-space-sm text-basalt-sm">
 				<span className="text-basalt-muted-foreground">Answering</span>
 				<span className="font-mono tabular-nums">
 					{data.reachable}/{data.total}
@@ -84,14 +84,14 @@ function ServerNodeView({ data }: NodeProps<ServerNode>) {
 	return (
 		<div
 			className={[
-				"w-64 rounded-basalt-md bg-basalt-card px-basalt-space-md py-basalt-space-sm ring-1 transition-shadow duration-150",
+				"w-64 rounded-basalt-md bg-basalt-card px-basalt-space-lg py-basalt-space-sm ring-1 transition-shadow duration-150",
 				data.focused ? "ring-basalt-primary" : "ring-basalt-border",
-				data.focused ? "shadow-basalt-popover" : "shadow-basalt-card",
+				data.focused ? "shadow-basalt-floating" : "shadow-basalt-card",
 				answering ? "" : "opacity-90",
 			].join(" ")}
 		>
 			<Handle type="target" position={Position.Left} className="!opacity-0" />
-			<div className="flex items-center gap-basalt-space-md">
+			<div className="flex items-center gap-basalt-space-lg">
 				<span
 					aria-hidden="true"
 					className="size-2 shrink-0 rounded-basalt-full"
@@ -102,7 +102,7 @@ function ServerNodeView({ data }: NodeProps<ServerNode>) {
 				</p>
 				<span className="font-mono text-basalt-sm tabular-nums">{formatRtt(data.rtt)}</span>
 			</div>
-			<div className="mt-basalt-space-xs flex items-center justify-between gap-basalt-space-md text-basalt-sm">
+			<div className="mt-basalt-space-sm flex items-center justify-between gap-basalt-space-lg text-basalt-sm">
 				<span className="flex min-w-0 items-center gap-basalt-space-sm text-basalt-muted-foreground">
 					<Server aria-hidden="true" className="size-3 shrink-0" strokeWidth={1.5} />
 					<span className="truncate font-mono">
@@ -269,7 +269,7 @@ export function TopologyGraph({
 	}, [rows, name, detail, answering, focusedServerId]);
 
 	return (
-		<div className="basalt-topology h-[380px] w-full overflow-hidden rounded-basalt-md bg-basalt-secondary/40 sm:h-[520px]">
+		<div className="basalt-topology h-96 w-full overflow-hidden rounded-basalt-md bg-basalt-secondary/40 sm:h-128">
 			<ReactFlow
 				nodes={nodes}
 				edges={edges}

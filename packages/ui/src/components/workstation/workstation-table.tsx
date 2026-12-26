@@ -32,14 +32,14 @@ function MiniTrend({
 	label: string;
 }) {
 	if (!points || points.length < 2) {
-		return <span className="mt-basalt-space-xs block h-4" aria-hidden="true" />;
+		return <span className="mt-basalt-space-sm block h-4" aria-hidden="true" />;
 	}
 	return (
 		<LineChart
 			data={points.map((point) => ({ x: point.ts, value: point.v }))}
 			series={[{ key: "value", color }]}
 			ariaLabel={label}
-			className="mt-basalt-space-xs h-4 w-16"
+			className="mt-basalt-space-sm h-4 w-16"
 			showAxes={false}
 			showLegend={false}
 			accessibilityLayer={false}
@@ -105,7 +105,7 @@ export function WorkstationTable({
 									>
 										{record.name}
 									</Link>
-									<span className="flex min-w-0 items-center gap-basalt-space-md text-basalt-sm text-basalt-muted-foreground">
+									<span className="flex min-w-0 items-center gap-basalt-space-lg text-basalt-sm text-basalt-muted-foreground">
 										{record.latest_report === null ? (
 											<span>unreported</span>
 										) : (

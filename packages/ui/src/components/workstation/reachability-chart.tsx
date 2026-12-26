@@ -65,15 +65,15 @@ function ReachabilityTooltip({
 					...(windowSeconds <= 86_400 ? { second: "2-digit" } : {}),
 				});
 	return (
-		<div className="min-w-40 rounded-basalt-md border border-basalt-border bg-basalt-card p-basalt-space-md text-basalt-sm shadow-basalt-popover">
+		<div className="min-w-40 rounded-basalt-md border border-basalt-border bg-basalt-card p-basalt-space-lg text-basalt-sm shadow-basalt-floating">
 			<p className="mb-basalt-space-sm font-medium">{header}</p>
-			<ul className="space-y-basalt-space-xs">
+			<ul className="space-y-basalt-space-sm">
 				{rows.map((entry) => (
 					<li
 						key={String(entry.dataKey)}
 						className="flex items-center justify-between gap-basalt-layout"
 					>
-						<span className="flex min-w-0 items-center gap-basalt-space-md">
+						<span className="flex min-w-0 items-center gap-basalt-space-lg">
 							<span
 								aria-hidden="true"
 								className="size-2 shrink-0 rounded-basalt-full"

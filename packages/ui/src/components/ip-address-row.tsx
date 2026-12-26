@@ -75,7 +75,7 @@ export function IpAddressRow({
 	return (
 		<Fragment>
 			<div
-				className={`group relative flex min-h-basalt-6 max-w-full items-center gap-basalt-space-md ${alignment === "right" ? "w-full justify-between" : "w-fit"}`}
+				className={`group relative flex min-h-basalt-6 max-w-full items-center gap-basalt-space-lg ${alignment === "right" ? "w-full justify-between" : "w-fit"}`}
 				data-testid="ip-address-row"
 				data-state={state}
 				data-alignment={alignment}

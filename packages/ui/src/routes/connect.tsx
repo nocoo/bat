@@ -414,7 +414,7 @@ export function ConnectPage() {
 							<span className="block text-basalt-base font-medium">
 								{choice === "read" ? "Read only" : "Read + write"}
 							</span>
-							<span className="mt-0.5 block text-basalt-sm text-basalt-muted-foreground">
+							<span className="mt-1 block text-basalt-sm text-basalt-muted-foreground">
 								{choice === "read"
 									? "Read server data and discover available operations."
 									: "Also create, update, delete and perform server actions."}
@@ -474,7 +474,7 @@ export function ConnectPage() {
 				{(error || loadError) && (
 					<div
 						role="alert"
-						className="rounded-lg border border-basalt-danger/30 bg-basalt-danger-tint p-4 text-basalt-base text-basalt-danger"
+						className="rounded-basalt-md border border-basalt-danger/30 bg-basalt-danger-tint p-4 text-basalt-base text-basalt-danger"
 					>
 						{error || loadError?.message}
 					</div>
@@ -528,7 +528,7 @@ export function ConnectPage() {
 														</Badge>
 														{status !== "Active" && <Badge variant="outline">{status}</Badge>}
 													</div>
-													<p className="mt-1.5 flex flex-wrap items-center gap-x-2 text-basalt-sm text-basalt-muted-foreground">
+													<p className="mt-1 flex flex-wrap items-center gap-x-2 text-basalt-sm text-basalt-muted-foreground">
 														<span className="font-mono">{token.prefix}</span>
 													</p>
 												</div>
@@ -554,7 +554,7 @@ export function ConnectPage() {
 														{token.serverIds.map((id) => (
 															<li
 																key={id}
-																className="min-w-0 break-all rounded-md border border-basalt-border px-2 py-1"
+																className="min-w-0 break-all rounded-basalt-sm border border-basalt-border px-2 py-1"
 															>
 																<span className="block">{serverNames([id])}</span>
 																<span className="font-mono text-basalt-muted-foreground">{id}</span>
@@ -577,7 +577,7 @@ export function ConnectPage() {
 														{connectWorkstationIds(token).map((id) => (
 															<li
 																key={id}
-																className="min-w-0 break-all rounded-md border border-basalt-border px-2 py-1"
+																className="min-w-0 break-all rounded-basalt-sm border border-basalt-border px-2 py-1"
 															>
 																<span className="block">{workstationNames([id])}</span>
 																<span className="font-mono text-basalt-muted-foreground">{id}</span>
@@ -599,7 +599,7 @@ export function ConnectPage() {
 												</div>
 												<div>
 													<dt className="text-basalt-muted-foreground">Expires</dt>
-													<dd className="mt-1 flex items-center gap-1.5">
+													<dd className="mt-1 flex items-center gap-1">
 														{token.expiresAt ? (
 															connectDate(token.expiresAt)
 														) : (
@@ -612,7 +612,7 @@ export function ConnectPage() {
 											</dl>
 											{secret?.id === token.id && (
 												<div
-													className="space-y-2 rounded-lg border border-basalt-border bg-basalt-secondary p-3"
+													className="space-y-2 rounded-basalt-md border border-basalt-border bg-basalt-secondary p-3"
 													data-private="true"
 												>
 													<Label htmlFor={`key-${token.id}`}>Bearer key</Label>
@@ -729,7 +729,7 @@ export function ConnectPage() {
 									the API schema. Both require a Bearer token.
 								</p>
 								<a
-									className="inline-flex items-center gap-1.5 text-basalt-base font-medium underline-offset-4 hover:underline"
+									className="inline-flex items-center gap-1 text-basalt-base font-medium underline-offset-4 hover:underline"
 									href="https://github.com/nocoo/bat/blob/main/docs/22-connect.md"
 									target="_blank"
 									rel="noreferrer"
@@ -833,7 +833,7 @@ export function ConnectPage() {
 						</DialogHeader>
 						{action && (
 							<>
-								<div className="break-words rounded-lg border border-basalt-border bg-basalt-secondary px-3 py-2 text-basalt-base">
+								<div className="break-words rounded-basalt-md border border-basalt-border bg-basalt-secondary px-3 py-2 text-basalt-base">
 									<span className="font-medium">{action.token.name}</span>
 									<span className="ml-2 text-basalt-muted-foreground">
 										· {action.token.scope === "write" ? "Read + write" : "Read only"}

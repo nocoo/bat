@@ -43,7 +43,7 @@ export function Reading({ item }: { item: ReadingItem }) {
 	return (
 		<div className="min-w-0 px-basalt-card py-basalt-layout">
 			<p className="text-basalt-sm text-basalt-muted-foreground">{item.label}</p>
-			<div className="mt-basalt-space-xs flex items-center justify-between gap-basalt-space-sm">
+			<div className="mt-basalt-space-sm flex items-center justify-between gap-basalt-space-sm">
 				<span className="truncate font-mono text-basalt-xl font-semibold tabular-nums">
 					{item.value}
 				</span>

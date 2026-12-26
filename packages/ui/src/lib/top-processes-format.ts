@@ -9,7 +9,7 @@ export type SortDir = "asc" | "desc";
 export function stateColor(state: string): string {
 	switch (state) {
 		case "R":
-			return "text-emerald-500";
+			return "text-basalt-success";
 		case "D":
 			return "text-basalt-warning";
 		case "Z":

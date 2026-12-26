@@ -16,7 +16,7 @@ interface Ring {
 
 function RingCell({ ring }: { ring: Ring }) {
 	return (
-		<div className="flex flex-col items-center gap-basalt-space-xs text-center">
+		<div className="flex flex-col items-center gap-basalt-space-sm text-center">
 			{ring.value === null ? (
 				<div className="flex h-20 w-20 items-center justify-center font-mono text-basalt-xl text-basalt-muted-foreground">
 					—
@@ -67,7 +67,7 @@ export function UtilizationCard({
 				<h2>Utilisation</h2>
 			</LayerCard.Header>
 			<LayerCard.Body>
-				<div className="grid grid-cols-3 gap-basalt-space-md">
+				<div className="grid grid-cols-3 gap-basalt-space-lg">
 					{rings.map((ring) => (
 						<RingCell key={ring.label} ring={ring} />
 					))}

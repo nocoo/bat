@@ -201,9 +201,9 @@ export function HostsPage() {
 				title="Hosts"
 				description="Monitored servers and real-time infrastructure status."
 				actions={
-					<div className="flex items-center justify-end gap-basalt-space-md whitespace-nowrap">
+					<div className="flex items-center justify-end gap-basalt-space-lg whitespace-nowrap">
 						<Select value={sortKey} onValueChange={(value) => setSortKey(value as SortKey)}>
-							<SelectTrigger aria-label="Sort hosts" className="w-[9.5rem] shrink-0">
+							<SelectTrigger aria-label="Sort hosts" className="w-40 shrink-0">
 								<SelectValue />
 							</SelectTrigger>
 							<SelectContent>
@@ -235,7 +235,7 @@ export function HostsPage() {
 							{selectedTagIds.length > 0 ? " · filtered by tags" : ""}
 						</span>
 					</LayerCard.Header>
-					<LayerCard.Body className="space-y-basalt-space-md">
+					<LayerCard.Body className="space-y-basalt-space-lg">
 						<p className="text-basalt-sm text-basalt-muted-foreground">
 							No hosts match the selected tags.
 						</p>
@@ -247,7 +247,7 @@ export function HostsPage() {
 			) : view === "cards" ? (
 				// The card view stands on its own surfaces — no table island and
 				// no header; the fleet total is one muted line below the grid.
-				<div className="flex flex-col gap-basalt-space-md" data-testid="host-card-view">
+				<div className="flex flex-col gap-basalt-space-lg" data-testid="host-card-view">
 					<HostCardGrid
 						hosts={filteredHosts}
 						tagsFor={(hostId) => hostTagsMap?.[hostId]}

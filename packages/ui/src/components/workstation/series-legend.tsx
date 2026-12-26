@@ -13,7 +13,7 @@ export function SeriesLegend({ items, label }: { items: readonly LegendItem[]; l
 	return (
 		<ul
 			aria-label={label}
-			className="flex flex-wrap items-center gap-x-basalt-space-md gap-y-basalt-space-xs"
+			className="flex flex-wrap items-center gap-x-basalt-space-lg gap-y-basalt-space-sm"
 		>
 			{items.map((item) => (
 				<li key={item.label}>
@@ -22,7 +22,7 @@ export function SeriesLegend({ items, label }: { items: readonly LegendItem[]; l
 							type="button"
 							onClick={item.onSelect}
 							aria-pressed={item.active ?? false}
-							className="flex items-center gap-basalt-space-md rounded-basalt-sm px-basalt-space-sm py-basalt-space-xs text-basalt-sm transition-colors duration-150 hover:bg-basalt-hover focus-visible:bg-basalt-hover"
+							className="flex items-center gap-basalt-space-lg rounded-basalt-sm px-basalt-space-sm py-basalt-space-sm text-basalt-sm transition-colors duration-150 hover:bg-basalt-hover focus-visible:bg-basalt-hover"
 						>
 							<span
 								aria-hidden="true"
@@ -35,7 +35,7 @@ export function SeriesLegend({ items, label }: { items: readonly LegendItem[]; l
 							</span>
 						</button>
 					) : (
-						<span className="flex items-center gap-basalt-space-md px-basalt-space-sm text-basalt-sm">
+						<span className="flex items-center gap-basalt-space-lg px-basalt-space-sm text-basalt-sm">
 							<span
 								aria-hidden="true"
 								className="size-2 shrink-0 rounded-basalt-full"
