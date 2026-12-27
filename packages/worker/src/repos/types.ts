@@ -56,21 +56,21 @@ export interface HostsRepository {
 	/** SELECT 1 — used by `/api/live` to confirm the binding is reachable. */
 	probe(): Promise<void>;
 
-	/** Active-host scan; the resolver compares `hashHostId(row.host_id)` against
-	 *  the 8-char hid hash. Used when the route param looks like a hid. */
+	/** Active-host scan; fallback when `hid` has not been backfilled yet. */
 	listActiveHostIds(): Promise<{ host_id: string }[]>;
+
+	/** Indexed O(1) active-host lookup matching literal host_id or `hid`. */
+	findActiveHostIdByHid(hid: string): Promise<string | null>;
+
+	/** Populate the deterministic `hid` column on a legacy host row where it is NULL. */
+	backfillHid(hostId: string, hid: string): Promise<void>;
 
 	/** All-hosts scan (active + retired); used by routes that need to 403 a
 	 *  known-but-retired host. */
 	listAllHostIdsWithActive(): Promise<{ host_id: string; is_active: number }[]>;
 
-	/** Look up a single host's `(host_id, is_active)` by raw host_id.
-	 *  `opts.kv` enables a short-TTL projection cache. KV miss/throw falls
-	 *  back to D1; the projection carries only `is_active`. */
-	getActiveFlag(
-		hostId: string,
-		opts?: { kv?: KVNamespace | undefined },
-	): Promise<{ host_id: string; is_active: number } | null>;
+	/** Look up a single host's `(host_id, is_active)` by raw host_id. */
+	getActiveFlag(hostId: string): Promise<{ host_id: string; is_active: number } | null>;
 
 	/** Active-host inventory used by `/api/hosts` list. */
 	listOverviewRows(): Promise<HostOverviewRow[]>;
@@ -270,6 +270,33 @@ export interface HostSparklineRow {
 	load1: number | null;
 }
 
+export interface AlertStateSnapshotRow {
+	rule_id: string;
+	severity: "critical" | "warning" | "info";
+	value: number;
+	message: string;
+	triggered_at: number;
+}
+
+export interface AlertPendingSnapshotRow {
+	rule_id: string;
+	first_seen: number;
+}
+
+export interface PreloadedAlertState {
+	states: AlertStateSnapshotRow[];
+	pending: AlertPendingSnapshotRow[];
+}
+
+export type IngestActiveHostResult =
+	| { matched: false }
+	| {
+			matched: true;
+			inserted: boolean;
+			alertStates: AlertStateSnapshotRow[];
+			alertPending: AlertPendingSnapshotRow[];
+	  };
+
 /**
  * Metrics raw + hourly read/write. Powers `/api/hosts/:id/metrics` reads
  * (raw vs hourly auto-resolution) and `/api/ingest` writes (raw insert
@@ -278,6 +305,14 @@ export interface HostSparklineRow {
 export interface MetricsRepository {
 	queryRaw(hostId: string, from: number, to: number): Promise<MetricsRawRow[]>;
 	queryHourly(hostId: string, from: number, to: number): Promise<MetricsHourlyRow[]>;
+	/** Fast-path single D1 batch for active hosts: updates host liveness/latest
+	 *  metrics, inserts into metrics_raw only if active, and preloads alert
+	 *  tables so healthy ingests complete in one D1 round-trip with zero KV. */
+	ingestActiveHost(
+		hostId: string,
+		payload: MetricsPayload,
+		nowSeconds: number,
+	): Promise<IngestActiveHostResult>;
 	insertRawWithHostUpsert(
 		hostId: string,
 		hostname: string,
@@ -301,23 +336,19 @@ export interface AlertsRepository {
 	listActiveJoinedHosts(): Promise<AlertActiveJoinedRow[]>;
 	/** Evaluate tier-1 / signal-expansion / tier-3 rules and reconcile
 	 *  alert_states + alert_pending in a single batch. No-op when nothing
-	 *  changed. `opts.kv` enables the healthy-sentinel fast-path: a recent
-	 *  observation of empty-state plus a rule-healthy payload skips both
-	 *  reads. KV failure on read is treated as miss; on write is best-effort. */
+	 *  changed. When `preloaded` is supplied (from `ingestActiveHost`), skips
+	 *  redundant D1 reads. */
 	evaluateAndApply(
 		hostId: string,
 		payload: MetricsPayload,
 		now: number,
-		opts?: { kv?: KVNamespace | undefined },
+		preloaded?: PreloadedAlertState,
 	): Promise<void>;
 	/** Evaluate tier-2 rules (uses the host's per-host port allowlist) and
 	 *  reconcile alert_states + alert_pending in a single batch. */
 	evaluateAndApplyTier2(hostId: string, payload: Tier2Payload, now: number): Promise<void>;
-	/**
-	 * Clear all pending duration-rule timers for a host. `opts.kv` (when
-	 * provided) also invalidates the host's healthy-sentinel.
-	 */
-	clearPendingForHost(hostId: string, opts?: { kv?: KVNamespace | undefined }): Promise<void>;
+	/** Clear all pending duration-rule timers for a host. */
+	clearPendingForHost(hostId: string): Promise<void>;
 	/** Read-model: alerts for the given hosts, used by hosts list, host
 	 *  detail, fleet-status, and the monitoring routes. Empty input → empty
 	 *  output without a DB call. */

@@ -248,6 +248,20 @@ describe("D1HostsRepository", () => {
 			const hid = hashHostId("web-01.example.com");
 			expect(rows.find((r) => hashHostId(r.host_id) === hid)?.host_id).toBe("web-01.example.com");
 		});
+
+		test("findActiveHostIdByHid and backfillHid resolve indexed active hosts and ignore retired ones", async () => {
+			await seedHost(db, "web-01.example.com", "web-01");
+			await seedHost(db, "retired.example.com", "retired", { isActive: 0 });
+			const hid = hashHostId("web-01.example.com");
+			const retiredHid = hashHostId("retired.example.com");
+
+			expect(await repo.findActiveHostIdByHid(hid)).toBeNull();
+			await repo.backfillHid("web-01.example.com", hid);
+			await repo.backfillHid("retired.example.com", retiredHid);
+
+			expect(await repo.findActiveHostIdByHid(hid)).toBe("web-01.example.com");
+			expect(await repo.findActiveHostIdByHid(retiredHid)).toBeNull();
+		});
 	});
 
 	describe("upsertIdentity", () => {

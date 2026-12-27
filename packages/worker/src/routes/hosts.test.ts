@@ -431,29 +431,25 @@ describe("GET /api/hosts", () => {
 	});
 });
 
-describe("GET /api/hosts cache wiring (Task #17 T4)", () => {
-	function makeKv() {
-		const store = new Map<string, { value: string; ttl?: number }>();
-		const calls = { gets: 0, puts: 0 };
+describe("GET /api/hosts live D1 read without KV writes", () => {
+	test("serves live data directly from D1 without reading or writing BAT_KV", async () => {
+		const kvOps: string[] = [];
 		const kv = {
 			get: async (key: string) => {
-				calls.gets++;
-				return store.get(key)?.value ?? null;
+				kvOps.push(`get:${key}`);
+				return null;
 			},
-			put: async (key: string, value: string, opts?: { expirationTtl?: number }) => {
-				calls.puts++;
-				store.set(key, { value, ttl: opts?.expirationTtl });
+			put: async (key: string) => {
+				kvOps.push(`put:${key}`);
 			},
-			delete: async () => {
-				/* unused in this test */
+			delete: async (key: string) => {
+				kvOps.push(`delete:${key}`);
 			},
-			list: async () => ({ keys: [], list_complete: true, cursor: "" }),
-			getWithMetadata: async () => ({ value: null, metadata: null }),
 		} as unknown as KVNamespace;
-		return { store, calls, kv };
-	}
-
-	function createProdApp(db: D1Database, kv: KVNamespace) {
+		const db = createMockD1();
+		await db
+			.prepare("INSERT INTO hosts(host_id, hostname, last_seen) VALUES ('live-host', 'live', 1)")
+			.run();
 		const app = new Hono<AppEnv>();
 		app.use("*", async (c, next) => {
 			c.env = {
@@ -467,84 +463,16 @@ describe("GET /api/hosts cache wiring (Task #17 T4)", () => {
 			return next();
 		});
 		app.get("/api/hosts", hostsListRoute);
-		return app;
-	}
-
-	test("first call writes the JSON body into KV; second call serves from KV", async () => {
-		const { kv, calls, store } = makeKv();
-		const db = createMockD1();
-		const app = createProdApp(db, kv);
 
 		const r1 = await get(app);
 		expect(r1.status).toBe(200);
-		expect(calls.puts).toBe(1);
-		expect(calls.gets).toBe(1);
-		expect(store.size).toBe(1);
+		expect(r1.headers.get("Cache-Control")).toBe("no-store");
+		expect(await r1.json()).toHaveLength(1);
 
+		await createD1Repositories(db).hosts.deleteHost("live-host", 2);
 		const r2 = await get(app);
 		expect(r2.status).toBe(200);
-		expect(r2.headers.get("X-Bat-Cache")).toBe("hit");
-		// gets increments; puts does NOT (cache hit means handler skipped)
-		expect(calls.gets).toBe(2);
-		expect(calls.puts).toBe(1);
-	});
-
-	test("cached overview cannot resurrect a deleted host", async () => {
-		const { kv } = makeKv();
-		const db = createMockD1();
-		await db
-			.prepare(
-				"INSERT INTO hosts(host_id, hostname, last_seen) VALUES ('cached-host', 'cached', 1)",
-			)
-			.run();
-		const app = createProdApp(db, kv);
-		expect(await (await get(app)).json()).toHaveLength(1);
-		await createD1Repositories(db).hosts.deleteHost("cached-host", 2);
-		const response = await get(app);
-		expect(response.headers.get("X-Bat-Cache")).toBe("hit");
-		expect(response.headers.get("Cache-Control")).toBe("no-store");
-		expect(await response.json()).toEqual([]);
-	});
-
-	test("cache is bypassed when ENVIRONMENT is not production (default test app)", async () => {
-		const { kv, calls } = makeKv();
-		const db = createMockD1();
-		const app = new Hono<AppEnv>();
-		app.use("*", async (c, next) => {
-			c.env = {
-				DB: db,
-				BAT_WRITE_KEY: "wk",
-				BAT_READ_KEY: READ_KEY,
-				BAT_KV: kv,
-			};
-			c.set("repos", createD1Repositories(db));
-			return next();
-		});
-		app.get("/api/hosts", hostsListRoute);
-
-		const r = await get(app);
-		expect(r.status).toBe(200);
-		expect(calls.gets).toBe(0);
-		expect(calls.puts).toBe(0);
-	});
-
-	test("production without BAT_KV binding falls back to handler (no throw, no cache)", async () => {
-		const db = createMockD1();
-		const app = new Hono<AppEnv>();
-		app.use("*", async (c, next) => {
-			c.env = {
-				DB: db,
-				BAT_WRITE_KEY: "wk",
-				BAT_READ_KEY: READ_KEY,
-				ENVIRONMENT: "production",
-				// BAT_KV intentionally absent
-			};
-			c.set("repos", createD1Repositories(db));
-			return next();
-		});
-		app.get("/api/hosts", hostsListRoute);
-
-		const r = await get(app);
-		expect(r.status).toBe(200);
+		expect(await r2.json()).toEqual([]);
+		expect(kvOps).toEqual([]);
 	});
 });

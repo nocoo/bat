@@ -3,13 +3,10 @@ import type { HostOverviewItem, SparklinePoint } from "@bat/shared";
 import { hashHostId } from "@bat/shared";
 import type { Context } from "hono";
 
-import { tryReadCache, writeCache } from "../lib/dashboard-cache.js";
 import { extractRootDiskPct, extractRootDiskTotalBytes } from "../lib/json-helpers.js";
 import { deriveHostStatus } from "../services/status.js";
 import type { AppEnv } from "../types.js";
 import { buildAlertsByHost } from "./monitoring.js";
-
-const HOSTS_CACHE_TTL_SECONDS = 30;
 
 /**
  * Pure helper: group sparkline rows into per-host CPU/mem/net arrays,
@@ -84,34 +81,13 @@ export interface SparklineRow {
 
 export async function hostsListRoute(c: Context<AppEnv>) {
 	c.header("Cache-Control", "no-store");
-	// Short-TTL KV cache — stale tolerated up to TTL. Disabled outside
-	// production so dev / e2e snapshots see fresh state. Cache API is not
-	// usable behind Cloudflare Access, so this is KV-backed.
-	const cacheEnabled = c.env.ENVIRONMENT === "production" && !c.var.connectToken;
-	const cacheOpts = { route: "hosts", ttlSeconds: HOSTS_CACHE_TTL_SECONDS };
-	if (cacheEnabled) {
-		const cached = await tryReadCache(c.env.BAT_KV, c.req.raw, cacheOpts);
-		if (cached) {
-			const activeIds = new Set(
-				(await c.var.repos.hosts.listActiveHostIds()).map((host) => host.host_id),
-			);
-			const items = await cached.json<HostOverviewItem[]>();
-			c.header("X-Bat-Cache", "hit");
-			return c.json(items.filter((host) => activeIds.has(host.host_id)));
-		}
-	}
-
 	const repos = c.var.repos;
 	const now = Math.floor(Date.now() / 1000);
 
 	const hosts = await repos.hosts.listOverviewRows();
 
 	if (hosts.length === 0) {
-		const empty = c.json([]);
-		if (cacheEnabled) {
-			await writeCache(c.env.BAT_KV, c.req.raw, empty, cacheOpts);
-		}
-		return empty;
+		return c.json([]);
 	}
 
 	const hostIds = hosts.map((h) => h.host_id);
@@ -180,9 +156,5 @@ export async function hostsListRoute(c: Context<AppEnv>) {
 		};
 	});
 
-	const response = c.json(items);
-	if (cacheEnabled) {
-		await writeCache(c.env.BAT_KV, c.req.raw, response, cacheOpts);
-	}
-	return response;
+	return c.json(items);
 }

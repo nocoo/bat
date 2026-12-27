@@ -630,9 +630,7 @@ describe("D1 host liveness without KV snapshots", () => {
 					expect(await response.json()).toMatchObject(expected);
 				}
 			}
-			expect([...reads, ...writes].filter((key) => key.startsWith("bat:host:lastseen:"))).toEqual(
-				[],
-			);
+			expect([...reads, ...writes]).toEqual([]);
 		},
 	);
 });

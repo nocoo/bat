@@ -3,9 +3,8 @@
 // `lib/resolve-host.ts`. Pure status / sparkline derivation stays in
 // the routes (which still own the wire-DTO shape) or in `services/`.
 
-import type { BillingFields, ContractFields } from "@bat/shared";
+import { type BillingFields, type ContractFields, hashHostId } from "@bat/shared";
 
-import { loadHostMeta, storeHostMeta } from "../../lib/host-meta-cache.js";
 import { publicAddressLiteral, resolvePublicAddresses } from "../../lib/public-address.js";
 import type {
 	AlertReadRow,
@@ -92,6 +91,26 @@ export class D1HostsRepository implements HostsRepository {
 		return result.results;
 	}
 
+	async findActiveHostIdByHid(hid: string): Promise<string | null> {
+		const row = await this.db
+			.prepare(
+				`SELECT host_id FROM hosts
+WHERE (host_id = ? OR hid = ?) AND is_active = 1
+ORDER BY CASE WHEN host_id = ? THEN 0 ELSE 1 END
+LIMIT 1`,
+			)
+			.bind(hid, hid, hid)
+			.first<{ host_id: string }>();
+		return row?.host_id ?? null;
+	}
+
+	async backfillHid(hostId: string, hid: string): Promise<void> {
+		await this.db
+			.prepare("UPDATE hosts SET hid = ? WHERE host_id = ? AND hid IS NULL")
+			.bind(hid, hostId)
+			.run();
+	}
+
 	async listAllHostIdsWithActive(): Promise<{ host_id: string; is_active: number }[]> {
 		const result = await this.db
 			.prepare("SELECT host_id, is_active FROM hosts")
@@ -99,23 +118,12 @@ export class D1HostsRepository implements HostsRepository {
 		return result.results;
 	}
 
-	async getActiveFlag(
-		hostId: string,
-		opts?: { kv?: KVNamespace | undefined },
-	): Promise<{ host_id: string; is_active: number } | null> {
-		const cached = await loadHostMeta(opts?.kv, hostId);
-		if (cached) {
-			return { host_id: hostId, is_active: cached.is_active };
-		}
+	async getActiveFlag(hostId: string): Promise<{ host_id: string; is_active: number } | null> {
 		const row = await this.db
 			.prepare("SELECT host_id, is_active FROM hosts WHERE host_id = ?")
 			.bind(hostId)
 			.first<{ host_id: string; is_active: number }>();
-		if (row) {
-			await storeHostMeta(opts?.kv, hostId, { is_active: row.is_active });
-			return { host_id: row.host_id, is_active: row.is_active };
-		}
-		return null;
+		return row ? { host_id: row.host_id, is_active: row.is_active } : null;
 	}
 
 	async listOverviewRows(): Promise<HostOverviewRow[]> {
@@ -226,8 +234,8 @@ ORDER BY host_id, hour_ts ASC`,
 	}): Promise<void> {
 		await this.db
 			.prepare(
-				`INSERT INTO hosts (host_id, hostname, os, kernel, arch, cpu_model, boot_time, last_seen, identity_updated_at, probe_version)
-VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+				`INSERT INTO hosts (host_id, hostname, os, kernel, arch, cpu_model, boot_time, last_seen, identity_updated_at, probe_version, hid)
+VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
 ON CONFLICT(host_id) DO UPDATE SET
   hostname = excluded.hostname,
   os = excluded.os,
@@ -237,7 +245,8 @@ ON CONFLICT(host_id) DO UPDATE SET
   boot_time = excluded.boot_time,
   last_seen = excluded.last_seen,
   identity_updated_at = excluded.identity_updated_at,
-  probe_version = excluded.probe_version`,
+  probe_version = excluded.probe_version,
+  hid = COALESCE(hosts.hid, excluded.hid)`,
 			)
 			.bind(
 				params.hostId,
@@ -250,6 +259,7 @@ ON CONFLICT(host_id) DO UPDATE SET
 				params.nowSeconds,
 				params.nowSeconds,
 				params.probeVersion,
+				hashHostId(params.hostId),
 			)
 			.run();
 	}
@@ -396,11 +406,11 @@ ON CONFLICT(host_id) DO UPDATE SET
 	async ensureExists(hostId: string, hostname: string, nowSeconds: number): Promise<void> {
 		await this.db
 			.prepare(
-				`INSERT INTO hosts (host_id, hostname, last_seen)
-VALUES (?, ?, ?)
+				`INSERT INTO hosts (host_id, hostname, last_seen, hid)
+VALUES (?, ?, ?, ?)
 ON CONFLICT(host_id) DO NOTHING`,
 			)
-			.bind(hostId, hostname, nowSeconds)
+			.bind(hostId, hostname, nowSeconds, hashHostId(hostId))
 			.run();
 	}
 

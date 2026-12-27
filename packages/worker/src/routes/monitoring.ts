@@ -4,7 +4,7 @@
 import type { HostStatus } from "@bat/shared";
 import type { Context } from "hono";
 
-import { tryReadCache, writeCache } from "../lib/dashboard-cache.js";
+import { monitoringHostCacheKey, tryReadEdgeCache, writeEdgeCache } from "../lib/edge-cache.js";
 import { resolveHostIdByHash } from "../lib/resolve-host.js";
 import type { AlertReadRow } from "../repos/types.js";
 import { deriveHostStatus } from "../services/status.js";
@@ -151,27 +151,23 @@ export async function monitoringHostsRoute(c: Context<AppEnv>) {
 
 /** GET /api/monitoring/hosts/:id — single host health for keyword monitoring */
 export async function monitoringHostDetailRoute(c: Context<AppEnv, "/api/monitoring/hosts/:id">) {
+	const idParam = c.var.connectServerId ?? c.req.param("id");
 	const cacheEnabled = c.env.ENVIRONMENT === "production" && !c.var.connectToken;
-	const cacheOpts = { route: "monitoring-host", ttlSeconds: MONITORING_HOST_CACHE_TTL_SECONDS };
+	const cacheOpts = {
+		key: monitoringHostCacheKey(idParam),
+		ttlSeconds: MONITORING_HOST_CACHE_TTL_SECONDS,
+	};
 	if (cacheEnabled) {
-		const cached = await tryReadCache(c.env.BAT_KV, c.req.raw, cacheOpts);
+		const cached = await tryReadEdgeCache(cacheOpts);
 		if (cached) {
-			return new Response(cached.body, {
-				status: 200,
-				headers: {
-					"Content-Type": "application/json",
-					...CACHE_HEADERS,
-					"X-Bat-Cache": "hit",
-				},
-			});
+			return cached;
 		}
 	}
 
 	const repos = c.var.repos;
-	const idParam = c.var.connectServerId ?? c.req.param("id");
 	const now = Math.floor(Date.now() / 1000);
 
-	const hostId = await resolveHostIdByHash(repos.hosts, idParam, c.env.BAT_KV);
+	const hostId = await resolveHostIdByHash(repos.hosts, idParam);
 	if (!hostId) {
 		return c.json({ error: "Host not found" }, 404);
 	}
@@ -202,7 +198,7 @@ export async function monitoringHostDetailRoute(c: Context<AppEnv, "/api/monitor
 		CACHE_HEADERS,
 	);
 	if (cacheEnabled) {
-		await writeCache(c.env.BAT_KV, c.req.raw, response, cacheOpts);
+		await writeEdgeCache(response, cacheOpts);
 	}
 	return response;
 }

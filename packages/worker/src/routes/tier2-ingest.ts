@@ -2,7 +2,6 @@
 import type { Tier2Payload } from "@bat/shared";
 import type { Context } from "hono";
 
-import { loadHostMeta } from "../lib/host-meta-cache.js";
 import type { HostTier2Inventory } from "../repos/types.js";
 import type { AppEnv } from "../types.js";
 
@@ -57,15 +56,9 @@ export async function tier2IngestRoute(c: Context<AppEnv>) {
 	}
 
 	const repos = c.var.repos;
-	const cachedMeta = await loadHostMeta(c.env.BAT_KV, body.host_id);
-	let existing: { host_id: string; is_active: number } | null;
-	if (cachedMeta) {
-		existing = { host_id: body.host_id, is_active: cachedMeta.is_active };
-	} else {
-		if (await repos.hosts.isDeleted(body.host_id))
-			return c.json({ error: "Host is deleted; browser re-registration is required" }, 403);
-		existing = await repos.hosts.getActiveFlag(body.host_id, { kv: c.env.BAT_KV });
-	}
+	if (await repos.hosts.isDeleted(body.host_id))
+		return c.json({ error: "Host is deleted; browser re-registration is required" }, 403);
+	const existing = await repos.hosts.getActiveFlag(body.host_id);
 	if (existing && existing.is_active === 0) {
 		return c.json({ error: "host is retired" }, 403);
 	}

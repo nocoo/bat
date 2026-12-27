@@ -381,6 +381,72 @@ describe("GET /api/monitoring/hosts/:id", () => {
 		const res = await app.request(new Request("http://localhost/api/monitoring/hosts/host-001"));
 		expect(res.status).toBe(404);
 	});
+
+	test("production caches via Edge Cache API without touching BAT_KV", async () => {
+		const now = Math.floor(Date.now() / 1000);
+		await insertHost(db, "host-001", now);
+
+		const kvOps: string[] = [];
+		const edgeStore = new Map<string, string>();
+		const fakeCache = {
+			match: async (req: RequestInfo | URL) => {
+				const body = edgeStore.get(req instanceof Request ? req.url : String(req));
+				return body ? new Response(body, { status: 200 }) : undefined;
+			},
+			put: async (req: RequestInfo | URL, res: Response) => {
+				edgeStore.set(req instanceof Request ? req.url : String(req), await res.text());
+			},
+			delete: async () => true,
+		} as unknown as Cache;
+
+		const prevCaches = (globalThis as { caches?: unknown }).caches;
+		(globalThis as { caches?: unknown }).caches = { default: fakeCache };
+		try {
+			const prodApp = new Hono<AppEnv>();
+			prodApp.use("*", async (c, next) => {
+				c.env = {
+					DB: db,
+					BAT_WRITE_KEY: "wk",
+					BAT_READ_KEY: "rk",
+					ENVIRONMENT: "production",
+					BAT_KV: {
+						get: async (k: string) => {
+							kvOps.push(`get:${k}`);
+							return null;
+						},
+						put: async (k: string) => {
+							kvOps.push(`put:${k}`);
+						},
+					} as unknown as KVNamespace,
+				};
+				c.set("repos", createD1Repositories(db));
+				return next();
+			});
+			prodApp.get("/api/monitoring/hosts/:id", monitoringHostDetailRoute);
+
+			const r1 = await prodApp.request(
+				new Request("http://localhost/api/monitoring/hosts/host-001"),
+			);
+			expect(r1.status).toBe(200);
+			expect(r1.headers.get("X-Bat-Cache")).toBeNull();
+			expect(edgeStore.size).toBe(1);
+
+			const r2 = await prodApp.request(
+				new Request("http://localhost/api/monitoring/hosts/host-001"),
+			);
+			expect(r2.status).toBe(200);
+			expect(r2.headers.get("X-Bat-Cache")).toBe("hit");
+			expect(r2.headers.get("Cache-Control")).toBe("private, no-store");
+			expect((await r2.json()).host_id).toBe("host-001");
+			expect(kvOps).toEqual([]);
+		} finally {
+			if (prevCaches === undefined) {
+				delete (globalThis as { caches?: unknown }).caches;
+			} else {
+				(globalThis as { caches?: unknown }).caches = prevCaches;
+			}
+		}
+	});
 });
 
 describe("GET /api/monitoring/groups", () => {

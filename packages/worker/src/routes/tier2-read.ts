@@ -7,7 +7,7 @@ import type { AppEnv } from "../types.js";
 export async function hostTier2Route(c: Context<AppEnv, "/api/hosts/:id/tier2">) {
 	const idParam = c.var.connectServerId ?? c.req.param("id");
 
-	const hostId = await resolveHostIdByHash(c.var.repos.hosts, idParam, c.env.BAT_KV);
+	const hostId = await resolveHostIdByHash(c.var.repos.hosts, idParam);
 	if (!hostId) {
 		return c.json({ error: "Host not found" }, 404);
 	}

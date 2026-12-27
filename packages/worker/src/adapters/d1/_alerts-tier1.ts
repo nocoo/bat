@@ -7,43 +7,21 @@
 import type { MetricsPayload } from "@bat/shared";
 
 import { evaluateRules } from "../../domain/alerts/evaluate.js";
-import type { AlertEvalResult, AlertSeverity } from "../../domain/alerts/types.js";
-import { invalidateHealthy, isMarkedHealthy, markHealthy } from "../../lib/alerts-healthy-cache.js";
+import type { AlertEvalResult } from "../../domain/alerts/types.js";
+import type {
+	AlertPendingSnapshotRow,
+	AlertStateSnapshotRow,
+	PreloadedAlertState,
+} from "../../repos/types.js";
 
 export type { AlertEvalResult };
 export { evaluateRules };
 
-interface AlertStateRow {
-	rule_id: string;
-	severity: AlertSeverity;
-	value: number;
-	message: string;
-	triggered_at: number;
-}
-
-interface AlertPendingRow {
-	rule_id: string;
-	first_seen: number;
-}
-
-/**
- * Build the batch of write statements needed to reconcile current alert tables
- * with evaluation results. Returns empty array when nothing changed (the common
- * case for healthy hosts) so callers can skip the round-trip entirely.
- *
- * Behavior notes:
- * - alert_states.triggered_at is preserved across re-evaluations of the same
- *   rule (it now reflects FIRST trigger time, not last evaluation time).
- *   Severity/value/message are still refreshed on change.
- * - alert_pending.last_value is no longer updated on every tick — the column is
- *   never read anywhere. The schema column is left in place; new rows still
- *   carry the value at first detection.
- */
 function planAlertWrites(
 	hostId: string,
 	results: AlertEvalResult[],
-	currentStates: Map<string, AlertStateRow>,
-	currentPending: Map<string, AlertPendingRow>,
+	currentStates: Map<string, AlertStateSnapshotRow>,
+	currentPending: Map<string, AlertPendingSnapshotRow>,
 	now: number,
 	db: D1Database,
 ): D1PreparedStatement[] {
@@ -66,7 +44,6 @@ ON CONFLICT(host_id, rule_id) DO UPDATE SET
 		const pending = currentPending.get(result.ruleId);
 
 		if (result.durationSeconds === 0) {
-			// Instant rule
 			if (result.fired) {
 				const stateChanged =
 					!state ||
@@ -74,7 +51,6 @@ ON CONFLICT(host_id, rule_id) DO UPDATE SET
 					state.value !== result.value ||
 					state.message !== result.message;
 				if (stateChanged) {
-					// Preserve triggered_at on refresh; use `now` only on first trigger
 					writes.push(upsertState(result, state ? state.triggered_at : now));
 				}
 			} else if (state) {
@@ -87,23 +63,19 @@ ON CONFLICT(host_id, rule_id) DO UPDATE SET
 			continue;
 		}
 
-		// Duration rule
 		if (result.fired) {
 			if (pending) {
 				const elapsed = now - pending.first_seen;
 				if (elapsed >= result.durationSeconds) {
-					// Promote (or refresh) alert_states
 					const stateChanged =
 						!state ||
 						state.severity !== result.severity ||
 						state.value !== result.value ||
 						state.message !== result.message;
 					if (stateChanged) {
-						// First promotion uses `now`; subsequent refreshes preserve original triggered_at
 						writes.push(upsertState(result, state ? state.triggered_at : now));
 					}
 				}
-				// pending row already exists — no need to bump last_value (never read)
 			} else {
 				writes.push(
 					db
@@ -115,7 +87,6 @@ VALUES (?, ?, ?, ?)`,
 				);
 			}
 		} else {
-			// Condition cleared — remove whatever exists
 			if (pending) {
 				writes.push(
 					db
@@ -137,73 +108,44 @@ VALUES (?, ?, ?, ?)`,
 }
 
 /**
- * Evaluate alerts and update alert_states / alert_pending tables.
- * Called from ingest route after metrics insertion.
- *
- * Reads current alert state once, computes a diff against the new evaluation
- * results, and writes only the rules whose state actually changed. Healthy
- * hosts produce zero writes (down from ~23 per ingest before).
- *
- * `kv` (optional) enables the healthy sentinel fast-path: when the rule
- * evaluator says the new payload is healthy AND a recent observation marked
- * the host as having no active/pending alert rows, skip both D1 reads. The
- * sentinel is invalidated on any state-mutating path so a recovery never
- * gets delayed beyond the immediate ingest that detects it.
+ * Evaluate alerts and reconcile `alert_states` / `alert_pending`.
+ * When `preloaded` is passed (from `ingestActiveHost`), skips D1 reads so
+ * healthy ingests complete with zero extra round-trips and zero KV ops.
  */
 export async function evaluateAlerts(
 	db: D1Database,
 	hostId: string,
 	payload: MetricsPayload,
 	now: number,
-	kv?: KVNamespace,
+	preloaded?: PreloadedAlertState,
 ): Promise<void> {
 	const results = evaluateRules(payload);
-	// `results` carries one entry per rule with a `fired` flag — it is NOT a
-	// list of firing rules. The payload is healthy iff every rule's `fired`
-	// is false (no instant rule triggered AND no duration rule's condition is
-	// currently true).
-	const payloadIsHealthy = results.every((r) => !r.fired);
 
-	// Fast-path: rule evaluator says healthy AND we have a fresh "empty" KV
-	// sentinel → safe to skip the alert_states + alert_pending SELECT pair.
-	// We do NOT skip when the payload is unhealthy: an alert might need to
-	// fire on this very ingest, and the sentinel only attests to past state.
-	if (payloadIsHealthy && (await isMarkedHealthy(kv, hostId))) {
-		return;
+	let stateRows: AlertStateSnapshotRow[];
+	let pendingRows: AlertPendingSnapshotRow[];
+	if (preloaded) {
+		stateRows = preloaded.states;
+		pendingRows = preloaded.pending;
+	} else {
+		const [statesRes, pendingRes] = await db.batch([
+			db
+				.prepare(
+					"SELECT rule_id, severity, value, message, triggered_at FROM alert_states WHERE host_id = ?",
+				)
+				.bind(hostId),
+			db.prepare("SELECT rule_id, first_seen FROM alert_pending WHERE host_id = ?").bind(hostId),
+		]);
+		stateRows = (statesRes?.results ?? []) as AlertStateSnapshotRow[];
+		pendingRows = (pendingRes?.results ?? []) as AlertPendingSnapshotRow[];
 	}
 
-	const [statesRes, pendingRes] = await Promise.all([
-		db
-			.prepare(
-				"SELECT rule_id, severity, value, message, triggered_at FROM alert_states WHERE host_id = ?",
-			)
-			.bind(hostId)
-			.all<AlertStateRow>(),
-		db
-			.prepare("SELECT rule_id, first_seen FROM alert_pending WHERE host_id = ?")
-			.bind(hostId)
-			.all<AlertPendingRow>(),
-	]);
-
-	const currentStates = new Map(statesRes.results.map((r) => [r.rule_id, r]));
-	const currentPending = new Map(pendingRes.results.map((r) => [r.rule_id, r]));
+	const currentStates = new Map(stateRows.map((r) => [r.rule_id, r]));
+	const currentPending = new Map(pendingRows.map((r) => [r.rule_id, r]));
 
 	const writes = planAlertWrites(hostId, results, currentStates, currentPending, now, db);
 	if (writes.length === 0) {
-		// Truly empty state observed AND no writes needed. Mark the host as
-		// healthy so future healthy ingests can skip the SELECT pair. We only
-		// write the sentinel when both D1 reads came back empty AND the
-		// payload itself was healthy — partial-empty (e.g. pending exists but
-		// duration not met) does NOT qualify.
-		if (payloadIsHealthy && currentStates.size === 0 && currentPending.size === 0) {
-			await markHealthy(kv, hostId);
-		}
 		return;
 	}
 
-	// State is changing. Invalidate the sentinel BEFORE the batch so a
-	// concurrent healthy ingest that races us cannot resurrect a stale
-	// sentinel after our write commits.
-	await invalidateHealthy(kv, hostId);
 	await db.batch(writes);
 }

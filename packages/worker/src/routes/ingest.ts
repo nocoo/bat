@@ -2,7 +2,6 @@
 import type { MetricsPayload } from "@bat/shared";
 import type { Context } from "hono";
 
-import { loadHostMeta } from "../lib/host-meta-cache.js";
 import type { AppEnv } from "../types.js";
 
 const CLOCK_SKEW_MAX_SECONDS = 300;
@@ -126,18 +125,20 @@ export async function ingestRoute(c: Context<AppEnv>) {
 	}
 
 	const repos = c.var.repos;
-	const cachedMeta = await loadHostMeta(c.env.BAT_KV, body.host_id);
-	let existing: { host_id: string; is_active: number } | null;
-	if (cachedMeta) {
-		existing = { host_id: body.host_id, is_active: cachedMeta.is_active };
-	} else {
-		if (await repos.hosts.isDeleted(body.host_id))
-			return c.json({ error: "Host is deleted; browser re-registration is required" }, 403);
-		existing = await repos.hosts.getActiveFlag(body.host_id, {
-			kv: c.env.BAT_KV,
-		});
+	const fast = await repos.metrics.ingestActiveHost(body.host_id, body, workerNow);
+	if (fast.matched) {
+		if (fast.inserted) {
+			await repos.alerts.evaluateAndApply(body.host_id, body, workerNow, {
+				states: fast.alertStates,
+				pending: fast.alertPending,
+			});
+		}
+		return c.body(null, 204);
 	}
 
+	if (await repos.hosts.isDeleted(body.host_id))
+		return c.json({ error: "Host is deleted; browser re-registration is required" }, 403);
+	const existing = await repos.hosts.getActiveFlag(body.host_id);
 	if (existing && existing.is_active === 0) {
 		return c.json({ error: "host is retired" }, 403);
 	}
@@ -147,15 +148,13 @@ export async function ingestRoute(c: Context<AppEnv>) {
 		body.host_id,
 		body,
 		workerNow,
-		existing == null ? "first-seen" : "existing",
+		"first-seen",
 	);
 
 	// Only evaluate alerts for genuinely new data — retried payloads with
 	// identical timestamps are no-ops from here.
 	if (inserted) {
-		await repos.alerts.evaluateAndApply(body.host_id, body, workerNow, {
-			kv: c.env.BAT_KV,
-		});
+		await repos.alerts.evaluateAndApply(body.host_id, body, workerNow);
 	}
 
 	return c.body(null, 204);

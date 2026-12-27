@@ -1,6 +1,7 @@
+import { hashHostId } from "@bat/shared";
 import type { Context } from "hono";
 
-import { invalidateHostMeta } from "../lib/host-meta-cache.js";
+import { invalidateEdgeCache, monitoringHostCacheKey } from "../lib/edge-cache.js";
 import { resolveHostRecord } from "../lib/resolve-host.js";
 import type { AppEnv } from "../types.js";
 
@@ -22,7 +23,10 @@ export async function hostDeleteRoute(c: Context<AppEnv, "/api/hosts/:id">) {
 	if (body?.confirm_host_id !== host.host_id)
 		return c.json({ error: "Type the exact host ID to confirm deletion" }, 400);
 	await c.var.repos.hosts.deleteHost(host.host_id, Math.floor(Date.now() / 1000));
-	await invalidateHostMeta(c.env.BAT_KV, host.host_id);
+	await invalidateEdgeCache([
+		monitoringHostCacheKey(host.host_id),
+		monitoringHostCacheKey(hashHostId(host.host_id)),
+	]);
 	return c.json({ ok: true });
 }
 
@@ -35,6 +39,9 @@ export async function hostRegisterRoute(c: Context<AppEnv, "/api/hosts/:id/regis
 		return c.json({ error: "Type the exact host ID to confirm registration" }, 400);
 	if (!(await c.var.repos.hosts.registerHost(hostId)))
 		return c.json({ error: "Deleted host not found" }, 404);
-	await invalidateHostMeta(c.env.BAT_KV, hostId);
+	await invalidateEdgeCache([
+		monitoringHostCacheKey(hostId),
+		monitoringHostCacheKey(hashHostId(hostId)),
+	]);
 	return c.json({ ok: true });
 }

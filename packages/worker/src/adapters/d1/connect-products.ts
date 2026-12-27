@@ -165,6 +165,11 @@ export class D1ConnectProductsRepository implements ConnectProductsRepository {
 			...base,
 			hosts: view(base.hosts, {
 				listActiveHostIds: async () => own(await base.hosts.listActiveHostIds()),
+				findActiveHostIdByHid: async (hid) => {
+					const matched = await base.hosts.findActiveHostIdByHid(hid);
+					return matched === serverId ? matched : null;
+				},
+				backfillHid: (id, hid) => base.hosts.backfillHid(bound(id), hid),
 				listAllHostIdsWithActive: async () => own(await base.hosts.listAllHostIdsWithActive()),
 				listOverviewRows: async () => own(await base.hosts.listOverviewRows()),
 				listStatusRows: async () => own(await base.hosts.listStatusRows()),
@@ -187,6 +192,8 @@ export class D1ConnectProductsRepository implements ConnectProductsRepository {
 			metrics: {
 				queryRaw: (id, from, to) => base.metrics.queryRaw(bound(id), from, to),
 				queryHourly: (id, from, to) => base.metrics.queryHourly(bound(id), from, to),
+				ingestActiveHost: (id, payload, now) =>
+					base.metrics.ingestActiveHost(bound(id), payload, now),
 				insertRawWithHostUpsert: (id, name, payload, now, mode) =>
 					base.metrics.insertRawWithHostUpsert(bound(id), name, payload, now, mode),
 			},
@@ -198,11 +205,11 @@ export class D1ConnectProductsRepository implements ConnectProductsRepository {
 				listActiveJoinedHosts: async () => own(await base.alerts.listActiveJoinedHosts()),
 				listForHosts: (hostIds) => base.alerts.listForHosts(ids(hostIds)),
 				countByHost: (hostIds) => base.alerts.countByHost(ids(hostIds)),
-				evaluateAndApply: (id, payload, now, opts) =>
-					base.alerts.evaluateAndApply(bound(id), payload, now, opts),
+				evaluateAndApply: (id, payload, now, preloaded) =>
+					base.alerts.evaluateAndApply(bound(id), payload, now, preloaded),
 				evaluateAndApplyTier2: (id, payload, now) =>
 					base.alerts.evaluateAndApplyTier2(bound(id), payload, now),
-				clearPendingForHost: (id, opts) => base.alerts.clearPendingForHost(bound(id), opts),
+				clearPendingForHost: (id) => base.alerts.clearPendingForHost(bound(id)),
 			}),
 			events: view(base.events, {
 				count: (id) => base.events.count(id ? bound(id) : serverId),

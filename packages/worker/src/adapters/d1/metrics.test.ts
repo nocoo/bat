@@ -133,6 +133,73 @@ describe("D1MetricsRepository", () => {
 		});
 	});
 
+	describe("ingestActiveHost (single-batch fast path)", () => {
+		test("returns matched=false without writing metrics when host is missing or retired", async () => {
+			expect(await repo.ingestActiveHost("missing", makePayload(), NOW)).toEqual({
+				matched: false,
+			});
+
+			await db
+				.prepare("INSERT INTO hosts (host_id, hostname, last_seen, is_active) VALUES (?, ?, ?, 0)")
+				.bind("retired-host", "retired", NOW - 60)
+				.run();
+			expect(
+				await repo.ingestActiveHost("retired-host", makePayload({ host_id: "retired-host" }), NOW),
+			).toEqual({ matched: false });
+
+			const count = await db
+				.prepare("SELECT COUNT(*) AS cnt FROM metrics_raw")
+				.first<{ cnt: number }>();
+			expect(count?.cnt).toBe(0);
+		});
+
+		test("updates active host, backfills hid, inserts metrics, and preloads alerts in one batch", async () => {
+			await db
+				.prepare("INSERT INTO hosts (host_id, hostname, last_seen) VALUES (?, ?, ?)")
+				.bind("host-a", "real-name", NOW - 30)
+				.run();
+			await db
+				.prepare(
+					"INSERT INTO alert_states (host_id, rule_id, severity, value, triggered_at, message) VALUES (?, 'disk_full', 'critical', 92, ?, 'full')",
+				)
+				.bind("host-a", NOW - 60)
+				.run();
+			await db
+				.prepare(
+					"INSERT INTO alert_pending (host_id, rule_id, first_seen, last_value) VALUES (?, 'iowait_high', ?, 25)",
+				)
+				.bind("host-a", NOW - 30)
+				.run();
+
+			const res = await repo.ingestActiveHost("host-a", makePayload(), NOW);
+			expect(res.matched).toBe(true);
+			if (!res.matched) throw new Error("expected matched");
+			expect(res.inserted).toBe(true);
+			expect(res.alertStates).toHaveLength(1);
+			expect(res.alertStates[0]?.rule_id).toBe("disk_full");
+			expect(res.alertPending).toEqual([{ rule_id: "iowait_high", first_seen: NOW - 30 }]);
+
+			const host = await db
+				.prepare("SELECT hostname, last_seen, hid FROM hosts WHERE host_id = ?")
+				.bind("host-a")
+				.first<{ hostname: string; last_seen: number; hid: string | null }>();
+			expect(host?.hostname).toBe("real-name");
+			expect(host?.last_seen).toBe(NOW);
+			expect(host?.hid).toMatch(/^[0-9a-f]{8}$/);
+		});
+
+		test("returns inserted=false on duplicate timestamp retry", async () => {
+			await db
+				.prepare("INSERT INTO hosts (host_id, hostname, last_seen) VALUES (?, ?, ?)")
+				.bind("host-a", "host-a", NOW - 30)
+				.run();
+			const first = await repo.ingestActiveHost("host-a", makePayload(), NOW);
+			const second = await repo.ingestActiveHost("host-a", makePayload(), NOW + 5);
+			expect(first.matched && first.inserted).toBe(true);
+			expect(second.matched && !second.inserted).toBe(true);
+		});
+	});
+
 	describe("queryRaw", () => {
 		test("returns rows in `ts ASC` order with scalar net and disk_io columns", async () => {
 			await repo.insertRawWithHostUpsert(
