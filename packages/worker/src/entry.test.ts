@@ -39,7 +39,14 @@ describe("Connect configuration coordination", () => {
 			expect(coordinates("POST", path)).toBe(true);
 		for (const method of ["GET", "HEAD", "OPTIONS"])
 			expect(coordinates(method, "/api/v1/servers/a")).toBe(false);
-		for (const path of ["/api/ingest", "/api/identity", "/api/tier2", "/api/events", "/connect"])
+		for (const path of [
+			"/api/ingest",
+			"/api/identity",
+			"/api/tier2",
+			"/api/events",
+			"/api/workstation-probe/reports",
+			"/connect",
+		])
 			expect(coordinates("POST", path)).toBe(false);
 		fetcher.mockResolvedValue(new Response("ok"));
 		expect(

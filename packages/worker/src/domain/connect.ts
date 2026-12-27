@@ -271,5 +271,11 @@ export function isVersionedPath(path: string): boolean {
 
 export function coordinates(method: string, path: string): boolean {
 	if (["GET", "HEAD", "OPTIONS"].includes(method) || !path.startsWith("/api/")) return false;
-	return !["/api/ingest", "/api/identity", "/api/tier2", "/api/events"].includes(path);
+	return ![
+		"/api/ingest",
+		"/api/identity",
+		"/api/tier2",
+		"/api/events",
+		"/api/workstation-probe/reports",
+	].includes(path);
 }
