@@ -1,5 +1,27 @@
 # Changelog
 
+## v4.2.5
+
+### Changed
+
+- Bypass do for workstation reports
+- Eliminate hot-path kv writes
+- Migrate bare HTML controls to Basalt primitives
+- Normalize basalt spacing, padding, radii, ink, and shadows
+- Revert basalt anti-clipping hacks and strip CSS overrides
+- Bump @nocoo/basalt to ^3.10.0
+- Bump @nocoo/basalt to ^3.8.0
+- Bump @playwright/test from 1.66.0 to 1.66.1 (#753)
+- Bump @cloudflare/vite-plugin from 2.0.3 to 2.2.3 (#746)
+- Bump vite from 8.4.2 to 8.4.5 (#745)
+- Bump @cloudflare/workers-types from 5.20261203.1 to 5.20261217.1 (#733)
+- Bump react-router from 8.5.4 to 8.5.5 (#747)
+- Bump @cfworker/json-schema from 4.1.8 to 4.1.9 (#751)
+
+### Fixed
+
+- Preserve flex layout on responsive ChartFrame sparklines
+
 ## v4.2.4
 
 ### Changed
