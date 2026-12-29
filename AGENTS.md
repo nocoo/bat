@@ -16,7 +16,7 @@ Docs: [README](README.md) · [Docs](docs/README.md) · [Arch](docs/02-architectu
 
 ## Invariants
 
-- Single Worker: `bat.hexly.ai` uses CF Access; `bat-ingest.worker.hexly.ai` uses `BAT_WRITE_KEY`/`BAT_READ_KEY`.
+- Single Worker: `bat.hexly.ai` uses CF Access; `bat-ingest.worker.hexly.ai` uses `BAT_WRITE_KEY`/`BAT_READ_KEY`. For `/api/live`, follow `system1-live` (short-circuited in `packages/worker/src/entry.ts`).
 - Gateway `7025` boots Demo from `scripts/environments/fixtures/recorded.json`; test fixtures stay synthetic; only Prod uses Access.
 - Apply prod D1 migrations before code via copy/rename (no destructive drop); E2E auto-discovers numbered migrations.
 - `BAT_KV` is optional cache (falls back to D1); Connect uses DO + versioned keys—never log URLs, headers, or bodies.

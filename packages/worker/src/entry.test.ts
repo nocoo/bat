@@ -52,7 +52,7 @@ describe("Connect configuration coordination", () => {
 		expect(
 			(
 				await worker.fetch(
-					new Request("http://localhost/api/live"),
+					new Request("http://localhost/api/me"),
 					env,
 					ctx as unknown as ExecutionContext,
 				)
@@ -207,5 +207,34 @@ describe("Connect configuration coordination", () => {
 		const results = await Promise.all(jobs);
 		expect(results.filter((response) => response.status === 504)).toHaveLength(31);
 		expect(fetcher).toHaveBeenCalledTimes(1);
+	});
+
+	test("short-circuits GET /api/live before Hono middlewares and enforces production hosts", async () => {
+		const db = {
+			prepare: vi.fn(() => ({ first: async () => ({ ok: 1 }) })),
+		} as unknown as D1Database;
+		const prodEnv = { ...env, DB: db, ENVIRONMENT: "production" };
+
+		const denied = await worker.fetch(
+			new Request("https://evil.example.com/api/live"),
+			prodEnv,
+			ctx as unknown as ExecutionContext,
+		);
+		expect(denied.status).toBe(403);
+		expect(fetcher).not.toHaveBeenCalled();
+
+		for (const origin of ["https://bat.hexly.ai", "https://bat-ingest.worker.hexly.ai"]) {
+			const res = await worker.fetch(
+				new Request(`${origin}/api/live`),
+				prodEnv,
+				ctx as unknown as ExecutionContext,
+			);
+			expect(res.status).toBe(200);
+			expect(res.headers.get("content-type")).toBe("application/json; charset=utf-8");
+			expect(res.headers.get("cache-control")).toBe("no-store");
+			expect(res.headers.get("x-robots-tag")).toBe("noindex");
+			expect(res.headers.get("x-content-type-options")).toBe("nosniff");
+		}
+		expect(fetcher).not.toHaveBeenCalled();
 	});
 });

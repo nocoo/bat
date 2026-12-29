@@ -7,6 +7,7 @@ import { readBody } from "./lib/read-body.js";
 export { coordinates } from "./domain/connect.js";
 
 import worker, { app } from "./index.js";
+import { handleLiveRequest } from "./routes/live.js";
 import type { Bindings } from "./types.js";
 
 function failure(code: string, message: string, status: number): Response {
@@ -89,6 +90,18 @@ export class ConnectCoordinator extends DurableObject<Bindings> {
 export default {
 	async fetch(request: Request, env: Bindings, ctx: ExecutionContext): Promise<Response> {
 		const url = new URL(request.url);
+		if (request.method === "GET" && url.pathname === "/api/live") {
+			if (
+				env.ENVIRONMENT === "production" &&
+				!["bat.hexly.ai", "bat-ingest.worker.hexly.ai"].includes(url.hostname)
+			) {
+				return Response.json(
+					{ error: "Unknown production hostname" },
+					{ status: 403, headers: { "x-content-type-options": "nosniff" } },
+				);
+			}
+			return handleLiveRequest(env);
+		}
 		if (coordinates(request.method, url.pathname)) {
 			if (
 				env.ENVIRONMENT === "production" &&

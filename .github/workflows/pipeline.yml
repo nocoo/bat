@@ -44,9 +44,15 @@ jobs:
       timeout-minutes: 15
       verify-command: |
         EXPECTED=$(jq -r .version package.json)
-        HTTP=$(curl -fsS -o /tmp/live.json -w "%{http_code}" https://bat-ingest.worker.hexly.ai/api/live || echo "000")
-        ACTUAL=$(jq -r .version /tmp/live.json 2>/dev/null || echo "?")
-        test "$HTTP" = "200" && test "$ACTUAL" = "$EXPECTED"
+        for URL in https://bat-ingest.worker.hexly.ai/api/live https://bat.hexly.ai/api/live; do
+          HTTP=$(curl -sS -m 5 --max-redirs 0 -D /tmp/live.hdr -o /tmp/live.json -w "%{http_code}" "$URL" || echo "000")
+          test "$HTTP" = "200"
+          grep -Eiq '^content-type:[[:space:]]*application/json[[:space:]]*;[[:space:]]*charset=utf-8[[:space:]]*$' /tmp/live.hdr
+          grep -Eiq '^cache-control:.*\bno-store\b' /tmp/live.hdr
+          grep -Eiq '^x-robots-tag:.*\bnoindex\b' /tmp/live.hdr
+          grep -Eiq '^x-content-type-options:.*\bnosniff\b' /tmp/live.hdr
+          jq -se --arg v "$EXPECTED" 'length == 1 and (.[0] | type == "object" and .status == "ok" and .version == $v)' /tmp/live.json >/dev/null
+        done
       verify-retries: 6
       verify-retry-seconds: 5
     secrets:

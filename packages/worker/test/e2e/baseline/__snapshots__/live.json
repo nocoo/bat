@@ -1,4 +1,7 @@
 {
+  "checks": {
+    "db": "ok"
+  },
   "component": "worker",
   "database": {
     "connected": true

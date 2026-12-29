@@ -7,7 +7,7 @@ import yaml
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 WORKFLOWS = ROOT / ".github/workflows"
-BASE_CI = "75d55d94f2e58d570dac29bcda444b4ffa7b6efd"
+BASE_CI = "38ddab065c72a86abb85ebf9d88404fc95e257aa"
 SLOT_JOBS = [
     ("s1-types", "S1: Types"),
     ("s2-lint", "S2: Lint"),
@@ -76,7 +76,7 @@ def check_pipeline():
         raise SystemExit("pipeline.yml must call the local quality-slots workflow")
     deploy = workflow_jobs["deploy"]
     if deploy.get("uses") != f"nocoo/base-ci/.github/workflows/deploy-worker.yml@{BASE_CI}":
-        raise SystemExit(f"pipeline.yml deploy job must pin base-ci deploy-worker v2026.28")
+        raise SystemExit("pipeline.yml deploy job must pin base-ci deploy-worker v2026.29")
     if deploy.get("needs") != ["quality"]:
         raise SystemExit("pipeline.yml deploy job must need quality")
     with_values = deploy.get("with", {})

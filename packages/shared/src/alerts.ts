@@ -35,12 +35,13 @@ export interface HealthResponse {
 
 /** GET /api/live — simple liveness response (worker + dashboard) */
 export interface LiveResponse {
-	status: "ok" | "error";
+	status: "ok" | "degraded" | "down";
 	version: string;
 	component: string;
 	timestamp: string;
 	uptime: number;
-	database?: { connected: boolean; error?: string };
+	checks: { db: "ok" | "error" };
+	database: { connected: boolean };
 }
 
 /**
