@@ -1,5 +1,11 @@
 # Changelog
 
+## v4.2.6
+
+### Changed
+
+- Harden /api/live per system1-live
+
 ## v4.2.5
 
 ### Changed
