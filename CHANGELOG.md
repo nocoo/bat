@@ -1,5 +1,11 @@
 # Changelog
 
+## v4.2.8
+
+### Changed
+
+- Upgrade @nocoo/basalt to ^3.10.5 and polish mobile Safari & 6-Zone compliance (#766)
+
 ## v4.2.7
 
 ### Added
