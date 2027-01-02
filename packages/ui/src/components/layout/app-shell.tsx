@@ -28,11 +28,6 @@ function AppShellInner({ children }: AppShellProps) {
 	const { pathname } = useLocation();
 	const [collapsed, setCollapsed] = useState(false);
 
-	const resolved = isMobile !== undefined;
-	const showDesktopSidebar = resolved ? !isMobile : true;
-	const showMobileDrawer = resolved && isMobile;
-	const showHamburger = resolved ? isMobile : true;
-
 	useEffect(() => {
 		setMobileOpen(false);
 	}, [pathname, setMobileOpen]);
@@ -40,45 +35,40 @@ function AppShellInner({ children }: AppShellProps) {
 	return (
 		<BasaltAppShell>
 			<AppSkipLink>Skip to main content</AppSkipLink>
-			{showDesktopSidebar && (
-				<div className={resolved ? undefined : "hidden md:contents"}>
-					<DesktopSidebarProvider collapsed={collapsed} onCollapsedChange={setCollapsed}>
-						<Sidebar ariaLabel="Main navigation" variant="desktop" />
-					</DesktopSidebarProvider>
-				</div>
-			)}
+			<div className="hidden md:flex">
+				<DesktopSidebarProvider collapsed={collapsed} onCollapsedChange={setCollapsed}>
+					<Sidebar ariaLabel="Main navigation" variant="desktop" />
+				</DesktopSidebarProvider>
+			</div>
 
-			{showMobileDrawer && (
-				<SidebarDrawer
-					open={mobileOpen}
-					onOpenChange={setMobileOpen}
-					returnFocusRef={menuTrigger}
-					title="Navigation Menu"
-					description="Browse bat dashboard pages"
-				>
-					<Sidebar
-						ariaLabel="Main navigation drawer"
-						variant="mobile"
-						onNavigate={() => setMobileOpen(false)}
-						onDismiss={() => setMobileOpen(false)}
-					/>
-				</SidebarDrawer>
-			)}
+			<SidebarDrawer
+				open={mobileOpen}
+				onOpenChange={setMobileOpen}
+				returnFocusRef={menuTrigger}
+				title="Navigation Menu"
+				description="Browse bat dashboard pages"
+			>
+				<Sidebar
+					ariaLabel="Main navigation drawer"
+					variant="mobile"
+					onNavigate={() => setMobileOpen(false)}
+					onDismiss={() => setMobileOpen(false)}
+				/>
+			</SidebarDrawer>
 
 			<AppMain>
 				<AppHeader
 					density="compact"
+					titleAs="span"
 					breadcrumbs={breadcrumbs}
 					breadcrumbsLabel="Breadcrumb navigation"
 					leading={
-						showHamburger ? (
-							<AppHeaderMenuButton
-								ref={menuTrigger}
-								label="Open navigation menu"
-								onClick={() => setMobileOpen(true)}
-								className={resolved ? undefined : "md:hidden"}
-							/>
-						) : undefined
+						<AppHeaderMenuButton
+							ref={menuTrigger}
+							label="Open navigation menu"
+							onClick={() => setMobileOpen(true)}
+							className="md:hidden"
+						/>
 					}
 					actions={
 						<>
@@ -89,9 +79,7 @@ function AppShellInner({ children }: AppShellProps) {
 					}
 				/>
 
-				<div className="flex min-h-0 flex-1 flex-col px-basalt-space-lg pb-basalt-space-lg md:px-basalt-layout-sm md:pb-basalt-layout-sm">
-					<ContentIsland className="bat-workspace">{children}</ContentIsland>
-				</div>
+				<ContentIsland className="bat-workspace">{children}</ContentIsland>
 			</AppMain>
 		</BasaltAppShell>
 	);

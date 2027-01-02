@@ -39,7 +39,7 @@ export function DeletedHostsCard({ deletedHosts }: { deletedHosts: DeletedHostIt
 					{deletedHosts.map((item) => (
 						<div
 							key={item.host_id}
-							className="flex items-center justify-between gap-basalt-space-lg py-2.5 first:pt-0 last:pb-0"
+							className="flex flex-wrap items-center justify-between gap-basalt-space-lg py-3 first:pt-0 last:pb-0"
 							data-testid="deleted-host-row"
 						>
 							<div className="min-w-0">

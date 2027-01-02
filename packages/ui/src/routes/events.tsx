@@ -25,7 +25,7 @@ function EventTable({ events }: { events: EventItem[] }) {
 	const hostMap = new Map(hosts?.map((host) => [host.host_id, host]) ?? []);
 
 	return (
-		<div data-basalt-table-container="" data-edge="attached">
+		<div data-basalt-table-container="" data-edge="attached" className="overflow-x-auto">
 			<Table aria-label="Events">
 				<TableHeader>
 					<TableRow>

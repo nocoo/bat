@@ -70,7 +70,7 @@ function DescriptionHint({ hostname, description }: { hostname: string; descript
 					<Button
 						variant="ghost"
 						size="icon-sm"
-						className="shrink-0 text-basalt-muted-foreground hover:text-basalt-foreground"
+						className="text-basalt-muted-foreground hover:text-basalt-foreground"
 						aria-label={`Description of ${hostname}`}
 						data-testid="host-description"
 					>
@@ -197,7 +197,7 @@ export function HostCardGrid({
 	const today = todayCalendarDate(new Date(now * 1000));
 	return (
 		<div
-			className="grid auto-rows-fr grid-cols-1 items-stretch gap-basalt-layout md:grid-cols-2 2xl:grid-cols-3"
+			className="grid min-w-0 auto-rows-fr grid-cols-1 items-stretch gap-basalt-layout md:grid-cols-2 2xl:grid-cols-3"
 			data-testid="host-card-grid"
 		>
 			{hosts.map((host, index) => {
@@ -244,7 +244,7 @@ export function HostCardGrid({
 							</div>
 
 							{/* 4-column segmented resource bars */}
-							<div className="grid grid-cols-2 gap-x-basalt-space-lg gap-y-basalt-space-sm sm:grid-cols-4">
+							<div className="grid min-w-0 grid-cols-2 gap-x-basalt-space-lg gap-y-basalt-space-sm sm:grid-cols-4">
 								<SegmentedResourceBar
 									label="CPU"
 									ariaLabel="CPU usage"
@@ -381,9 +381,7 @@ export function HostCardGrid({
 										</Badge>
 									)}
 								</div>
-								<span
-									className={cn("shrink-0 whitespace-nowrap text-basalt-muted-foreground", NUMERIC)}
-								>
+								<span className={cn("shrink-0 text-basalt-muted-foreground", NUMERIC)}>
 									{formatLastSeen(host.last_seen, now)}
 								</span>
 							</div>

@@ -194,7 +194,7 @@ export function WorkstationCardGrid({
 }) {
 	return (
 		<div
-			className="grid auto-rows-fr grid-cols-1 items-stretch gap-basalt-layout md:grid-cols-2 2xl:grid-cols-3"
+			className="grid min-w-0 auto-rows-fr grid-cols-1 items-stretch gap-basalt-layout md:grid-cols-2 2xl:grid-cols-3"
 			data-testid="workstation-card-grid"
 		>
 			{records.map((record, index) => {
@@ -296,9 +296,7 @@ export function WorkstationCardGrid({
 								>
 									{report?.hostname ?? "Not reported"}
 								</span>
-								<span
-									className={cn("shrink-0 whitespace-nowrap text-basalt-muted-foreground", NUMERIC)}
-								>
+								<span className={cn("shrink-0 text-basalt-muted-foreground", NUMERIC)}>
 									{workstationLastSeen(record.last_seen_at, now)}
 								</span>
 							</div>

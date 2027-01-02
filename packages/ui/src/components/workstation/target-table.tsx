@@ -67,7 +67,7 @@ function Trend({ row }: { row: TargetRow }) {
 
 export function TargetTable({ rows }: { rows: readonly TargetRow[] }) {
 	return (
-		<div data-basalt-table-container="" data-edge="attached">
+		<div data-basalt-table-container="" data-edge="attached" className="overflow-x-auto">
 			<Table aria-label="Reachability targets">
 				<TableHeader>
 					<TableRow>

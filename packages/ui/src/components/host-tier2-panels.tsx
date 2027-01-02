@@ -84,7 +84,7 @@ export function SoftwarePanel({ tier2 }: Tier2PanelsProps) {
 							<p className="text-basalt-sm font-medium text-basalt-muted-foreground uppercase tracking-wider">
 								{softwareCategoryLabel(category)}
 							</p>
-							<div className="grid gap-1">
+							<div className="grid min-w-0 grid-cols-1 gap-1">
 								{items.map((sw) => (
 									<div key={sw.id} className="flex items-center gap-2 text-basalt-md min-w-0">
 										<span

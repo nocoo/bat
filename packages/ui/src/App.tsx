@@ -1,4 +1,4 @@
-import { LinkProvider, ThemeProvider, TooltipProvider } from "@nocoo/basalt";
+import { LinkProvider, ThemeProvider, Toaster, TooltipProvider } from "@nocoo/basalt";
 import { AccentProvider } from "@nocoo/basalt/providers/accent";
 import type { ComponentPropsWithRef } from "react";
 import { BrowserRouter, Link, Navigate, Outlet, Route, Routes } from "react-router";
@@ -59,6 +59,7 @@ export function App() {
 							}}
 						>
 							<BrowserRouter>
+								<Toaster />
 								<Routes>
 									<Route path="/workstation-login" element={<WorkstationLoginPage />} />
 									<Route element={<ShellLayout />}>

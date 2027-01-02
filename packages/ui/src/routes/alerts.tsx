@@ -30,7 +30,7 @@ function AlertTable({ alerts }: { alerts: AlertItem[] }) {
 	const hostMap = new Map(hosts?.map((host) => [host.host_id, host]) ?? []);
 
 	return (
-		<div data-basalt-table-container="" data-edge="attached">
+		<div data-basalt-table-container="" data-edge="attached" className="overflow-x-auto">
 			<Table aria-label="Active alerts">
 				<TableHeader>
 					<TableRow>

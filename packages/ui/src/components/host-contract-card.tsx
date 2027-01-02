@@ -117,7 +117,11 @@ export function HostContractCard({
 			</LayerCard.Header>
 			<LayerCard.Body>
 				{editing ? (
-					<form className="grid gap-basalt-layout-sm" onSubmit={submit} data-testid="contract-form">
+					<form
+						className="grid min-w-0 grid-cols-1 gap-basalt-layout-sm"
+						onSubmit={submit}
+						data-testid="contract-form"
+					>
 						<Field label="Amount (¥)" htmlFor="cost-amount">
 							<Input
 								id="cost-amount"
@@ -221,7 +225,7 @@ export function HostContractCard({
 						</div>
 					</form>
 				) : hasBilling || hasContract ? (
-					<div className="grid gap-basalt-layout-sm">
+					<div className="grid min-w-0 grid-cols-1 gap-basalt-layout-sm">
 						{hasBilling && (
 							<>
 								<p
@@ -236,7 +240,7 @@ export function HostContractCard({
 								>
 									{view.label}
 								</p>
-								<div className="grid gap-y-basalt-space-lg">
+								<div className="grid min-w-0 grid-cols-1 gap-y-basalt-space-lg">
 									<ContractRow label="Amount" value={formatCny(billing.cost_amount_cny)} />
 									<ContractRow
 										label="Daily cost"
@@ -251,7 +255,7 @@ export function HostContractCard({
 								</div>
 							</>
 						)}
-						<div className="grid gap-y-basalt-space-lg">
+						<div className="grid min-w-0 grid-cols-1 gap-y-basalt-space-lg">
 							<ContractRow
 								label="Bandwidth"
 								value={formatBandwidthMbps(billing.bandwidth_mbps) ?? "—"}

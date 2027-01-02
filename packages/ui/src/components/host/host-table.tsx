@@ -247,7 +247,7 @@ function DescriptionHint({ hostname, description }: { hostname: string; descript
 				<Button
 					variant="ghost"
 					size="icon-sm"
-					className="-my-basalt-space-sm shrink-0 text-basalt-muted-foreground hover:text-basalt-foreground"
+					className="-my-basalt-space-sm text-basalt-muted-foreground hover:text-basalt-foreground"
 					aria-label={`Description of ${hostname}`}
 					data-testid="host-description"
 				>
@@ -289,9 +289,7 @@ function TagTrail({ tags }: { tags: readonly HostTag[] }) {
 						className="size-1.5 shrink-0 rounded-basalt-full"
 						style={{ backgroundColor: getSwatchColor(tag.color) }}
 					/>
-					<span className="shrink-0 whitespace-nowrap text-basalt-xs text-basalt-muted-foreground">
-						{tag.name}
-					</span>
+					<span className="text-basalt-xs text-basalt-muted-foreground">{tag.name}</span>
 				</span>
 			))}
 			{tags.length > 1 && (
@@ -387,7 +385,7 @@ export function HostTable({
 }) {
 	const today = todayCalendarDate(new Date(now * 1000));
 	return (
-		<div data-basalt-table-container="" data-edge="attached">
+		<div data-basalt-table-container="" data-edge="attached" className="overflow-x-auto">
 			<Table aria-label="Servers">
 				<TableHeader>
 					<TableRow>
