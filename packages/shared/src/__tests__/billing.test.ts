@@ -4,6 +4,8 @@ import {
 	billingPeriodDays,
 	dailyCostCny,
 	daysUntilRenewal,
+	EMPTY_HOST_CONTRACT,
+	extractHostContract,
 	formatBandwidthMbps,
 	formatMonthlyTrafficGb,
 	formatResetDayCompact,
@@ -14,6 +16,8 @@ import {
 	renewalCountdownLabel,
 	renewalTone,
 	validateBillingInput,
+	validateContractPatch,
+	validateContractReplace,
 } from "../billing";
 
 describe("parseCalendarDate", () => {
@@ -426,5 +430,83 @@ describe("formatMonthlyTrafficGb", () => {
 		expect(formatMonthlyTrafficGb(500)).toBe("500 GB/mo");
 		expect(formatMonthlyTrafficGb(2000)).toBe("2000 GB/mo");
 		expect(formatMonthlyTrafficGb(null)).toBeNull();
+	});
+});
+
+describe("validateContractReplace", () => {
+	test("allows omitting billing trio while setting contract fields", () => {
+		expect(validateContractReplace({ bandwidth_mbps: 1000, traffic_reset_day: 1 })).toEqual({
+			ok: true,
+			value: {
+				...EMPTY_HOST_CONTRACT,
+				bandwidth_mbps: 1000,
+				traffic_reset_day: 1,
+			},
+		});
+	});
+
+	test("rejects partial billing keys or unknown fields", () => {
+		expect(validateContractReplace({ cost_amount_cny: 100 })).toEqual({
+			ok: false,
+			error: "cost_amount_cny, paid_at and renews_at must all be set or all be null",
+		});
+		expect(validateContractReplace({ unknown: 1 })).toEqual({
+			ok: false,
+			error: "Unknown contract field: unknown",
+		});
+		expect(validateContractReplace(null).ok).toBe(false);
+	});
+});
+
+describe("validateContractPatch", () => {
+	const current = {
+		cost_amount_cny: 365,
+		paid_at: "2026-01-01",
+		renews_at: "2027-01-01",
+		bandwidth_mbps: 500,
+		traffic_quota_gb: 1000,
+		traffic_reset_day: 15,
+	};
+
+	test("updates only provided fields and preserves others", () => {
+		expect(validateContractPatch({ bandwidth_mbps: 2500 }, current)).toEqual({
+			ok: true,
+			value: { ...current, bandwidth_mbps: 2500 },
+		});
+		expect(validateContractPatch({ cost_amount_cny: 199 }, current)).toEqual({
+			ok: true,
+			value: { ...current, cost_amount_cny: 199 },
+		});
+		expect(
+			validateContractPatch(
+				{ cost_amount_cny: null, paid_at: null, renews_at: null, traffic_reset_day: null },
+				current,
+			),
+		).toEqual({
+			ok: true,
+			value: {
+				cost_amount_cny: null,
+				paid_at: null,
+				renews_at: null,
+				bandwidth_mbps: 500,
+				traffic_quota_gb: 1000,
+				traffic_reset_day: null,
+			},
+		});
+	});
+
+	test("rejects empty body, unknown fields, and partial billing clear", () => {
+		expect(validateContractPatch({}, current).ok).toBe(false);
+		expect(validateContractPatch({ extra: 1 }, current).ok).toBe(false);
+		expect(validateContractPatch({ cost_amount_cny: null }, current).ok).toBe(false);
+		expect(validateContractPatch({ bandwidth_mbps: 0 }, current).ok).toBe(false);
+		expect(validateContractPatch([], current).ok).toBe(false);
+	});
+
+	test("extractHostContract normalizes partial records", () => {
+		expect(extractHostContract({ bandwidth_mbps: 100 })).toEqual({
+			...EMPTY_HOST_CONTRACT,
+			bandwidth_mbps: 100,
+		});
 	});
 });

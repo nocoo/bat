@@ -159,10 +159,75 @@ export type BillingValidation =
 	{ ok: true; value: BillingFields & ContractFields } | { ok: false; error: string };
 
 const BILLING_KEYS = ["cost_amount_cny", "paid_at", "renews_at"] as const;
-type ContractKey = "bandwidth_mbps" | "traffic_quota_gb" | "traffic_reset_day";
+const CONTRACT_KEYS = ["bandwidth_mbps", "traffic_quota_gb", "traffic_reset_day"] as const;
+const ALL_CONTRACT_KEYS = [...BILLING_KEYS, ...CONTRACT_KEYS] as const;
+type ContractKey = (typeof CONTRACT_KEYS)[number];
 
 /** Upper bound of the two counter fields: one million Mbps / GB. */
 const CONTRACT_COUNT_MAX = 1_000_000;
+
+export const EMPTY_HOST_CONTRACT: BillingFields & ContractFields = {
+	cost_amount_cny: null,
+	paid_at: null,
+	renews_at: null,
+	bandwidth_mbps: null,
+	traffic_quota_gb: null,
+	traffic_reset_day: null,
+};
+
+/** Project the six contract/billing fields from any host row or DTO. */
+export function extractHostContract(
+	fields: Partial<BillingFields & ContractFields>,
+): BillingFields & ContractFields {
+	return {
+		cost_amount_cny: fields.cost_amount_cny ?? null,
+		paid_at: fields.paid_at ?? null,
+		renews_at: fields.renews_at ?? null,
+		bandwidth_mbps: fields.bandwidth_mbps ?? null,
+		traffic_quota_gb: fields.traffic_quota_gb ?? null,
+		traffic_reset_day: fields.traffic_reset_day ?? null,
+	};
+}
+
+function validateBillingTriple(
+	amount: unknown,
+	paidAt: unknown,
+	renewsAt: unknown,
+): BillingFields | string {
+	const nullCount = [amount, paidAt, renewsAt].filter((value) => value === null).length;
+	if (nullCount === BILLING_KEYS.length) {
+		return { cost_amount_cny: null, paid_at: null, renews_at: null };
+	}
+	if (nullCount > 0) {
+		return "cost_amount_cny, paid_at and renews_at must all be set or all be null";
+	}
+	if (
+		typeof amount !== "number" ||
+		!Number.isFinite(amount) ||
+		amount < 0 ||
+		!hasAtMostTwoDecimals(amount)
+	) {
+		return "cost_amount_cny must be a non-negative number with at most two decimals";
+	}
+	if (typeof paidAt !== "string" || parseCalendarDate(paidAt) === null) {
+		return "paid_at must be a YYYY-MM-DD calendar date";
+	}
+	if (typeof renewsAt !== "string" || parseCalendarDate(renewsAt) === null) {
+		return "renews_at must be a YYYY-MM-DD calendar date";
+	}
+	if (renewsAt <= paidAt) {
+		return "renews_at must be after paid_at";
+	}
+	return { cost_amount_cny: amount, paid_at: paidAt, renews_at: renewsAt };
+}
+
+function findUnknownContractKey(record: Record<string, unknown>): string | null {
+	const allowed = new Set<string>(ALL_CONTRACT_KEYS);
+	for (const key of Object.keys(record)) {
+		if (!allowed.has(key)) return key;
+	}
+	return null;
+}
 
 /**
  * Validate the body of `PATCH /api/hosts/:id/billing`.
@@ -187,49 +252,112 @@ export function validateBillingInput(body: unknown): BillingValidation {
 			return { ok: false, error: `${key} is required` };
 		}
 	}
-	const amount = record.cost_amount_cny;
-	const paidAt = record.paid_at;
-	const renewsAt = record.renews_at;
 	const contract = validateContractFields(record);
 	if (typeof contract === "string") {
 		return { ok: false, error: contract };
 	}
-	const nullCount = [amount, paidAt, renewsAt].filter((value) => value === null).length;
-	if (nullCount === BILLING_KEYS.length) {
-		return {
-			ok: true,
-			value: { ...contract, cost_amount_cny: null, paid_at: null, renews_at: null },
-		};
+	const billing = validateBillingTriple(record.cost_amount_cny, record.paid_at, record.renews_at);
+	if (typeof billing === "string") {
+		return { ok: false, error: billing };
 	}
-	if (nullCount > 0) {
+	return { ok: true, value: { ...contract, ...billing } };
+}
+
+/**
+ * Validate full contract replacement (`PUT /api/hosts/:id/contract`).
+ *
+ * Omitting all three billing keys clears billing (all null); providing only
+ * some of them is rejected. Unknown keys are rejected.
+ */
+export function validateContractReplace(body: unknown): BillingValidation {
+	if (typeof body !== "object" || body === null || Array.isArray(body)) {
+		return { ok: false, error: "Request body must be a JSON object" };
+	}
+	const record = body as Record<string, unknown>;
+	const unknown = findUnknownContractKey(record);
+	if (unknown !== null) {
+		return { ok: false, error: `Unknown contract field: ${unknown}` };
+	}
+	const presentBilling = BILLING_KEYS.filter((key) => key in record);
+	if (presentBilling.length > 0 && presentBilling.length < BILLING_KEYS.length) {
 		return {
 			ok: false,
 			error: "cost_amount_cny, paid_at and renews_at must all be set or all be null",
 		};
 	}
-	if (
-		typeof amount !== "number" ||
-		!Number.isFinite(amount) ||
-		amount < 0 ||
-		!hasAtMostTwoDecimals(amount)
-	) {
-		return {
-			ok: false,
-			error: "cost_amount_cny must be a non-negative number with at most two decimals",
-		};
+	const billing =
+		presentBilling.length === 0
+			? { cost_amount_cny: null, paid_at: null, renews_at: null }
+			: validateBillingTriple(record.cost_amount_cny, record.paid_at, record.renews_at);
+	if (typeof billing === "string") {
+		return { ok: false, error: billing };
 	}
-	if (typeof paidAt !== "string" || parseCalendarDate(paidAt) === null) {
-		return { ok: false, error: "paid_at must be a YYYY-MM-DD calendar date" };
+	const contract = validateContractFields(record);
+	if (typeof contract === "string") {
+		return { ok: false, error: contract };
 	}
-	if (typeof renewsAt !== "string" || parseCalendarDate(renewsAt) === null) {
-		return { ok: false, error: "renews_at must be a YYYY-MM-DD calendar date" };
+	return { ok: true, value: { ...contract, ...billing } };
+}
+
+/**
+ * Validate partial contract update (`PATCH /api/hosts/:id/contract`).
+ *
+ * Merges present keys onto `current`, preserving omitted fields. Rejects
+ * empty objects and unknown keys.
+ */
+export function validateContractPatch(
+	body: unknown,
+	current: BillingFields & ContractFields,
+): BillingValidation {
+	if (typeof body !== "object" || body === null || Array.isArray(body)) {
+		return { ok: false, error: "Request body must be a JSON object" };
 	}
-	if (renewsAt <= paidAt) {
-		return { ok: false, error: "renews_at must be after paid_at" };
+	const record = body as Record<string, unknown>;
+	if (Object.keys(record).length === 0) {
+		return { ok: false, error: "At least one contract field is required" };
 	}
+	const unknown = findUnknownContractKey(record);
+	if (unknown !== null) {
+		return { ok: false, error: `Unknown contract field: ${unknown}` };
+	}
+	const touchesBilling = BILLING_KEYS.some((key) => key in record);
+	const billing = touchesBilling
+		? validateBillingTriple(
+				"cost_amount_cny" in record ? record.cost_amount_cny : current.cost_amount_cny,
+				"paid_at" in record ? record.paid_at : current.paid_at,
+				"renews_at" in record ? record.renews_at : current.renews_at,
+			)
+		: {
+				cost_amount_cny: current.cost_amount_cny,
+				paid_at: current.paid_at,
+				renews_at: current.renews_at,
+			};
+	if (typeof billing === "string") {
+		return { ok: false, error: billing };
+	}
+	const bandwidth =
+		"bandwidth_mbps" in record
+			? validateContractCount(record, "bandwidth_mbps", CONTRACT_COUNT_MAX)
+			: current.bandwidth_mbps;
+	if (typeof bandwidth === "string") return { ok: false, error: bandwidth };
+	const quota =
+		"traffic_quota_gb" in record
+			? validateContractCount(record, "traffic_quota_gb", CONTRACT_COUNT_MAX)
+			: current.traffic_quota_gb;
+	if (typeof quota === "string") return { ok: false, error: quota };
+	const resetDay =
+		"traffic_reset_day" in record
+			? validateContractCount(record, "traffic_reset_day", 31)
+			: current.traffic_reset_day;
+	if (typeof resetDay === "string") return { ok: false, error: resetDay };
 	return {
 		ok: true,
-		value: { ...contract, cost_amount_cny: amount, paid_at: paidAt, renews_at: renewsAt },
+		value: {
+			...billing,
+			bandwidth_mbps: bandwidth,
+			traffic_quota_gb: quota,
+			traffic_reset_day: resetDay,
+		},
 	};
 }
 

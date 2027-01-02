@@ -22,6 +22,8 @@ export {
 export type {
 	AlertItem,
 	AllowedPort,
+	DeletedHostItem,
+	HostContractDTO,
 	HostDetailItem,
 	HostOverviewItem,
 	HostStatus,

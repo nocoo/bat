@@ -2,6 +2,7 @@
 // Source of truth: docs/03-data-structures.md § Response DTOs + API Route Constants
 
 import type { AlertSeverity } from "./alerts.js";
+import type { BillingFields, ContractFields } from "./billing.js";
 import type { BlockDeviceDTO, NetInterfaceDTO } from "./identity.js";
 
 // --- Host ID hashing ---
@@ -27,8 +28,11 @@ export const API_ROUTES = {
 	IDENTITY: "/api/identity",
 	TIER2_INGEST: "/api/tier2",
 	HOSTS: "/api/hosts",
+	DELETED_HOSTS: "/api/hosts/deleted",
 	HOST_METRICS: "/api/hosts/:id/metrics",
 	HOST_DETAIL: "/api/hosts/:id",
+	HOST_BILLING: "/api/hosts/:id/billing",
+	HOST_CONTRACT: "/api/hosts/:id/contract",
 	HOST_TIER2: "/api/hosts/:id/tier2",
 	ALERTS: "/api/alerts",
 	LIVE: "/api/live",
@@ -234,3 +238,12 @@ export interface AllowedPort {
 
 /** Maximum allowed-port entries per host */
 export const MAX_ALLOWED_PORTS_PER_HOST = 50;
+
+/** Deleted host tombstone entry returned by GET /api/hosts/deleted. */
+export interface DeletedHostItem {
+	host_id: string;
+	deleted_at: number;
+}
+
+/** Combined billing + network contract DTO returned by /billing and /contract. */
+export type HostContractDTO = BillingFields & ContractFields;
