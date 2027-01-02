@@ -78,6 +78,12 @@ export const deleteHostAPI = (id: string, confirmHostId: string): Promise<{ ok: 
 		management: true,
 	});
 
+export const registerHostAPI = (hostId: string): Promise<{ ok: true }> =>
+	request("POST", `/api/hosts/${encodeURIComponent(hostId)}/register`, {
+		body: { confirm_host_id: hostId },
+		management: true,
+	});
+
 export const authorizeWorkstationAPI = (
 	input: WorkstationAuthorizeInput,
 ): Promise<WorkstationAuthorizeResult> =>

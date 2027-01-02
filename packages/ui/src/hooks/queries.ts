@@ -10,6 +10,7 @@
 import type {
 	AlertItem,
 	AllowedPort,
+	DeletedHostItem,
 	EventsListResponse,
 	HostDetailItem,
 	HostOverviewItem,
@@ -40,6 +41,13 @@ const NO_FOCUS_REFETCH: SWRConfiguration = { revalidateOnFocus: false };
 // ---- Fleet-wide queries -------------------------------------------------
 export const useHosts = () =>
 	useSWR<HostOverviewItem[]>("hosts", () => getAPI<HostOverviewItem[]>("/api/hosts"), POLL_30);
+
+export const useDeletedHosts = () =>
+	useSWR<DeletedHostItem[]>(
+		"deleted-hosts",
+		() => getAPI<DeletedHostItem[]>("/api/hosts/deleted"),
+		KEEP_PREV,
+	);
 
 export const useAlerts = () =>
 	useSWR<AlertItem[]>("alerts", () => getAPI<AlertItem[]>("/api/alerts"), POLL_30);

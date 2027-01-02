@@ -11,6 +11,7 @@ import {
 	patchAPI,
 	postAPI,
 	putAPI,
+	registerHostAPI,
 } from "./api";
 
 // Minimal fetch stub — records every call and returns a configurable Response.
@@ -156,6 +157,24 @@ describe("deleteHostAPI", () => {
 		nextResponse = () => new Response("forbidden", { status: 403 });
 		await expect(deleteHostAPI("host", "host")).rejects.toMatchObject({ status: 403 });
 		expect(calls).toHaveLength(1);
+	});
+});
+
+describe("registerHostAPI", () => {
+	test("uses browser management headers and exact host_id confirmation", async () => {
+		nextResponse = () => Response.json({ ok: true });
+		await expect(registerHostAPI("jp5.nocoo.cloud")).resolves.toEqual({ ok: true });
+		expect(calls[0]).toEqual({
+			url: "/api/hosts/jp5.nocoo.cloud/register",
+			init: {
+				method: "POST",
+				headers: { "Content-Type": "application/json", "X-Bat-Management": "1" },
+				body: JSON.stringify({ confirm_host_id: "jp5.nocoo.cloud" }),
+				credentials: "same-origin",
+				cache: "no-store",
+				redirect: "error",
+			},
+		});
 	});
 });
 

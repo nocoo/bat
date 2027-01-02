@@ -86,9 +86,10 @@ export function HostDeleteDialog({ host, routeId }: { host: HostOverviewItem; ro
 						bindings to other hosts. Shared tags and the immutable security audit are retained.
 					</p>
 					<p className="text-basalt-muted-foreground">
-						Uploads remain blocked until an administrator explicitly re-registers this exact host ID
-						through the browser API. Re-registration only clears the block; the next probe upload
-						creates a fresh host. Deleted history and old grants are never restored.
+						Uploads remain blocked until you re-enable this host ID from Blocked Host IDs on the
+						Hosts page (or via the browser registration API). Re-enabling only clears the block; the
+						next probe upload creates a fresh host. Deleted history and old grants are never
+						restored.
 					</p>
 					{confirming && (
 						<div className="space-y-basalt-space-lg">

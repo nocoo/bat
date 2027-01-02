@@ -31,6 +31,7 @@ import {
 	useAlerts,
 	useAllAllowedPorts,
 	useAllowedPorts,
+	useDeletedHosts,
 	useEvents,
 	useHostDetail,
 	useHostMetrics,
@@ -73,6 +74,15 @@ describe("query hooks — keys, configs, and fetcher routes", () => {
 		expect(c.config).toMatchObject({ refreshInterval: 30_000, keepPreviousData: true });
 		await c.fetcher?.();
 		expect(getAPIMock).toHaveBeenCalledWith("/api/hosts");
+	});
+
+	test("useDeletedHosts → key 'deleted-hosts', fetches /api/hosts/deleted", async () => {
+		renderHook(() => useDeletedHosts());
+		const c = lastCall();
+		expect(c.key).toBe("deleted-hosts");
+		expect(c.config).toMatchObject({ keepPreviousData: true });
+		await c.fetcher?.();
+		expect(getAPIMock).toHaveBeenCalledWith("/api/hosts/deleted");
 	});
 
 	test("useAlerts → key 'alerts', polls every 30s", async () => {

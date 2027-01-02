@@ -26,6 +26,7 @@ export function useDeleteHost(hostId: string, routeId: string) {
 				(key) =>
 					typeof key === "string" &&
 					(key === "alerts" ||
+						key === "deleted-hosts" ||
 						key === "host-tags" ||
 						key === "all-allowed-ports" ||
 						key === "webhooks" ||

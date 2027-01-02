@@ -6,6 +6,7 @@ export {
 	useAlerts,
 	useAllAllowedPorts,
 	useAllowedPorts,
+	useDeletedHosts,
 	useEvents,
 	useHostDetail,
 	useHostMetrics,
@@ -26,3 +27,4 @@ export {
 export { useDeleteHost } from "./use-delete-host";
 export { useDeleteWorkstation } from "./use-delete-workstation";
 export { useIsMobile } from "./use-mobile";
+export { useRegisterHost } from "./use-register-host";

@@ -14,6 +14,7 @@ import { AlertTriangle, LayoutGrid, Server, Table2 } from "@nocoo/basalt/icons";
 import { useCallback, useMemo, useState } from "react";
 import { Link } from "react-router";
 
+import { DeletedHostsCard } from "@/components/deleted-hosts-card";
 import { FleetCostTotal } from "@/components/host/fleet-cost-total";
 import { HostCardGrid } from "@/components/host/host-card-grid";
 import { HostTable } from "@/components/host/host-table";
@@ -24,7 +25,7 @@ import {
 } from "@/components/layout/page-skeleton";
 import { PageSummary, type ReadingItem } from "@/components/layout/reading";
 import { TagFilterBar } from "@/components/tag-filter-bar";
-import { useHosts, useHostTags, useTags } from "@/hooks";
+import { useDeletedHosts, useHosts, useHostTags, useTags } from "@/hooks";
 import { type HostsView, isHostsView, loadHostsView, saveHostsView } from "@/lib/host-view";
 import { chart } from "@/lib/palette";
 
@@ -141,6 +142,7 @@ function HostsViewSwitch({
 
 export function HostsPage() {
 	const { data: hosts, error, isLoading } = useHosts();
+	const { data: deletedHosts } = useDeletedHosts();
 	const { data: hostTagsMap } = useHostTags();
 	const { data: allTags } = useTags();
 	const [selectedTagIds, setSelectedTagIds] = useState<number[]>([]);
@@ -194,7 +196,10 @@ export function HostsPage() {
 	) : error && !hosts ? (
 		<HostsError message={error.message} />
 	) : !hosts || hosts.length === 0 ? (
-		<HostsEmpty />
+		<div className="space-y-basalt-layout">
+			<HostsEmpty />
+			{deletedHosts && deletedHosts.length > 0 && <DeletedHostsCard deletedHosts={deletedHosts} />}
+		</div>
 	) : (
 		<div className="space-y-basalt-layout">
 			<PageHeader
@@ -269,6 +274,8 @@ export function HostsPage() {
 					<HostTable hosts={filteredHosts} tagsFor={(hostId) => hostTagsMap?.[hostId]} now={now} />
 				</LayerCard>
 			)}
+
+			{deletedHosts && deletedHosts.length > 0 && <DeletedHostsCard deletedHosts={deletedHosts} />}
 		</div>
 	);
 }
