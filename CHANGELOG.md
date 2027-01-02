@@ -1,5 +1,21 @@
 # Changelog
 
+## v4.2.7
+
+### Added
+
+- Allow re-enabling deleted host ids
+- Thorough host cleanup and contract crud
+- Add contract crud and deleted host types
+
+### Changed
+
+- Bump ws override from ^8.23.0 to ^8.23.4 (#762)
+- Bump vite from 8.4.5 to 8.4.6 (#760)
+- Bump @cfworker/json-schema from 4.1.9 to 4.5.0 (#759)
+- Bump @vitejs/plugin-react from 6.3.1 to 6.4.0 (#756)
+- Bump cf from 1.1.0 to 1.4.0 (#754)
+
 ## v4.2.6
 
 ### Changed
