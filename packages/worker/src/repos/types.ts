@@ -25,6 +25,7 @@ import type {
 	CliTokenRow,
 	CliTokenScope,
 	ContractFields,
+	DeletedHostItem,
 	EventRow,
 	HostTag,
 	MetricsDataPoint,
@@ -51,6 +52,7 @@ import type { WorkstationsRepository } from "./workstations.js";
  */
 export interface HostsRepository {
 	isDeleted(hostId: string): Promise<boolean>;
+	listDeletedHosts(): Promise<DeletedHostItem[]>;
 	deleteHost(hostId: string, nowSeconds: number): Promise<void>;
 	registerHost(hostId: string): Promise<boolean>;
 	/** SELECT 1 — used by `/api/live` to confirm the binding is reachable. */

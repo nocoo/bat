@@ -327,6 +327,25 @@ export const CONNECT_SCHEMAS: Record<string, Schema> = {
 	Description: object({ description: { type: ["string", "null"], maxLength: 200 } }, [
 		"description",
 	]),
+	ContractReplace: object({
+		cost_amount_cny: { type: ["number", "null"], minimum: 0 },
+		paid_at: { type: ["string", "null"], pattern: "^\\d{4}-\\d{2}-\\d{2}$" },
+		renews_at: { type: ["string", "null"], pattern: "^\\d{4}-\\d{2}-\\d{2}$" },
+		bandwidth_mbps: { type: ["integer", "null"], minimum: 1, maximum: 1_000_000 },
+		traffic_quota_gb: { type: ["integer", "null"], minimum: 1, maximum: 1_000_000 },
+		traffic_reset_day: { type: ["integer", "null"], minimum: 1, maximum: 31 },
+	}),
+	ContractPatch: {
+		...object({
+			cost_amount_cny: { type: ["number", "null"], minimum: 0 },
+			paid_at: { type: ["string", "null"], pattern: "^\\d{4}-\\d{2}-\\d{2}$" },
+			renews_at: { type: ["string", "null"], pattern: "^\\d{4}-\\d{2}-\\d{2}$" },
+			bandwidth_mbps: { type: ["integer", "null"], minimum: 1, maximum: 1_000_000 },
+			traffic_quota_gb: { type: ["integer", "null"], minimum: 1, maximum: 1_000_000 },
+			traffic_reset_day: { type: ["integer", "null"], minimum: 1, maximum: 31 },
+		}),
+		minProperties: 1,
+	},
 	Port: object(
 		{
 			port: { type: "integer", minimum: 1, maximum: 65535 },
@@ -521,6 +540,8 @@ for (const name of [
 	"TagUpdate",
 	"TagAssignment",
 	"Description",
+	"ContractReplace",
+	"ContractPatch",
 	"Port",
 	"Binding",
 	"Webhook",
@@ -553,6 +574,9 @@ const responseTypes: Record<string, string> = {
 	"workstation.metrics": "WorkstationMetricPoint",
 	"workstation.connectivity": "WorkstationConnectivity",
 	"server.get": "HostDetailItem",
+	"server.contract.get": "HostContract",
+	"server.contract.replace": "HostContract",
+	"server.contract.update": "HostContract",
 	"metrics.list": "MetricsQueryResponse",
 	"tier2.get": "Tier2Snapshot",
 	"alerts.list": "AlertItem",

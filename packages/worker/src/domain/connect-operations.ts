@@ -73,6 +73,33 @@ export const CONNECT_OPERATIONS: ConnectOperation[] = [
 		body: "Description",
 	},
 	{
+		id: "server.contract.get",
+		method: "GET",
+		path: `${server}/contract`,
+		summary: "Read this server's billing and network contract fields",
+	},
+	{
+		id: "server.contract.replace",
+		method: "PUT",
+		path: `${server}/contract`,
+		summary: "Replace this server's billing and network contract fields",
+		body: "ContractReplace",
+	},
+	{
+		id: "server.contract.update",
+		method: "PATCH",
+		path: `${server}/contract`,
+		summary: "Partially update this server's billing and network contract fields",
+		body: "ContractPatch",
+	},
+	{
+		id: "server.contract.delete",
+		method: "DELETE",
+		path: `${server}/contract`,
+		summary: "Clear all billing and network contract fields for this server",
+		dangerous: true,
+	},
+	{
 		id: "metrics.list",
 		method: "GET",
 		path: `${server}/metrics`,

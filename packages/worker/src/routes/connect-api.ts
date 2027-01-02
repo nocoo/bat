@@ -57,6 +57,12 @@ import { validateEventPayload } from "./events-ingest.js";
 import { parseTags } from "./events-list.js";
 import { fleetStatusRoute } from "./fleet-status.js";
 import { agentsHeartbeatRoute } from "./heartbeat.js";
+import {
+	hostContractDeleteRoute,
+	hostContractGetRoute,
+	hostContractPatchRoute,
+	hostContractPutRoute,
+} from "./host-billing.js";
 import { hostDescriptionPatchRoute } from "./host-description.js";
 import { hostDetailRoute } from "./host-detail.js";
 import { hostsListRoute } from "./hosts.js";
@@ -322,6 +328,10 @@ const productHandlers: Record<string, ProductHandler> = {
 	},
 	"server.get": hostDetailRoute,
 	"server.description.update": hostDescriptionPatchRoute,
+	"server.contract.get": hostContractGetRoute,
+	"server.contract.replace": hostContractPutRoute,
+	"server.contract.update": hostContractPatchRoute,
+	"server.contract.delete": hostContractDeleteRoute,
 	"metrics.list": async (c) => {
 		const from = Number(c.req.query("from")),
 			to = Number(c.req.query("to"));

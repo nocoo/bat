@@ -78,6 +78,10 @@ test("browser host deletion blocks probes until deliberate registration", async 
 	expect(
 		(await fetch(`${BASE}/api/hosts/${hashHostId(hostId)}`, { headers: readHeaders() })).status,
 	).toBe(404);
+	const deletedList = (await (
+		await fetch(`${BASE}/api/hosts/deleted`, { headers: readHeaders() })
+	).json()) as { host_id: string; deleted_at: number }[];
+	expect(deletedList.some((entry) => entry.host_id === hostId)).toBe(true);
 	const hosts = (await (
 		await fetch(`${BASE}/api/hosts`, { headers: readHeaders() })
 	).json()) as HostOverviewItem[];
@@ -104,6 +108,10 @@ test("browser host deletion blocks probes until deliberate registration", async 
 			})
 		).status,
 	).toBe(200);
+	const deletedAfter = (await (
+		await fetch(`${BASE}/api/hosts/deleted`, { headers: readHeaders() })
+	).json()) as { host_id: string; deleted_at: number }[];
+	expect(deletedAfter.some((entry) => entry.host_id === hostId)).toBe(false);
 	expect(
 		(
 			await fetch(`${BASE}/api/identity`, {

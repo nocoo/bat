@@ -14,6 +14,11 @@ function isBrowserConfirmation(c: Context<AppEnv>): boolean {
 	);
 }
 
+export async function hostDeletedListRoute(c: Context<AppEnv>) {
+	c.header("Cache-Control", "no-store");
+	return c.json(await c.var.repos.hosts.listDeletedHosts());
+}
+
 export async function hostDeleteRoute(c: Context<AppEnv, "/api/hosts/:id">) {
 	if (!isBrowserConfirmation(c))
 		return c.json({ error: "A same-origin browser confirmation is required" }, 403);

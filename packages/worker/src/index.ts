@@ -65,10 +65,22 @@ import { eventsIngestRoute } from "./routes/events-ingest.js";
 import { eventsListRoute } from "./routes/events-list.js";
 import { fleetStatusRoute } from "./routes/fleet-status.js";
 import { agentsHeartbeatRoute } from "./routes/heartbeat.js";
-import { hostBillingPatchRoute } from "./routes/host-billing.js";
+import {
+	hostBillingDeleteRoute,
+	hostBillingGetRoute,
+	hostBillingPatchRoute,
+	hostContractDeleteRoute,
+	hostContractGetRoute,
+	hostContractPatchRoute,
+	hostContractPutRoute,
+} from "./routes/host-billing.js";
 import { hostDescriptionPatchRoute } from "./routes/host-description.js";
 import { hostDetailRoute } from "./routes/host-detail.js";
-import { hostDeleteRoute, hostRegisterRoute } from "./routes/host-lifecycle.js";
+import {
+	hostDeletedListRoute,
+	hostDeleteRoute,
+	hostRegisterRoute,
+} from "./routes/host-lifecycle.js";
 import { hostsListRoute } from "./routes/hosts.js";
 import { identityRoute } from "./routes/identity.js";
 import { ingestRoute } from "./routes/ingest.js";
@@ -223,6 +235,7 @@ app.post("/api/events", eventsIngestRoute);
 // Read routes (dashboard → worker)
 app.get("/api/setup", setupRoute);
 app.get("/api/hosts", hostsListRoute);
+app.get("/api/hosts/deleted", hostDeletedListRoute);
 app.get("/api/hosts/:id/metrics", hostMetricsRoute);
 app.get("/api/hosts/:id/tier2", hostTier2Route);
 app.delete("/api/hosts/:id/tags/:tagId", hostTagsRemoveRoute);
@@ -233,7 +246,13 @@ app.delete("/api/hosts/:id/allowed-ports/:port", hostAllowedPortsRemoveRoute);
 app.get("/api/hosts/:id/allowed-ports", hostAllowedPortsListRoute);
 app.post("/api/hosts/:id/allowed-ports", hostAllowedPortsAddRoute);
 app.patch("/api/hosts/:id/description", hostDescriptionPatchRoute);
+app.get("/api/hosts/:id/billing", hostBillingGetRoute);
 app.patch("/api/hosts/:id/billing", hostBillingPatchRoute);
+app.delete("/api/hosts/:id/billing", hostBillingDeleteRoute);
+app.get("/api/hosts/:id/contract", hostContractGetRoute);
+app.put("/api/hosts/:id/contract", hostContractPutRoute);
+app.patch("/api/hosts/:id/contract", hostContractPatchRoute);
+app.delete("/api/hosts/:id/contract", hostContractDeleteRoute);
 app.get("/api/hosts/:id", hostDetailRoute);
 app.delete("/api/hosts/:id", hostDeleteRoute);
 app.post("/api/hosts/:id/register", hostRegisterRoute);

@@ -438,6 +438,9 @@ export function createMockD1(connectVersion: 28 | 29 = 29): D1Database {
 	}
 	db.exec(readFileSync(resolve(__dirname, "../../migrations/0039_slim_storage.sql"), "utf-8"));
 	db.exec(readFileSync(resolve(__dirname, "../../migrations/0040_host_hid_index.sql"), "utf-8"));
+	db.exec(
+		readFileSync(resolve(__dirname, "../../migrations/0041_connect_contract_trigger.sql"), "utf-8"),
+	);
 	return {
 		prepare(sql: string): D1PreparedStatement {
 			return new MockD1PreparedStatement(db, sql);

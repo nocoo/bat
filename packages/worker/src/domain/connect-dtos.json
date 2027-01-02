@@ -926,6 +926,37 @@
 	"HealthStatus": {
 		"enum": ["healthy", "degraded", "critical", "empty"]
 	},
+	"HostContract": {
+		"type": "object",
+		"properties": {
+			"cost_amount_cny": {
+				"type": ["number", "null"]
+			},
+			"paid_at": {
+				"type": ["string", "null"]
+			},
+			"renews_at": {
+				"type": ["string", "null"]
+			},
+			"bandwidth_mbps": {
+				"type": ["integer", "null"]
+			},
+			"traffic_quota_gb": {
+				"type": ["integer", "null"]
+			},
+			"traffic_reset_day": {
+				"type": ["integer", "null"]
+			}
+		},
+		"required": [
+			"cost_amount_cny",
+			"paid_at",
+			"renews_at",
+			"bandwidth_mbps",
+			"traffic_quota_gb",
+			"traffic_reset_day"
+		]
+	},
 	"HostDetailItem": {
 		"type": "object",
 		"properties": {
@@ -1051,6 +1082,24 @@
 			},
 			"description": {
 				"type": ["string", "null"]
+			},
+			"cost_amount_cny": {
+				"type": ["number", "null"]
+			},
+			"paid_at": {
+				"type": ["string", "null"]
+			},
+			"renews_at": {
+				"type": ["string", "null"]
+			},
+			"bandwidth_mbps": {
+				"type": ["integer", "null"]
+			},
+			"traffic_quota_gb": {
+				"type": ["integer", "null"]
+			},
+			"traffic_reset_day": {
+				"type": ["integer", "null"]
 			},
 			"swap_total_bytes": {
 				"type": ["number", "null"]
@@ -1283,6 +1332,27 @@
 						"type": "null"
 					}
 				]
+			},
+			"description": {
+				"type": ["string", "null"]
+			},
+			"cost_amount_cny": {
+				"type": ["number", "null"]
+			},
+			"paid_at": {
+				"type": ["string", "null"]
+			},
+			"renews_at": {
+				"type": ["string", "null"]
+			},
+			"bandwidth_mbps": {
+				"type": ["integer", "null"]
+			},
+			"traffic_quota_gb": {
+				"type": ["integer", "null"]
+			},
+			"traffic_reset_day": {
+				"type": ["integer", "null"]
 			}
 		},
 		"required": [

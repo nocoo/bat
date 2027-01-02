@@ -186,6 +186,7 @@ export class D1ConnectProductsRepository implements ConnectProductsRepository {
 				updateInventory: (id, fields) => base.hosts.updateInventory(bound(id), fields),
 				updateTier2Inventory: (id, fields) => base.hosts.updateTier2Inventory(bound(id), fields),
 				updateDescription: (id, value) => base.hosts.updateDescription(bound(id), value),
+				updateBilling: (id, fields) => base.hosts.updateBilling(bound(id), fields),
 				ensureExists: (id, name, now) => base.hosts.ensureExists(bound(id), name, now),
 				touchLastSeen: (id, now) => base.hosts.touchLastSeen(bound(id), now),
 			}),

@@ -194,6 +194,16 @@ describe("Connect writes and retry semantics", () => {
 			return (result as { data: { id: string | number } }).data;
 		}
 		await mutate("server.description.update", { description: "Connected" });
+		await mutate("server.contract.replace", {
+			cost_amount_cny: 365,
+			paid_at: "2026-01-01",
+			renews_at: "2027-01-01",
+			bandwidth_mbps: 1000,
+			traffic_quota_gb: 500,
+			traffic_reset_day: 1,
+		});
+		await mutate("server.contract.update", { bandwidth_mbps: 2500 });
+		await mutate("server.contract.delete");
 		await mutate("identity.update", {
 			host_id: SERVER_A,
 			hostname: "Alpha",

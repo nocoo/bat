@@ -191,6 +191,15 @@ describe("Connect real HTTP / D1 / Durable Object", () => {
 		});
 		await mutation("events.create", { title: "HTTP event", body: { test: true } });
 		await mutation("server.description.update", { description: "HTTP checked" });
+		await mutation("server.contract.replace", {
+			cost_amount_cny: 365,
+			paid_at: "2026-01-01",
+			renews_at: "2027-01-01",
+			bandwidth_mbps: 1000,
+			traffic_quota_gb: 500,
+			traffic_reset_day: 1,
+		});
+		await mutation("server.contract.update", { bandwidth_mbps: 2500 });
 		const tagId = String((await mutation("tags.create", { name: "E2E Connect", color: 1 })).id);
 		await mutation("tags.update", { name: "E2E Connect renamed" }, { id: tagId });
 		await mutation("hostTags.add", { tag_id: Number(tagId) });
@@ -225,6 +234,7 @@ describe("Connect real HTTP / D1 / Durable Object", () => {
 			"contract.get",
 			"servers.list",
 			"server.get",
+			"server.contract.get",
 			"metrics.list",
 			"tier2.get",
 			"alerts.list",
@@ -276,6 +286,7 @@ describe("Connect real HTTP / D1 / Durable Object", () => {
 		await mutation("ports.delete", undefined, { port: "8443" });
 		await mutation("hostTags.delete", undefined, { tagId });
 		await mutation("tags.delete", undefined, { id: tagId });
+		await mutation("server.contract.delete");
 
 		const renamed = await patch(
 			`/api/connect/servers/${SERVER}/tokens/${writeToken.id}`,

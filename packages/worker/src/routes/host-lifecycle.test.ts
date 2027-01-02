@@ -6,7 +6,7 @@ import { Hono } from "hono";
 import { createD1Repositories } from "../adapters/d1/factory.js";
 import { createMockD1 } from "../test-helpers/mock-d1.js";
 import type { AppEnv } from "../types.js";
-import { hostDeleteRoute, hostRegisterRoute } from "./host-lifecycle.js";
+import { hostDeletedListRoute, hostDeleteRoute, hostRegisterRoute } from "./host-lifecycle.js";
 import { identityRoute } from "./identity.js";
 import { ingestRoute } from "./ingest.js";
 import { tier2IngestRoute } from "./tier2-ingest.js";
@@ -30,6 +30,7 @@ describe("host deletion and deliberate re-registration", () => {
 			context.set("accessAuthenticated", context.req.header("Test-Access") !== "no");
 			await next();
 		});
+		app.get("/api/hosts/deleted", hostDeletedListRoute);
 		app.delete("/api/hosts/:id", hostDeleteRoute);
 		app.post("/api/hosts/:id/register", hostRegisterRoute);
 		app.post("/api/identity", identityRoute);
@@ -108,6 +109,9 @@ describe("host deletion and deliberate re-registration", () => {
 			INSERT INTO connect_server_grants(server_id, principal) VALUES ('${HOST}', 'owner');
 			INSERT INTO connect_requests(token_id, server_id, key_hash, fingerprint, request_id, state, created_at) VALUES ('key', '${HOST}', 'hash', 'fp', 'req', 'complete', 1);
 			INSERT INTO connect_audit(id, request_id, server_id, actor, operation, status, created_at) VALUES ('audit', 'req', '${HOST}', 'owner', 'get', 200, 1);
+			INSERT INTO workstations(id, owner, installation_id, name, created_at, token_hash, token_prefix) VALUES ('ws-1', 'owner', 'inst-1', 'ws', 1, 'th', 'tp');
+			INSERT INTO workstation_reports(workstation_id, report_id, body_hash, received_at, started_at, finished_at, mem_used_pct, mem_total_bytes, mem_available_bytes, uptime_seconds) VALUES ('ws-1', 'rep-1', 'bh', 1, 1, 1, 10, 100, 90, 1);
+			INSERT INTO workstation_connectivity(workstation_id, report_id, received_at, server_id, address, family, sent, received, rtts, status) VALUES ('ws-1', 'rep-1', 1, '${HOST}', '1.1.1.1', 4, 3, 3, '[1,2,3]', 'reachable'), ('ws-1', 'rep-1', 1, 'other-host', '8.8.8.8', 4, 3, 3, '[1,2,3]', 'reachable');
 		`);
 		const result = await request(`/api/hosts/${hashHostId(HOST)}`, "DELETE");
 		expect(result.status).toBe(200);
@@ -150,6 +154,12 @@ describe("host deletion and deliberate re-registration", () => {
 		expect((await db.prepare("SELECT server_id FROM connect_token_servers").all()).results).toEqual(
 			[{ server_id: "other-host" }],
 		);
+		expect(
+			(await db.prepare("SELECT server_id FROM workstation_connectivity").all()).results,
+		).toEqual([{ server_id: "other-host" }]);
+		const deletedList = await app.request(`${ORIGIN}/api/hosts/deleted`);
+		expect(deletedList.status).toBe(200);
+		expect(await deletedList.json()).toEqual([{ host_id: HOST, deleted_at: expect.any(Number) }]);
 		expect(await db.prepare("SELECT version FROM connect_tokens").first("version")).toBe(2);
 		expect(await db.prepare("SELECT 1 FROM connect_audit").first()).not.toBeNull();
 		expect(await db.prepare("PRAGMA foreign_key_check").all()).toMatchObject({ results: [] });

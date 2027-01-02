@@ -71,6 +71,21 @@ describe("isWriteRequest — settings", () => {
 	});
 });
 
+describe("isWriteRequest — host billing & contract", () => {
+	test.each([
+		["GET", "/api/hosts/h-1/billing", false],
+		["PATCH", "/api/hosts/h-1/billing", true],
+		["DELETE", "/api/hosts/h-1/billing", true],
+		["GET", "/api/hosts/h-1/contract", false],
+		["PUT", "/api/hosts/h-1/contract", true],
+		["PATCH", "/api/hosts/h-1/contract", true],
+		["DELETE", "/api/hosts/h-1/contract", true],
+		["GET", "/api/hosts/deleted", false],
+	])("%s %s → %p", (method, path, expected) => {
+		expect(isWriteRequest(method, path)).toBe(expected);
+	});
+});
+
 describe("isWriteRequest — other GET routes are reads", () => {
 	test.each([
 		["GET", "/api/hosts"],

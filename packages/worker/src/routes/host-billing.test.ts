@@ -7,7 +7,15 @@ import { Hono } from "hono";
 import { createD1Repositories } from "../adapters/d1/factory";
 import { createMockD1 } from "../test-helpers/mock-d1";
 import type { AppEnv } from "../types";
-import { hostBillingPatchRoute } from "./host-billing";
+import {
+	hostBillingDeleteRoute,
+	hostBillingGetRoute,
+	hostBillingPatchRoute,
+	hostContractDeleteRoute,
+	hostContractGetRoute,
+	hostContractPatchRoute,
+	hostContractPutRoute,
+} from "./host-billing";
 import { hostDetailRoute } from "./host-detail";
 import { hostsListRoute } from "./hosts";
 
@@ -18,7 +26,13 @@ function createApp(db: D1Database) {
 		c.set("repos", createD1Repositories(db));
 		return next();
 	});
+	app.get("/api/hosts/:id/billing", hostBillingGetRoute);
 	app.patch("/api/hosts/:id/billing", hostBillingPatchRoute);
+	app.delete("/api/hosts/:id/billing", hostBillingDeleteRoute);
+	app.get("/api/hosts/:id/contract", hostContractGetRoute);
+	app.put("/api/hosts/:id/contract", hostContractPutRoute);
+	app.patch("/api/hosts/:id/contract", hostContractPatchRoute);
+	app.delete("/api/hosts/:id/contract", hostContractDeleteRoute);
 	app.get("/api/hosts/:id", hostDetailRoute);
 	app.get("/api/hosts", hostsListRoute);
 	return app;
@@ -289,5 +303,173 @@ describe("PATCH /api/hosts/:id/billing", () => {
 			renews_at: "2027-01-01",
 		});
 		expect(res.status).toBe(403);
+	});
+});
+
+describe("contract & billing CRUD (/billing and /contract)", () => {
+	let db: D1Database;
+	let app: Hono<AppEnv>;
+
+	beforeEach(async () => {
+		db = createMockD1();
+		app = createApp(db);
+		await insertHost(db, "host-001");
+	});
+
+	test("GET /billing and GET /contract read empty and populated fields", async () => {
+		const initial = await app.request("http://localhost/api/hosts/host-001/contract");
+		expect(initial.status).toBe(200);
+		expect(await initial.json()).toEqual({
+			cost_amount_cny: null,
+			paid_at: null,
+			renews_at: null,
+			bandwidth_mbps: null,
+			traffic_quota_gb: null,
+			traffic_reset_day: null,
+		});
+
+		await patch(app, "host-001", {
+			cost_amount_cny: 200,
+			paid_at: "2026-01-01",
+			renews_at: "2027-01-01",
+			bandwidth_mbps: 1000,
+		});
+
+		const readBilling = await app.request(
+			`http://localhost/api/hosts/${hashHostId("host-001")}/billing`,
+		);
+		expect(readBilling.status).toBe(200);
+		expect(await readBilling.json()).toEqual({
+			cost_amount_cny: 200,
+			paid_at: "2026-01-01",
+			renews_at: "2027-01-01",
+			bandwidth_mbps: 1000,
+			traffic_quota_gb: null,
+			traffic_reset_day: null,
+		});
+	});
+
+	test("PUT /contract replaces all fields and PATCH /contract updates partially", async () => {
+		const putRes = await app.request("http://localhost/api/hosts/host-001/contract", {
+			method: "PUT",
+			headers: { "Content-Type": "application/json" },
+			body: JSON.stringify({
+				cost_amount_cny: 365,
+				paid_at: "2026-01-01",
+				renews_at: "2027-01-01",
+				bandwidth_mbps: 500,
+				traffic_quota_gb: 1000,
+				traffic_reset_day: 1,
+			}),
+		});
+		expect(putRes.status).toBe(200);
+		expect(await putRes.json()).toEqual({
+			cost_amount_cny: 365,
+			paid_at: "2026-01-01",
+			renews_at: "2027-01-01",
+			bandwidth_mbps: 500,
+			traffic_quota_gb: 1000,
+			traffic_reset_day: 1,
+		});
+
+		const patchRes = await app.request("http://localhost/api/hosts/host-001/contract", {
+			method: "PATCH",
+			headers: { "Content-Type": "application/json" },
+			body: JSON.stringify({ bandwidth_mbps: 2500, cost_amount_cny: 400 }),
+		});
+		expect(patchRes.status).toBe(200);
+		expect(await patchRes.json()).toEqual({
+			cost_amount_cny: 400,
+			paid_at: "2026-01-01",
+			renews_at: "2027-01-01",
+			bandwidth_mbps: 2500,
+			traffic_quota_gb: 1000,
+			traffic_reset_day: 1,
+		});
+
+		const delRes = await app.request("http://localhost/api/hosts/host-001/contract", {
+			method: "DELETE",
+		});
+		expect(delRes.status).toBe(204);
+
+		const afterDel = await app.request("http://localhost/api/hosts/host-001/contract");
+		expect(await afterDel.json()).toEqual({
+			cost_amount_cny: null,
+			paid_at: null,
+			renews_at: null,
+			bandwidth_mbps: null,
+			traffic_quota_gb: null,
+			traffic_reset_day: null,
+		});
+	});
+
+	test("DELETE /billing clears all contract and billing fields and rejects invalid PUT/PATCH", async () => {
+		await app.request("http://localhost/api/hosts/host-001/contract", {
+			method: "PUT",
+			headers: { "Content-Type": "application/json" },
+			body: JSON.stringify({ bandwidth_mbps: 1000 }),
+		});
+		expect(
+			(
+				await app.request("http://localhost/api/hosts/host-001/billing", {
+					method: "DELETE",
+				})
+			).status,
+		).toBe(204);
+		expect(await (await app.request("http://localhost/api/hosts/host-001/billing")).json()).toEqual(
+			{
+				cost_amount_cny: null,
+				paid_at: null,
+				renews_at: null,
+				bandwidth_mbps: null,
+				traffic_quota_gb: null,
+				traffic_reset_day: null,
+			},
+		);
+
+		expect(
+			(
+				await app.request("http://localhost/api/hosts/host-001/contract", {
+					method: "PATCH",
+					headers: { "Content-Type": "application/json" },
+					body: JSON.stringify({}),
+				})
+			).status,
+		).toBe(400);
+		expect(
+			(
+				await app.request("http://localhost/api/hosts/host-001/contract", {
+					method: "PUT",
+					headers: { "Content-Type": "application/json" },
+					body: JSON.stringify({ unknown_field: 1 }),
+				})
+			).status,
+		).toBe(400);
+		expect((await app.request("http://localhost/api/hosts/missing/contract")).status).toBe(404);
+		expect(
+			(
+				await app.request("http://localhost/api/hosts/missing/contract", {
+					method: "PUT",
+					headers: { "Content-Type": "application/json" },
+					body: JSON.stringify({ bandwidth_mbps: 100 }),
+				})
+			).status,
+		).toBe(404);
+		expect(
+			(
+				await app.request("http://localhost/api/hosts/missing/contract", {
+					method: "PATCH",
+					headers: { "Content-Type": "application/json" },
+					body: JSON.stringify({ bandwidth_mbps: 100 }),
+				})
+			).status,
+		).toBe(404);
+		expect(
+			(
+				await app.request("http://localhost/api/hosts/missing/contract", {
+					method: "DELETE",
+				})
+			).status,
+		).toBe(404);
 	});
 });

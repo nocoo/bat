@@ -3,7 +3,12 @@
 // `lib/resolve-host.ts`. Pure status / sparkline derivation stays in
 // the routes (which still own the wire-DTO shape) or in `services/`.
 
-import { type BillingFields, type ContractFields, hashHostId } from "@bat/shared";
+import {
+	type BillingFields,
+	type ContractFields,
+	type DeletedHostItem,
+	hashHostId,
+} from "@bat/shared";
 
 import { publicAddressLiteral, resolvePublicAddresses } from "../../lib/public-address.js";
 import type {
@@ -42,6 +47,15 @@ export class D1HostsRepository implements HostsRepository {
 		);
 	}
 
+	async listDeletedHosts(): Promise<DeletedHostItem[]> {
+		const result = await this.db
+			.prepare(
+				"SELECT host_id, deleted_at FROM deleted_hosts ORDER BY deleted_at DESC, host_id ASC",
+			)
+			.all<DeletedHostItem>();
+		return result.results;
+	}
+
 	async deleteHost(hostId: string, nowSeconds: number): Promise<void> {
 		await this.db.batch([
 			this.db
@@ -67,6 +81,7 @@ export class D1HostsRepository implements HostsRepository {
 				"agents",
 				"assets",
 			].map((table) => this.db.prepare(`DELETE FROM ${table} WHERE host_id = ?`).bind(hostId)),
+			this.db.prepare("DELETE FROM workstation_connectivity WHERE server_id = ?").bind(hostId),
 			this.db.prepare("DELETE FROM connect_requests WHERE server_id = ?").bind(hostId),
 			this.db.prepare("DELETE FROM hosts WHERE host_id = ?").bind(hostId),
 		]);

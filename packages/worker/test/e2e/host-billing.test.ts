@@ -190,4 +190,70 @@ describe("L2: host billing", () => {
 		);
 		expect(res.status).toBe(403);
 	});
+
+	test("CRUD /api/hosts/:id/contract and GET/DELETE /api/hosts/:id/billing", async () => {
+		await registerHost();
+		const hid = hashHostId(HID);
+
+		const putRes = await fetch(`${BASE}/api/hosts/${hid}/contract`, {
+			method: "PUT",
+			headers: writeHeaders(),
+			body: JSON.stringify({
+				cost_amount_cny: 365,
+				paid_at: "2026-01-01",
+				renews_at: "2027-01-01",
+				bandwidth_mbps: 1000,
+				traffic_quota_gb: 500,
+				traffic_reset_day: 1,
+			}),
+		});
+		expect(putRes.status).toBe(200);
+		expect(await putRes.json()).toEqual({
+			cost_amount_cny: 365,
+			paid_at: "2026-01-01",
+			renews_at: "2027-01-01",
+			bandwidth_mbps: 1000,
+			traffic_quota_gb: 500,
+			traffic_reset_day: 1,
+		});
+
+		const patchRes = await fetch(`${BASE}/api/hosts/${hid}/contract`, {
+			method: "PATCH",
+			headers: writeHeaders(),
+			body: JSON.stringify({ bandwidth_mbps: 2500 }),
+		});
+		expect(patchRes.status).toBe(200);
+		expect(await patchRes.json()).toEqual({
+			cost_amount_cny: 365,
+			paid_at: "2026-01-01",
+			renews_at: "2027-01-01",
+			bandwidth_mbps: 2500,
+			traffic_quota_gb: 500,
+			traffic_reset_day: 1,
+		});
+
+		const getContractRes = await fetch(`${BASE}/api/hosts/${hid}/contract`, {
+			headers: readHeaders(),
+		});
+		expect(getContractRes.status).toBe(200);
+		expect(await getContractRes.json()).toMatchObject({ bandwidth_mbps: 2500 });
+
+		const getBillingRes = await fetch(`${BASE}/api/hosts/${hid}/billing`, {
+			headers: readHeaders(),
+		});
+		expect(getBillingRes.status).toBe(200);
+		expect(await getBillingRes.json()).toMatchObject({ cost_amount_cny: 365 });
+
+		const delContractRes = await fetch(`${BASE}/api/hosts/${hid}/contract`, {
+			method: "DELETE",
+			headers: writeHeaders(),
+		});
+		expect(delContractRes.status).toBe(204);
+
+		const delBillingRes = await fetch(`${BASE}/api/hosts/${hid}/billing`, {
+			method: "DELETE",
+			headers: writeHeaders(),
+		});
+		expect(delBillingRes.status).toBe(204);
+	});
 });
