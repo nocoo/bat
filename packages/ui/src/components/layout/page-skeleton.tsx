@@ -50,7 +50,7 @@ function SummaryCell() {
 export function SkeletonSummary({ cells = 5 }: { cells?: number }) {
 	return (
 		<LayerCard padding="none">
-			<div className="grid grid-cols-2 divide-basalt-border sm:grid-cols-3 lg:grid-cols-5 lg:divide-x">
+			<div className="grid min-w-0 grid-cols-2 divide-basalt-border sm:grid-cols-3 lg:grid-cols-5 lg:divide-x">
 				{Array.from({ length: cells }, (_, index) => (
 					<SummaryCell key={`summary-skeleton-${index.toString()}`} />
 				))}
@@ -65,12 +65,12 @@ export function SkeletonHeaderCard({ readings = 4 }: { readings?: number }) {
 		<LayerCard padding="none">
 			<div className="flex items-center gap-basalt-space-lg px-basalt-card py-basalt-card">
 				<Skeleton className="size-9 shrink-0 rounded-basalt-md" />
-				<div className="space-y-basalt-space-sm">
-					<Skeleton className="h-7 w-56" />
-					<Skeleton className="h-3.5 w-80" />
+				<div className="min-w-0 flex-1 space-y-basalt-space-sm">
+					<Skeleton className="h-7 w-56 max-w-full" />
+					<Skeleton className="h-3.5 w-80 max-w-full" />
 				</div>
 			</div>
-			<div className="grid grid-cols-2 divide-basalt-border border-t border-basalt-border sm:grid-cols-3 lg:grid-cols-[minmax(17rem,1.15fr)_repeat(4,minmax(0,1fr))] min-[90rem]:grid-cols-[minmax(26rem,1.15fr)_repeat(4,minmax(0,1fr))] lg:divide-x">
+			<div className="grid min-w-0 grid-cols-2 divide-basalt-border border-t border-basalt-border sm:grid-cols-3 lg:grid-cols-[minmax(17rem,1.15fr)_repeat(4,minmax(0,1fr))] min-[90rem]:grid-cols-[minmax(26rem,1.15fr)_repeat(4,minmax(0,1fr))] lg:divide-x">
 				<div className="col-span-2 min-w-0 space-y-basalt-space-sm border-b border-basalt-border px-basalt-card py-basalt-card sm:col-span-3 lg:col-span-1 lg:border-b-0">
 					<Line size="sm" width="w-20" />
 					<Line size="xl" width="w-28" />
@@ -130,7 +130,7 @@ export function SkeletonTable({
 /** Card grid skeleton mirroring HostCardGrid / WorkstationCardGrid anatomy. */
 export function SkeletonCardGrid({ cards = 6, bars = 4 }: { cards?: number; bars?: 3 | 4 }) {
 	return (
-		<div className="grid auto-rows-fr grid-cols-1 items-stretch gap-basalt-layout md:grid-cols-2 2xl:grid-cols-3">
+		<div className="grid min-w-0 auto-rows-fr grid-cols-1 items-stretch gap-basalt-layout md:grid-cols-2 2xl:grid-cols-3">
 			{Array.from({ length: cards }, (_, index) => (
 				<LayerCard key={`card-grid-skeleton-${index.toString()}`} className="h-full">
 					<div className="flex h-full flex-col gap-3">

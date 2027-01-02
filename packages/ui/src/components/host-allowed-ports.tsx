@@ -150,7 +150,7 @@ export function AllowedPortsPanel({ hostId, hashedHostId, hostAlerts }: AllowedP
 								Listening
 							</p>
 							{listening.publicUnallowed.length > 0 && (
-								<div className="grid gap-1">
+								<div className="grid min-w-0 grid-cols-1 gap-1">
 									{listening.publicUnallowed.map((p) => (
 										<div
 											key={`pu-${p.port}-${p.bind}-${p.protocol}`}
@@ -229,7 +229,7 @@ export function AllowedPortsPanel({ hostId, hashedHostId, hostAlerts }: AllowedP
 								</div>
 							)}
 							{listening.publicAllowed.length > 0 && (
-								<div className="grid gap-1">
+								<div className="grid min-w-0 grid-cols-1 gap-1">
 									{listening.publicAllowed.map((p) => (
 										<div
 											key={`pa-${p.port}-${p.bind}-${p.protocol}`}
@@ -251,7 +251,7 @@ export function AllowedPortsPanel({ hostId, hashedHostId, hostAlerts }: AllowedP
 								<Collapsible>
 									<CollapsibleTrigger>Local-only ({listening.local.length})</CollapsibleTrigger>
 									<CollapsibleContent unstyled>
-										<div className="mt-2 grid gap-1 pl-4">
+										<div className="mt-2 grid min-w-0 grid-cols-1 gap-1 pl-4">
 											{listening.local.map((p) => (
 												<div
 													key={`lo-${p.port}-${p.bind}-${p.protocol}`}
@@ -350,7 +350,7 @@ export function AllowedPortsPanel({ hostId, hashedHostId, hostAlerts }: AllowedP
 							<p className="text-basalt-sm font-medium text-basalt-muted-foreground uppercase tracking-wider">
 								Allowlist
 							</p>
-							<div className="grid gap-y-basalt-space-sm">
+							<div className="grid min-w-0 grid-cols-1 gap-y-basalt-space-sm">
 								{allowedPorts.map((entry) => (
 									<div
 										key={entry.port}

@@ -194,7 +194,7 @@ export function HostDetailPage() {
 			<LayerCard data-testid="host-detail-header" padding="none">
 				<div className="space-y-basalt-space-sm px-basalt-card py-basalt-layout">
 					<div className="flex flex-wrap items-center justify-between gap-x-basalt-layout gap-y-basalt-space-lg">
-						<div className="flex min-w-0 flex-wrap items-center gap-basalt-space-lg [&>[data-testid=status-badge]]:h-basalt-control-sm">
+						<div className="flex min-w-0 flex-wrap items-center gap-basalt-space-lg">
 							<div className="flex min-w-0 items-center gap-basalt-space-lg">
 								<Button asChild={true} variant="ghost" size="icon-sm">
 									<Link to="/hosts" aria-label="Back to hosts">
@@ -208,7 +208,7 @@ export function HostDetailPage() {
 							{host && <StatusBadge status={host.status} />}
 							{host && <HostTagsPanel key={host.host_id} hostId={host.host_id} />}
 						</div>
-						<div className="flex min-w-0 max-w-full items-center gap-basalt-space-lg">
+						<div className="flex min-w-0 max-w-full flex-wrap items-center gap-basalt-space-lg">
 							<SegmentControl
 								aria-label="Time range"
 								value={String(rangeSeconds)}
@@ -248,7 +248,7 @@ export function HostDetailPage() {
 
 			{/* Metrics — simplified for now */}
 			{metricsLoading && !metricsResponse ? (
-				<div className="grid gap-basalt-layout lg:grid-cols-[minmax(0,1fr)_22rem]">
+				<div className="grid min-w-0 grid-cols-1 gap-basalt-layout lg:grid-cols-[minmax(0,1fr)_22rem]">
 					<div className="min-w-0 space-y-basalt-layout">
 						<SkeletonChartCard />
 						<SkeletonChartCard />
@@ -258,7 +258,7 @@ export function HostDetailPage() {
 					</div>
 				</div>
 			) : metricsResponse ? (
-				<div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_22rem]">
+				<div className="grid min-w-0 grid-cols-1 gap-basalt-layout lg:grid-cols-[minmax(0,1fr)_22rem]">
 					{/* Left column — charts */}
 					<div className="min-w-0 space-y-4">
 						<CpuChart data={metricsResponse.data} rangeSeconds={rangeSeconds} />
@@ -285,7 +285,7 @@ export function HostDetailPage() {
 									</h2>
 								</LayerCard.Header>
 								<LayerCard.Body>
-									<div className="grid gap-y-basalt-space-lg">
+									<div className="grid min-w-0 grid-cols-1 gap-y-basalt-space-lg">
 										<InfoRow label="OS" value={host.os} />
 										<InfoRow label="Kernel" value={host.kernel} />
 										<InfoRow label="Architecture" value={host.arch} />
@@ -313,7 +313,7 @@ export function HostDetailPage() {
 										{detail?.probe_version && (
 											<InfoRow label="Probe Version" value={`v${detail.probe_version}`} />
 										)}
-										<div className="grid gap-y-basalt-space-lg">
+										<div className="grid min-w-0 grid-cols-1 gap-y-basalt-space-lg">
 											<IpAddressRow
 												label="Public IPv4"
 												value={detail?.public_ip_v4}

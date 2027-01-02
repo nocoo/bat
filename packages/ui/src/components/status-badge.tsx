@@ -33,12 +33,11 @@ export function StatusBadge({ status }: { status: HostStatus }) {
 	return (
 		<Badge
 			tone={config.tone}
-			className="h-basalt-control-sm shrink-0 gap-basalt-space-sm whitespace-nowrap"
 			data-testid="status-badge"
 			title={config.label}
 			aria-label={config.label}
 		>
-			<Icon className="size-3 shrink-0" strokeWidth={2} aria-hidden="true" />
+			<Icon className="size-basalt-icon-sm shrink-0" aria-hidden="true" />
 			{config.label}
 		</Badge>
 	);

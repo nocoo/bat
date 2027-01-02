@@ -206,7 +206,7 @@ export function HostsPage() {
 				title="Hosts"
 				description="Monitored servers and real-time infrastructure status."
 				actions={
-					<div className="flex items-center justify-end gap-basalt-space-lg whitespace-nowrap">
+					<div className="flex flex-wrap items-center justify-end gap-basalt-space-lg">
 						<Select value={sortKey} onValueChange={(value) => setSortKey(value as SortKey)}>
 							<SelectTrigger aria-label="Sort hosts" className="w-40 shrink-0">
 								<SelectValue />

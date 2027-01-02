@@ -129,7 +129,7 @@ export function SetupPage() {
 					<h2>Step 1 — Get your write key</h2>
 				</LayerCard.Header>
 				<LayerCard.Body>
-					<p className="mb-3 text-basalt-base text-basalt-muted-foreground">
+					<p className="text-basalt-base text-basalt-muted-foreground">
 						The instance maintainer holds <Code>BAT_WRITE_KEY</Code>. The API never returns it, so
 						it cannot be filled in here.
 					</p>

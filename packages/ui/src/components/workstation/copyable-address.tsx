@@ -47,7 +47,6 @@ export function CopyableAddress({ value }: { value: string | null }) {
 					type="button"
 					variant="ghost"
 					size="sm"
-					className="shrink-0"
 					onClick={() => void copy()}
 					aria-label={`Copy public address ${value}`}
 					title="Copy the public address"

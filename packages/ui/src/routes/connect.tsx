@@ -489,7 +489,7 @@ export function ConnectPage() {
 					{notice && <Check className="size-4 text-basalt-success" aria-hidden="true" />}
 					{notice}
 				</div>
-				<div className="grid items-start gap-basalt-layout xl:grid-cols-[minmax(0,1.65fr)_minmax(0,1fr)]">
+				<div className="grid min-w-0 grid-cols-1 items-start gap-basalt-layout xl:grid-cols-[minmax(0,1.65fr)_minmax(0,1fr)]">
 					<section aria-labelledby="tokens-heading" className="min-w-0 space-y-4">
 						<div className="flex items-center gap-2">
 							<h2 id="tokens-heading" className="text-basalt-lg font-semibold tracking-tight">
@@ -588,7 +588,7 @@ export function ConnectPage() {
 													<p>No workstation access</p>
 												)}
 											</div>
-											<dl className="grid grid-cols-1 gap-3 text-basalt-sm sm:grid-cols-3">
+											<dl className="grid min-w-0 grid-cols-1 gap-3 text-basalt-sm sm:grid-cols-3">
 												<div>
 													<dt className="text-basalt-muted-foreground">Created</dt>
 													<dd className="mt-1">{connectDate(token.createdAt)}</dd>

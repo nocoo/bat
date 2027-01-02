@@ -269,7 +269,7 @@ export function TopologyGraph({
 	}, [rows, name, detail, answering, focusedServerId]);
 
 	return (
-		<div className="basalt-topology h-96 w-full overflow-hidden rounded-basalt-md bg-basalt-secondary/40 sm:h-128">
+		<div className="bat-topology h-96 w-full overflow-hidden rounded-basalt-md bg-basalt-secondary/40 sm:h-128">
 			<ReactFlow
 				nodes={nodes}
 				edges={edges}

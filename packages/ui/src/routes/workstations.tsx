@@ -162,7 +162,7 @@ export function WorkstationsPage() {
 				title="Workstations"
 				description="Your laptops and desktops, reporting capacity and reachability from outside the fleet."
 				actions={
-					<div className="flex items-center justify-end gap-basalt-space-lg whitespace-nowrap">
+					<div className="flex flex-wrap items-center justify-end gap-basalt-space-lg">
 						<WorkstationPairDialog />
 						<WorkstationSetupDialog />
 						<WorkstationsViewSwitch view={view} onChange={handleViewChange} />

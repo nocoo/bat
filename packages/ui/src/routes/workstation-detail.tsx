@@ -116,7 +116,7 @@ function WorkstationDetailBody({ record }: { record: WorkstationRecord }) {
 				</LayerCard>
 			)}
 
-			<div className="grid min-w-0 gap-basalt-layout xl:grid-cols-[minmax(0,1fr)_19rem]">
+			<div className="grid min-w-0 grid-cols-1 gap-basalt-layout xl:grid-cols-[minmax(0,1fr)_19rem]">
 				<div className="min-w-0 space-y-basalt-layout">
 					<LayerCard>
 						<LayerCard.Header>
@@ -262,7 +262,7 @@ export function WorkstationDetailPage() {
 		return (
 			<div className="space-y-basalt-layout">
 				<SkeletonHeaderCard />
-				<div className="grid gap-basalt-layout xl:grid-cols-[minmax(0,1fr)_19rem]">
+				<div className="grid min-w-0 grid-cols-1 gap-basalt-layout xl:grid-cols-[minmax(0,1fr)_19rem]">
 					<div className="min-w-0 space-y-basalt-layout">
 						<SkeletonChartCard />
 						<SkeletonChartCard height="h-72" />

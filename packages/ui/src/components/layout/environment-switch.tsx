@@ -25,7 +25,7 @@ export function EnvironmentSwitch() {
 		}
 	};
 	return (
-		<div className="flex items-center gap-2">
+		<div className="hidden items-center gap-2 sm:flex">
 			{error && (
 				<span role="alert" className="text-basalt-sm text-basalt-danger">
 					{error}
